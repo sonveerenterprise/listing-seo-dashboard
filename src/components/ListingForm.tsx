@@ -10,9 +10,9 @@ const empty = { marketplace: "amazon.in", asin: "", brand: "", title: "", highli
 
 const bytes = (s: string) => new TextEncoder().encode(s).length;
 
-export default function ListingForm({ mode }: { mode: Mode }) {
+export default function ListingForm({ mode, defaultAsin = "" }: { mode: Mode; defaultAsin?: string }) {
   const router = useRouter();
-  const [f, setF] = useState(empty);
+  const [f, setF] = useState({ ...empty, asin: defaultAsin });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [result, setResult] = useState<{ meters: Meter[]; overall: number } | null>(null);

@@ -14,6 +14,8 @@ const pick = (): CoreApi => {
 export const core: CoreApi = {
   health: async () => pick().health(),
   check: async (b) => pick().check(b),
+  showcase: async () => pick().showcase(),
+  sample: async () => pick().sample(),
   analyze: async (u, b) => pick().analyze(u, b),
   me: async (u) => pick().me(u),
   listReports: async (u, o) => pick().listReports(u, o),

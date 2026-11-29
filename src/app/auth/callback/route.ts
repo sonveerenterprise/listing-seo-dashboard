@@ -21,7 +21,7 @@ export async function GET(req: Request) {
   if (!code || !cookieState || !sameState(state, cookieState)) return fail();
   const pair = await coreAuth.exchange(code, cookieState).catch(() => null);
   if (!pair) return fail();
-  const res = NextResponse.redirect(new URL("/app", base), 303);
+  const res = NextResponse.redirect(new URL("/", base), 303); // the home page is the default page; a pending ASIN is offered there
   setTokenCookies(res, pair);
   clearStateCookie(res);
   res.headers.set("cache-control", "no-store");

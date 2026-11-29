@@ -1,13 +1,6 @@
-import ListingForm from "@/components/ListingForm";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Check an Amazon listing" };
-
+/** The paste-a-listing check was removed: every check starts from an ASIN now. */
 export default function Check() {
-  return (
-    <main className="wrap section narrow">
-      <h1>Check your listing</h1>
-      <p className="muted">Paste a listing to see its score meters. Nothing is stored.</p>
-      <div className="card"><ListingForm mode="check" /></div>
-    </main>
-  );
+  redirect("/");
 }

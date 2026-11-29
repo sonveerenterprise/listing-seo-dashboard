@@ -22,7 +22,7 @@ export default function UnlockButton({ reportId, cost, balance, runsAi }: { repo
   }
   return (
     <>
-      <button className="cta" onClick={unlock} disabled={busy} data-busy={busy || undefined}>{busy ? (runsAi ? "Preparing your report… 2–4 minutes" : "Unlocking…") : `Unlock full report · ${credits}`}</button>
+      <button className="cta" onClick={unlock} disabled={busy} data-busy={busy || undefined}>{busy ? (runsAi ? "Preparing your report… 3–5 minutes" : "Unlocking…") : `Unlock full report · ${credits}`}</button>
       {busy && runsAi && <div className="muted small">You can keep this page open; if you leave, the report continues and appears under My Reports.</div>}
       {err && <div className="error" role="alert">{err}</div>}
     </>
