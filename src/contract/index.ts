@@ -36,6 +36,8 @@ export interface ListingInput {
   /** A+ text if the seller pastes it. */
   aplus?: string;
   imageUrls?: string[];
+  /** A+ module images from the live page (full-skill reports). */
+  aplusImageUrls?: string[];
   videoCount?: number;
   price?: string;
   rating?: string;
@@ -70,6 +72,7 @@ export type Block =
   | { kind: "issues"; title: string; items: SectionIssue[]; hidden: number }
   | { kind: "text"; title: string; items: { label?: string; text: string; meta?: string }[]; hidden: number; tone?: "current" | "rewrite" }
   | { kind: "table"; title: string; head: string[]; rows: string[][]; hidden: number }
+  | { kind: "chips"; title: string; items: { text: string; cls: "title" | "hl" | "bullet" | "desc" | "backend" | "none" }[]; percent?: number; note?: string }
   | { kind: "locked"; title: string; detail: string };
 
 export interface SectionView {

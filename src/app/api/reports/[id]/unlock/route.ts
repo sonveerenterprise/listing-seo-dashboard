@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { currentUserId } from "@/lib/session";
 import { core, errorBody } from "@/core";
 
-export const maxDuration = 300;
+export const maxDuration = 600;
 
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const userId = await currentUserId();

@@ -2,21 +2,22 @@ import Link from "next/link";
 import { publicConfig as config } from "@/lib/public-config";
 import { currentUserId } from "@/lib/session";
 import Brand from "@/components/Brand";
+import PublicSearch from "@/components/PublicSearch";
+import { showcase } from "@/components/showcase-data";
 
-// Public pages (home, pricing, legal, free check, login): marketing header and footer.
+// Public pages (home, pricing, legal, check, login): header with the ASIN search, and the footer.
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const userId = await currentUserId().catch(() => null);
+  const [userId, data] = await Promise.all([currentUserId().catch(() => null), showcase()]);
   return (
     <>
-      <header className="top">
-        <div className="wrap">
-          <Brand name={config.appName} href="/" />
-          <nav>
-            <Link href="/check">Check a listing</Link>
-            {config.billingEnabled && <Link href="/pricing">Pricing</Link>}
-            {userId ? <Link className="cta" href="/app">Dashboard</Link> : <Link className="cta" href="/login">Sign in</Link>}
-          </nav>
-        </div>
+      <header className="pubtop">
+        <Brand name={config.appName} href="/" />
+        <PublicSearch signedIn={Boolean(userId)} asinLookup={data.asinLookup} />
+        <nav>
+          <Link href="/sample">Sample report</Link>
+          {config.billingEnabled && <Link href="/pricing">Pricing</Link>}
+          {userId ? <Link className="cta" href="/app">Open app</Link> : <Link className="cta" href="/login">Sign in</Link>}
+        </nav>
       </header>
       {children}
       <footer>

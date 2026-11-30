@@ -2,7 +2,7 @@
 // Every request is signed (signing.ts): method, path + query, timestamp, nonce, access-token hash and body hash.
 // User-scoped calls carry the user's core-issued access token; the dashboard never sends a user id.
 // Holds no proprietary logic: it only moves JSON defined by the public contract.
-import type { CoreApi, CoreAuthApi, CoreResult, Me, ReportSummary, HealthResult, CheckResult, ReportView, ReportDownload, TokenPair, BillingView, CheckoutOrder } from "@/contract/api";
+import type { CoreApi, CoreAuthApi, CoreResult, Me, ReportSummary, HealthResult, CheckResult, ReportView, ReportDownload, ShowcaseView, TokenPair, BillingView, CheckoutOrder } from "@/contract/api";
 import { Unauthorized, CoreUnavailable } from "./errors.ts";
 import { parseKeyRing, signRequest } from "./signing.ts";
 
@@ -97,6 +97,12 @@ export function createHttpCore(o: Opts): CoreApi {
     async analyze(userId, body) {
       return asResult<{ id: string }>(await call("POST", "/api/v1/analyses", userId, body, 310_000));
     },
+    async sample() {
+      return asResult<ReportView>(await call("GET", "/api/v1/sample", null));
+    },
+    async showcase() {
+      return asData<ShowcaseView>(await call("GET", "/api/v1/showcase", null));
+    },
     async me(userId) {
       return asData<Me>(await call("GET", "/api/v1/me", userId));
     },
@@ -113,7 +119,7 @@ export function createHttpCore(o: Opts): CoreApi {
       return asResult<ReportDownload>(await call("GET", `/api/v1/reports/${encodeURIComponent(id)}/download`, userId));
     },
     async unlock(userId, id) {
-      return asResult<{ ok: true }>(await call("POST", `/api/v1/reports/${encodeURIComponent(id)}/unlock`, userId, undefined, 310_000)); // the full report runs now
+      return asResult<{ ok: true }>(await call("POST", `/api/v1/reports/${encodeURIComponent(id)}/unlock`, userId, undefined, 600_000)); // the full report (live data + AI) runs now
     },
     async billing(user) {
       return asResult<BillingView>(await call("GET", "/api/v1/billing", user));
@@ -133,7 +139,7 @@ export function createHttpCore(o: Opts): CoreApi {
  */
 export const CORE_ONLY_ENV = [
   "DATABASE_URL", "AUTH_SECRET", "BYOK_ENCRYPTION_KEY", "CORE_TOKEN_KEYS", "AUTH_GOOGLE_SECRET",
-  "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET", "ANTHROPIC_API_KEY", "DATAFORSEO_PASSWORD",
+  "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET", "ANTHROPIC_API_KEY", "DATAFORSEO_PASSWORD", "ADMIN_KEY",
 ] as const;
 export function assertDashboardHoldsNoCoreSecrets(env: Record<string, string | undefined> = process.env): void {
   const found = CORE_ONLY_ENV.filter((k) => env[k]);

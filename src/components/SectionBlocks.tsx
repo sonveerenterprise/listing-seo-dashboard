@@ -43,6 +43,10 @@ export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
                 ) : (
                   <Locked title="Pillar scores" detail="search visibility, rule compliance, conversion copy, catalogue, claims and AI readiness" />
                 )}
+                {b.pillars && (() => {
+                  const total = b.pillars.reduce((s, p) => s + p.earned, 0);
+                  return <p className="muted small">Score = {b.pillars.map((p) => p.earned).join(" + ")} = {total} / 100. Each group is scored on what could be checked; data Amazon doesn&apos;t show is left out, so it never counts against you.{b.rawScore > b.score ? ` A blocker caps the score at ${b.score} until it's fixed.` : ""}</p>;
+                })()}
               </div>
             );
           case "issues":
@@ -71,6 +75,16 @@ export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
                   </div>
                 ))}
                 {b.hidden > 0 && (b.items.length === 0 ? <Locked title={b.title} detail="unlock the full report to copy it" /> : <More n={b.hidden} one="rewritten item" />)}
+              </div>
+            );
+          case "chips":
+            return (
+              <div className="panel" key={i}>
+                <h3>{b.title}</h3>
+                <div className="chiplegend small"><i className="title" />Title <i className="hl" />Highlights <i className="bullet" />Bullets <i className="desc" />Description <i className="backend" />Backend only <i className="none" />Not used</div>
+                {b.percent !== undefined && <div className="chipbar"><i style={{ width: `${b.percent}%` }} /></div>}
+                <div className="kwchips">{b.items.map((c, j) => <span key={j} className={`kwchip ${c.cls}`}>{c.text}</span>)}</div>
+                {b.note && <p className="muted small">{b.note}</p>}
               </div>
             );
           case "table":

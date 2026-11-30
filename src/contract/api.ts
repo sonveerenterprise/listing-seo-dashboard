@@ -93,6 +93,14 @@ export interface PaymentProof {
   razorpay_signature: string;
 }
 
+/** GET /v1/showcase — public: total listings scored, and the latest public showcase ASINs (never customers'). */
+export interface ShowcaseView {
+  count: number;
+  /** The core can look up listings by ASIN. */
+  asinLookup: boolean;
+  items: { asin: string; marketplace: string; category: string; score: number; /** ISO 8601 */ scoredAt: string }[];
+}
+
 /** GET /v1/health — the core can reach its database. */
 export interface HealthResult {
   ok: boolean;
@@ -108,6 +116,9 @@ export type UserRef = string;
 export interface CoreApi {
   health(): Promise<HealthResult>;
   check(body: unknown): Promise<CoreResult<CheckResult>>;
+  showcase(): Promise<ShowcaseView>;
+  /** GET /v1/sample — public: the owner's chosen sample report, in full (404 when none is set). */
+  sample(): Promise<CoreResult<ReportView>>;
   analyze(user: UserRef, body: unknown): Promise<CoreResult<{ id: string }>>;
   me(user: UserRef): Promise<Me>;
   listReports(user: UserRef, opts?: { doneOnly?: boolean; take?: number }): Promise<ReportSummary[]>;
