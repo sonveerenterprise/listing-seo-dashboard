@@ -32,7 +32,7 @@ export default function ShellFrame(p: FrameProps) {
         <div className="topright">
           <Link href="/sample" className="toplink">Sample report</Link>
           <Link href="/contact" className="iconbtn" aria-label="Help"><Icon name="help" /></Link>
-          {p.billing && p.credits !== null && <Link href="/app/billing" className="creditpill">Credits: <b>{p.credits}</b></Link>}
+          {p.billing && p.credits !== null && <Link href="/app/billing" className="creditpill"><b>{p.credits}</b> credits</Link>}
           <Link href="/app/account" className="avatar" aria-label="Account">{(p.email ?? "?").slice(0, 1).toUpperCase()}</Link>
         </div>
       </header>
