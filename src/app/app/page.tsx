@@ -14,21 +14,21 @@ const FIELDS = [
   ["Special Feature", "\"Leak-Resistant\" while bullets say \"Leakproof\"", "Use the wording you can prove, in both places"],
 ];
 
-/** Home after sign-in: how to use ListRankly and how to make the changes in Seller Central. */
+/** Home after sign-in: how to use ListNX and how to make the changes in Seller Central. */
 export default async function Guide() {
   const userId = await requireUserId();
   const me = await meFor(userId);
   return (
     <AppShell userId={userId} page="guide">
       <div className="guidehero">
-        <div><h1>How to fix your listing with ListRankly</h1><p>Six steps. About 15 minutes per ASIN.</p></div>
+        <div><h1>How to fix your listing with ListNX</h1><p>Six steps. About 15 minutes per ASIN.</p></div>
         <Link className="cta" href="/sample">See a sample report</Link>
       </div>
       <PendingCheck asinLookup={me.asinEnabled} />
       <nav className="toc" aria-label="On this page">
         {["Check", "Read the meters", "Unlock", "Update text", "Update attributes", "After saving"].map((t, i) => <a key={t} href={`#g${i + 1}`}>{i + 1} {t}</a>)}
       </nav>
-      <section className="card step" id="g1"><h2>1. Check your listing</h2><p>Enter your ASIN in the search bar at the top and click <b>Check score</b>. ListRankly reads the live listing from Amazon. Not sure what you get? <Link href="/sample">See a sample report</Link>.</p></section>
+      <section className="card step" id="g1"><h2>1. Check your listing</h2><p>Enter your ASIN in the search bar at the top and click <b>Check score</b>. ListNX reads the live listing from Amazon. Not sure what you get? <Link href="/sample">See a sample report</Link>.</p></section>
       <section className="card step" id="g2"><h2>2. Read the 5 meters</h2>
         <div className="tw"><table className="simple"><thead><tr><th>Score</th><th>Meaning</th><th>What to do</th></tr></thead><tbody>
           <tr><td className="ok"><b>80–100</b></td><td>Good</td><td>Small fixes only</td></tr>

@@ -9,7 +9,8 @@ import { dateTimeIST } from "@/components/format";
 export const metadata = { title: "Credits & Billing" };
 
 // Balance and history come from the core; the dashboard has no database.
-export default async function Billing() {
+export default async function Billing({ searchParams }: { searchParams: Promise<{ pack?: string; qty?: string }> }) {
+  const q = await searchParams; // from the home page pricing: which pack and how many
   if (!config.billingEnabled) redirect("/app");
   const user = await requireUserId();
   const [b, me] = await Promise.all([core.billing(user), meFor(user)]);
@@ -18,7 +19,7 @@ export default async function Billing() {
   return (
     <AppShell userId={user} page="billing">
       <div className="pagehead"><div><h1>Credits &amp; Billing</h1><p className="muted">You have <b>{credits}</b> credit{credits === 1 ? "" : "s"}. {me.cost.unlock} credit = 1 full ASIN report. Prices include GST; credits don&apos;t expire.</p></div></div>
-      <div className="plans">{CREDIT_PACKS.map((p) => <BuyCard key={p.id} pack={p} max={MAX_QUANTITY} appName={config.appName} email={me.email} />)}</div>
+      <div className="plans">{CREDIT_PACKS.map((p) => <BuyCard key={p.id} pack={p} max={MAX_QUANTITY} appName={config.appName} email={me.email} initialQty={q.pack === p.id ? Number(q.qty) : 1} />)}</div>
       <div className="card">
         <h2>History</h2>
         {history.length === 0 ? <p className="muted">No credit movements yet.</p> : (

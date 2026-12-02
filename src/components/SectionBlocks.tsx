@@ -14,6 +14,21 @@ function Locked({ title, detail }: { title: string; detail: string }) {
 const More = ({ n, one, many = one + "s" }: { n: number; one: string; many?: string }) =>
   n > 0 ? <div className="lockedbox slim">🔒 {n} more {n === 1 ? one : many} in the full report</div> : null;
 
+/** Score ring: the arc's colour carries the band (green 80+, amber 60–79, red below). */
+function Ring({ score }: { score: number }) {
+  const c = 2 * Math.PI * 50, len = (Math.max(0, Math.min(100, score)) / 100) * c;
+  const color = score >= 80 ? "var(--okdot)" : score >= 50 ? "var(--warndot)" : "var(--baddot)";
+  return (
+    <div className="ring">
+      <svg width="112" height="112" viewBox="0 0 112 112" role="img" aria-label={`Listing SEO Score ${score} out of 100`}>
+        <circle cx="56" cy="56" r="50" fill="none" stroke="var(--track)" strokeWidth="8" />
+        <circle cx="56" cy="56" r="50" fill="none" stroke={color} strokeWidth="8" strokeLinecap="round" strokeDasharray={`${len} ${c}`} transform="rotate(-90 56 56)" />
+      </svg>
+      <div className="v"><div><b>{score}</b><span>of 100</span></div></div>
+    </div>
+  );
+}
+
 export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
   return (
     <>
@@ -23,10 +38,10 @@ export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
             return (
               <div className="panel" key={i}>
                 <div className="scorebig">
-                  <div className="num">{b.score}</div>
+                  <Ring score={b.score} />
                   <div>
                     <span className={`status ${b.status.replace(/\s/g, "")}`}>{b.status}</span>
-                    <div className="muted">Listing SEO Score / 100{b.rawScore > b.score ? ` (capped from ${b.rawScore} by blockers)` : ""}</div>
+                    <div className="muted">Listing SEO Score{b.rawScore > b.score ? ` · capped from ${b.rawScore} by blockers` : ""}</div>
                   </div>
                 </div>
                 {b.summary && <p>{b.summary}</p>}
@@ -34,8 +49,7 @@ export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
                   <div className="pillars">
                     {b.pillars.map((p) => (
                       <div className="pillar" key={p.name}>
-                        <b>{p.name}</b>
-                        <div>{p.earned}/{p.available}{p.percent === null ? " · N/A" : ""}</div>
+                        <div><b>{p.name}</b><span className="pts"><strong>{p.earned}</strong> / {p.available}{p.percent === null ? " · N/A" : ""}</span></div>
                         <div className="bar"><i style={{ width: `${p.percent ?? 0}%` }} /></div>
                       </div>
                     ))}
@@ -45,7 +59,7 @@ export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
                 )}
                 {b.pillars && (() => {
                   const total = b.pillars.reduce((s, p) => s + p.earned, 0);
-                  return <p className="muted small">Score = {b.pillars.map((p) => p.earned).join(" + ")} = {total} / 100. Each group is scored on what could be checked; data Amazon doesn&apos;t show is left out, so it never counts against you.{b.rawScore > b.score ? ` A blocker caps the score at ${b.score} until it's fixed.` : ""}</p>;
+                  return <p className="sumline">{b.pillars.map((p) => p.earned).join(" + ")} = {total}. Data Amazon doesn&apos;t show is left out and never counts against you{b.rawScore > b.score ? `. A blocker caps the score at ${b.score} until it's fixed` : ""}</p>;
                 })()}
               </div>
             );
@@ -53,11 +67,14 @@ export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
             return (
               <div className="panel" key={i}>
                 <h3>{b.title}</h3>
-                {b.items.length === 0 && b.hidden === 0 && <p className="muted">No problems found here. ✅</p>}
+                {b.items.length === 0 && b.hidden === 0 && <p className="muted">No problems found here</p>}
                 {b.items.map((it, j) => (
                   <div className="issue" key={j}>
-                    <div className="prob"><Pill p={it.severity} /> <b>Problem:</b> {it.problem}</div>
-                    {it.solution && <div className="sol"><b>Solution:</b> {it.solution}</div>}
+                    <Pill p={it.severity} />
+                    <div className="body">
+                      <p className="prob">{it.problem}</p>
+                      {it.solution && <p className="sol">{it.solution}</p>}
+                    </div>
                   </div>
                 ))}
                 <More n={b.hidden} one="problem with its solution" many="problems with their solutions" />

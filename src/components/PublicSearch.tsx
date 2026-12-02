@@ -36,7 +36,7 @@ export default function PublicSearch({ signedIn, asinLookup }: { signedIn: boole
       <select value={mk} onChange={(e) => setMk(e.target.value)} aria-label="Marketplace">
         {MARKETPLACES.filter((m) => m.asinLookup).map((m) => <option key={m.id} value={m.id}>{m.id}</option>)}
       </select>
-      <input value={asin} onChange={(e) => setAsin(e.target.value)} aria-label="ASIN" placeholder="Enter your ASIN to check its listing" pattern="[A-Za-z0-9]{10}" title="10-character ASIN" maxLength={10} required disabled={busy} />
+      <input value={asin} onChange={(e) => setAsin(e.target.value)} aria-label="ASIN" placeholder="ASIN" pattern="[A-Za-z0-9]{10}" title="10-character ASIN" maxLength={10} required disabled={busy} />
       <button disabled={busy} data-busy={busy || undefined}>{busy ? "Checking…" : "Check score"}</button>
       {err && <div className="error" role="alert">{err}</div>}
     </form>

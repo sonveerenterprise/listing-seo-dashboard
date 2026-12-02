@@ -14,12 +14,12 @@ export default function ReportTable({ reports }: { reports: ReportSummary[] }) {
             return (
               <tr key={r.id}>
                 <td>{(r.title ?? "").slice(0, 60) || "Listing"}</td>
-                <td>{r.asin ?? "–"}</td>
-                <td>{n === null ? "–" : <><span className={`scorepill ${band(n)}`}>{n}/100</span>{!full && <span className="muted small"> quick</span>}</>}</td>
+                <td className="mono small">{r.asin ?? "–"}</td>
+                <td>{n === null ? "–" : <><span className={`scorepill ${band(n)}`}>{n}</span>{!full && <span className="muted small"> quick score</span>}</>}</td>
                 <td>{dateIST(r.createdAt)}</td>
                 <td>
                   {r.status === "done"
-                    ? <Link className={r.unlocked ? "btn2" : "cta small"} href={`/app/reports/${r.id}`}>{r.unlocked ? "View report" : "View & unlock"}</Link>
+                    ? <Link className={r.unlocked ? "btn2" : "cta small"} href={`/app/reports/${r.id}`}>{r.unlocked ? "Open report" : "View and unlock"}</Link>
                     : r.status === "failed" ? <span className="bad small">Failed: {r.error ?? ""}</span> : <Link className="btn2" href={`/app/reports/${r.id}`}>Preparing…</Link>}
                 </td>
               </tr>

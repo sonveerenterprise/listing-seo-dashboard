@@ -23,9 +23,9 @@ function loadCheckout(): Promise<void> {
 export interface Pack { id: string; name: string; credits: number; pricePaise: number; note: string }
 
 /** One plan with a quantity. The browser sends only the plan and the quantity; the core decides the price. */
-export default function BuyCard({ pack, max, appName, email }: { pack: Pack; max: number; appName: string; email?: string | null }) {
+export default function BuyCard({ pack, max, appName, email, initialQty = 1 }: { pack: Pack; max: number; appName: string; email?: string | null; initialQty?: number }) {
   const router = useRouter();
-  const [qty, setQty] = useState(1);
+  const [qty, setQty] = useState(Math.max(1, Math.min(max, Math.floor(initialQty) || 1)));
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const credits = pack.credits * qty;
