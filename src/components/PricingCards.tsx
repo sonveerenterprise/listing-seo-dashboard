@@ -6,7 +6,7 @@ type Pack = { id: string; name: string; credits: number; pricePaise: number; not
 const inr = (paise: number) => "₹" + (paise / 100).toLocaleString("en-IN");
 
 /** Home page pricing with − / + per pack. The real order (and its price) is made on the billing page by the core. */
-export default function PricingCards({ packs, max }: { packs: readonly Pack[]; max: number }) {
+export default function PricingCards({ packs, max, live = true }: { packs: readonly Pack[]; max: number; live?: boolean }) {
   const [qty, setQty] = useState<Record<string, number>>({});
   return (
     <div className="plans">
@@ -31,7 +31,9 @@ export default function PricingCards({ packs, max }: { packs: readonly Pack[]; m
               <span className="muted">{credits} credit{credits === 1 ? "" : "s"}</span>
               <span style={{ fontVariantNumeric: "tabular-nums" }}>Total <b style={{ fontWeight: 500 }}>{inr(p.pricePaise * n)}</b></span>
             </div>
-            <Link className={i === packs.length - 1 ? "btn btn-dark" : "btn2"} style={{ marginTop: 12, padding: 10 }} href={`/app/billing?pack=${p.id}&qty=${n}`}>Buy {credits} credit{credits === 1 ? "" : "s"}</Link>
+            {live
+              ? <Link className={i === packs.length - 1 ? "btn btn-dark" : "btn2"} style={{ marginTop: 12, padding: 10 }} href={`/app/billing?pack=${p.id}&qty=${n}`}>Buy {credits} credit{credits === 1 ? "" : "s"}</Link>
+              : <button type="button" className="btn2" style={{ marginTop: 12, padding: 10 }} disabled>Payments opening soon</button>}
           </div>
         );
       })}
