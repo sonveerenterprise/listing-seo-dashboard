@@ -15,7 +15,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <PublicSearch signedIn={Boolean(userId)} asinLookup={data.asinLookup} />
         <nav>
           <Link href="/sample">Sample report</Link>
-          {config.billingEnabled && <Link href="/pricing">Pricing</Link>}
+          <Link href="/pricing">Pricing</Link>
           {userId ? <Link className="strong" href="/app">Open app</Link> : <Link className="strong" href="/login">Sign in</Link>}
         </nav>
       </header>

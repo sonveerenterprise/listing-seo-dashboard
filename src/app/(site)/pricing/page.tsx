@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CREDIT_PACKS, rupees } from "@/lib/public-config";
+import { CREDIT_PACKS, rupees, publicConfig as config } from "@/lib/public-config";
 
 export const metadata = { title: "Pricing" };
 
@@ -20,10 +20,13 @@ export default function Pricing() {
               <li>A+ Basic and A+ Premium plans</li>
               <li>Claims, buyer questions, full action plan, download</li>
             </ul>
-            <Link className="cta wide" href="/app/billing">Buy</Link>
+            {config.billingEnabled
+              ? <Link className="cta wide" href="/app/billing">Buy</Link>
+              : <button type="button" className="btn2 wide" disabled>Payments opening soon</button>}
           </div>
         ))}
       </div>
+      {!config.billingEnabled && <p className="muted">Online payments are opening soon. Until then, full reports are free after sign-in.</p>}
     </main>
   );
 }

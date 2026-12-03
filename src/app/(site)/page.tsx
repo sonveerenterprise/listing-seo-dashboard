@@ -99,14 +99,12 @@ export default async function Home() {
           </div>
         </section>
 
-        {config.billingEnabled && (
-          <section id="pricing" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <h2 className="h2big">Pricing</h2>
-            <p className="muted" style={{ margin: 0 }}>Score meters are free after sign-in. Pay only for full reports. Prices include GST</p>
-            <PricingCards packs={CREDIT_PACKS} max={MAX_QUANTITY} />
-            <p className="muted small" style={{ margin: 0 }}>Up to {MAX_QUANTITY} packs in one order</p>
-          </section>
-        )}
+        <section id="pricing" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <h2 className="h2big">Pricing</h2>
+          <p className="muted" style={{ margin: 0 }}>Score meters are free after sign-in. Pay only for full reports. Prices include GST</p>
+          <PricingCards packs={CREDIT_PACKS} max={MAX_QUANTITY} live={config.billingEnabled} />
+          <p className="muted small" style={{ margin: 0 }}>{config.billingEnabled ? `Up to ${MAX_QUANTITY} packs in one order` : "Online payments are opening soon. Until then, full reports are free after sign-in"}</p>
+        </section>
 
         <section className="faq" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <h2 className="h2big">Questions</h2>
