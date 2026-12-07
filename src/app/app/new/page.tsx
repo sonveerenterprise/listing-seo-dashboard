@@ -1,10 +1,16 @@
-import AppShell from "@/components/AppShell";
-import AsinBox from "@/components/AsinBox";
 import Link from "next/link";
+import AppShell from "@/components/AppShell";
+import Analyzer from "@/components/Analyzer";
+import Icon from "@/components/Icon";
 import { requireUserId, meFor } from "@/lib/session";
-import { publicConfig as config } from "@/lib/public-config";
 
 export const metadata = { title: "Listing Analyzer" };
+
+const STEPS = [
+  ["find", "Check", "Enter an ASIN. ListNX reads the live listing and scores it with rule checks. Free."],
+  ["lock", "Unlock", "The full report runs the AI analysis with live Amazon data: every problem, its fix and paste-ready rewrites."],
+  ["pen", "Fix", "Copy the rewrites into Seller Central, then check the listing again to see the new score."],
+];
 
 export default async function NewAnalysis({ searchParams }: { searchParams: Promise<{ asin?: string }> }) {
   const q = await searchParams;
@@ -13,11 +19,14 @@ export default async function NewAnalysis({ searchParams }: { searchParams: Prom
   const me = await meFor(userId);
   return (
     <AppShell userId={userId} page="new">
-      <div className="pagehead"><div><h1>Listing Analyzer</h1><p className="muted">Enter your ASIN. See the score meters first{config.billingEnabled ? ` (no charge). The full report costs ${config.cost.unlock} credit.` : "."}</p></div></div>
-      <div className="card narrow">
-        <h2>Check an ASIN</h2>
-        {me.asinEnabled ? <AsinBox variant="card" defaultAsin={asin} /> : <p className="muted">ASIN checks are being set up. Please try again shortly.</p>}
-        <p className="muted small">Want to see what you get first? <Link href="/sample">Open the sample report</Link>.</p>
+      <div className="lx-head"><div><h1>Listing Analyzer</h1><p>Score any Amazon listing by ASIN{me.billing ? `. The score is free; the full report costs ${me.cost.unlock} credit.` : "."}</p></div></div>
+      <div className="card lx-analyzer" style={{ marginBottom: 16 }}>
+        <h2>Analyze a listing</h2>
+        <p>Takes about 30 seconds. <Link href="/sample">See a sample report</Link> first.</p>
+        {me.asinEnabled ? <Analyzer defaultAsin={asin} /> : <p>ASIN checks are being set up. Please try again shortly.</p>}
+      </div>
+      <div className="lx-grid c3">
+        {STEPS.map(([icon, t, d], i) => <div className="card lx-kpi" key={t}><span className="ic"><Icon name={icon} /></span><div><div className="l">Step {i + 1}</div><b>{t}</b><p className="small muted" style={{ margin: "4px 0 0" }}>{d}</p></div></div>)}
       </div>
     </AppShell>
   );

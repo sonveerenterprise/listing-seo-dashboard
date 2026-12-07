@@ -1,4 +1,5 @@
 import type { Block } from "@/contract";
+import Icon from "@/components/Icon";
 
 const Pill = ({ p }: { p: string }) => (/^P[012]$/.test(p) ? <span className={`pill ${p}`}>{p}</span> : <>{p}</>);
 
@@ -10,6 +11,13 @@ function Locked({ title, detail }: { title: string; detail: string }) {
     </div>
   );
 }
+
+/** Score band of a pillar: drives its bar and number colour. */
+const band = (pct: number | null) => (pct === null ? "na" : pct >= 80 ? "ok" : pct >= 50 ? "warn" : "bad");
+
+/** Small symbol before a panel title, by what the panel holds. */
+const H = ({ icon, children }: { icon: string; children: React.ReactNode }) => <h3><span className="hchip"><Icon name={icon} /></span>{children}</h3>;
+const PILLAR_ICON: Record<string, string> = { "Search visibility": "key", "Rule compliance": "shield", "Conversion copy": "pen", "Catalogue completeness": "box", "Claims and trust": "star", "AI shopping readiness": "spark" };
 
 const More = ({ n, one, many = one + "s" }: { n: number; one: string; many?: string }) =>
   n > 0 ? <div className="lockedbox slim">🔒 {n} more {n === 1 ? one : many} in the full report</div> : null;
@@ -48,8 +56,9 @@ export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
                 {b.pillars ? (
                   <div className="pillars">
                     {b.pillars.map((p) => (
-                      <div className="pillar" key={p.name}>
-                        <div><b>{p.name}</b><span className="pts"><strong>{p.earned}</strong> / {p.available}{p.percent === null ? " · N/A" : ""}</span></div>
+                      <div className={`pillar tile ${band(p.percent)}`} key={p.name}>
+                        <div className="top"><b>{p.name}</b><span className="ichip w"><Icon name={PILLAR_ICON[p.name] ?? "chart"} /></span></div>
+                        <div className="big"><strong>{p.earned}</strong><span>/ {p.available}{p.percent === null ? " · not checked" : ""}</span></div>
                         <div className="bar"><i style={{ width: `${p.percent ?? 0}%` }} /></div>
                       </div>
                     ))}
@@ -59,17 +68,17 @@ export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
                 )}
                 {b.pillars && (() => {
                   const total = b.pillars.reduce((s, p) => s + p.earned, 0);
-                  return <p className="sumline">{b.pillars.map((p) => p.earned).join(" + ")} = {total}. Data Amazon doesn&apos;t show is left out and never counts against you{b.rawScore > b.score ? `. A blocker caps the score at ${b.score} until it's fixed` : ""}</p>;
+                  return <p className="sumline">{b.pillars.map((p) => p.earned).join(" + ")} = <b>{total}</b>. Data Amazon doesn&apos;t show is left out and never counts against you{b.rawScore > b.score ? `. A blocker caps the score at ${b.score} until it's fixed` : ""}</p>;
                 })()}
               </div>
             );
           case "issues":
             return (
               <div className="panel" key={i}>
-                <h3>{b.title}</h3>
+                <H icon="tri">{b.title}</H>
                 {b.items.length === 0 && b.hidden === 0 && <p className="muted">No problems found here</p>}
                 {b.items.map((it, j) => (
-                  <div className="issue" key={j}>
+                  <div className={`issue ${/^P[012]$/.test(it.severity) ? it.severity : ""}`} key={j}>
                     <Pill p={it.severity} />
                     <div className="body">
                       <p className="prob">{it.problem}</p>
@@ -84,7 +93,7 @@ export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
             if (b.items.length === 0 && b.hidden === 0) return null;
             return (
               <div className="panel" key={i}>
-                <h3>{b.title}</h3>
+                <H icon="clip">{b.title}</H>
                 {b.items.map((t, j) => (
                   <div key={j} style={{ marginBottom: 10 }}>
                     {(t.label || t.meta) && <div className="muted small">{t.label}{t.label && t.meta ? " · " : ""}{t.meta}</div>}
@@ -97,7 +106,7 @@ export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
           case "chips":
             return (
               <div className="panel" key={i}>
-                <h3>{b.title}</h3>
+                <H icon="key">{b.title}</H>
                 <div className="chiplegend small"><i className="title" />Title <i className="hl" />Highlights <i className="bullet" />Bullets <i className="desc" />Description <i className="backend" />Backend only <i className="none" />Not used</div>
                 {b.percent !== undefined && <div className="chipbar"><i style={{ width: `${b.percent}%` }} /></div>}
                 <div className="kwchips">{b.items.map((c, j) => <span key={j} className={`kwchip ${c.cls}`}>{c.text}</span>)}</div>
@@ -107,12 +116,12 @@ export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
           case "table":
             return (
               <div className="panel" key={i}>
-                <h3>{b.title}</h3>
+                <H icon="chart">{b.title}</H>
                 {b.rows.length === 0 ? <p className="muted">None found.</p> : (
                   <div className="tw">
                     <table className="simple">
                       <thead><tr>{b.head.map((h, j) => <th key={j}>{h}</th>)}</tr></thead>
-                      <tbody>{b.rows.map((r, j) => <tr key={j}>{r.map((c, k) => <td key={k}><Pill p={c} /></td>)}</tr>)}</tbody>
+                      <tbody>{b.rows.map((r, j) => <tr key={j}>{r.map((c, k) => <td key={k} className={/^[–-]$/.test(c) ? "nil" : /^\d+$/.test(c) && c !== "0" ? "n" : undefined}><Pill p={c} /></td>)}</tr>)}</tbody>
                     </table>
                   </div>
                 )}
@@ -120,7 +129,7 @@ export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
               </div>
             );
           case "locked":
-            return <div className="panel" key={i}><h3>{b.title}</h3><Locked title={b.title} detail={b.detail} /></div>;
+            return <div className="panel" key={i}><H icon="lock">{b.title}</H><Locked title={b.title} detail={b.detail} /></div>;
         }
       })}
     </>
