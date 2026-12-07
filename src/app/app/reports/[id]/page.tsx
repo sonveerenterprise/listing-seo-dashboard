@@ -5,7 +5,8 @@ import { core } from "@/core";
 import AppShell from "@/components/AppShell";
 import AutoRefresh from "@/components/AutoRefresh";
 import Meters from "@/components/Meters";
-import ReportScroller from "@/components/ReportScroller";
+import ReportWorkspace, { type Tab } from "@/components/ReportWorkspace";
+import { Thumb } from "@/components/LxUi";
 import UnlockButton from "@/components/UnlockButton";
 import { dateIST } from "@/components/format";
 
@@ -13,9 +14,9 @@ export const metadata = { title: "Report" };
 
 const INCLUDED = ["Every problem with its solution", "Paste-ready title, bullets and description", "Backend search terms", "A+ Basic and Premium plans", "Claims and compliance risks", "28-point Listing SEO Score"];
 
-export default async function ReportPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ s?: string }> }) {
+export default async function ReportPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ s?: string; tab?: string }> }) {
   const userId = await requireUserId();
-  const [{ id }, { s }] = await Promise.all([params, searchParams]);
+  const [{ id }, { tab }] = await Promise.all([params, searchParams]);
   // The core returns the report already gated: locked content never reaches this page.
   const res = await core.getReport(userId, id);
   if (!res.ok) notFound();
@@ -32,21 +33,34 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
       )}
     </div>
   );
-  return (
-    <AppShell userId={userId} page="reports">
-      <div className="pagehead">
-        <div><h1>{r.kind === "score" ? "Listing score" : "Full report"}</h1><p className="muted">{r.label} · {r.marketplace} · {dateIST(r.createdAt)}</p></div>
-        {!r.locked && <a className="btn2" href={`/api/reports/${r.id}/download`}>Download report</a>}
+  const title = r.product?.title || null;
+  const header = (
+    <div className="card lx-phead">
+      <Thumb src={r.product?.image} size={88} />
+      <div style={{ minWidth: 0 }}>
+        <span className={`lx-pill ${r.kind === "full" && !r.locked ? "ok" : "na"}`}>{r.kind === "full" && !r.locked ? "Full report" : "Listing score"}</span>
+        <h1 style={{ marginTop: 6 }}>{title ?? r.label}</h1>
+        <div className="lx-meta">
+          {r.asin && <span>ASIN <b className="mono">{r.asin}</b></span>}
+          {r.product?.brand && <span>Brand <b>{r.product.brand}</b></span>}
+          <span>Marketplace <b>{r.marketplace}</b></span>
+          <span>Analyzed <b>{dateIST(r.createdAt)}</b></span>
+        </div>
       </div>
+    </div>
+  );
+  return (
+    <AppShell userId={userId} page={tab === "audit" || tab === "keywords" || tab === "competitors" ? tab : "reports"}>
+      {header}
       {r.kind === "score" ? (
-        <>
-          {r.meters && <div className="card"><div className="row between"><h2>Quick score{r.quickScore !== null && <>: {r.quickScore}/100</>}</h2><span className="muted small">From rule checks. The full report adds the AI analysis.</span></div><Meters meters={r.meters} /></div>}
-          {unlockBox}
-        </>
+        <div style={{ marginTop: 16 }}>
+          {r.meters && <div className="card"><div className="lx-cardh"><div><h2>Quick score{r.quickScore !== null && <>: {r.quickScore}/100</>}</h2><p>From rule checks. The full report adds the AI analysis, every fix and paste-ready rewrites.</p></div></div><Meters meters={r.meters} /></div>}
+          <div style={{ marginTop: 16 }}>{unlockBox}</div>
+        </div>
       ) : (
         <>
-          {unlockBox}
-          <ReportScroller sections={r.sections} first={s} />
+          {unlockBox && <div style={{ marginTop: 16 }}>{unlockBox}</div>}
+          <ReportWorkspace reportId={r.id} sections={r.sections} initialTab={tab as Tab} downloadable={!r.locked} />
         </>
       )}
     </AppShell>

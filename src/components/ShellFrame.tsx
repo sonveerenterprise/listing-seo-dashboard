@@ -1,9 +1,8 @@
+"use client";
 import Link from "next/link";
-import AsinBox from "./AsinBox";
-import Brand from "./Brand";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import Icon from "./Icon";
-import MenuButton from "./MenuButton";
-import PublicSearch from "./PublicSearch";
 
 export interface FrameProps {
   appName: string;
@@ -17,36 +16,79 @@ export interface FrameProps {
   children: React.ReactNode;
 }
 
-/** Pure layout of the app (no data access): top bar, left menu, content. */
+type Item = { id: string; href: string; icon: string; label: string; soon?: boolean };
+
+/** App frame: collapsible left sidebar (drawer on phones), sticky top bar, content. Pure layout, no data access. */
 export default function ShellFrame(p: FrameProps) {
-  const item = (id: string, href: string, icon: string, label: string) => (
-    <Link href={href} className="navitem" aria-current={p.page === id ? "page" : undefined}><Icon name={icon} />{label}</Link>
-  );
+  const [collapsed, setCollapsed] = useState(false);
+  const [open, setOpen] = useState(false);
+  const path = usePathname();
+  useEffect(() => setCollapsed(localStorage.getItem("lx-side") === "1"), []);
+  useEffect(() => setOpen(false), [path]);
+  const toggle = () => setCollapsed((c) => (localStorage.setItem("lx-side", c ? "0" : "1"), !c));
+
+  const groups: [string, Item[]][] = [
+    ["WORKSPACE", [
+      { id: "dashboard", href: "/app", icon: "grid", label: "Overview" },
+      { id: "new", href: "/app/new", icon: "find", label: "Listing Analyzer" },
+      { id: "audit", href: "/app/audit", icon: "audit", label: "SEO Audit" },
+      { id: "keywords", href: "/app/keywords", icon: "key", label: "Keyword Intelligence" },
+      { id: "competitors", href: "/app/competitors", icon: "scale", label: "Competitor Analysis" },
+    ]],
+    ["REPORTS", [
+      { id: "reports", href: "/app/reports", icon: "doc", label: "Generated Reports" },
+      { id: "history", href: "/app/history", icon: "clock", label: "Report History" },
+    ]],
+    ["ACCOUNT", [
+      ...(p.billing ? [{ id: "billing", href: "/app/billing", icon: "card", label: "Subscription" }, { id: "payments", href: "/app/payments", icon: "receipt", label: "Payment History" }] : []),
+      { id: "account", href: "/app/account", icon: "gear", label: "Settings" },
+      { id: "help", href: "/app/help", icon: "help", label: "Help & Support" },
+    ]],
+  ];
+  const who = p.email ?? "Signed in";
+  const status = !p.billing ? "" : p.credits === null ? "" : p.credits >= 9999 ? "Unlimited credits" : `${p.credits} credit${p.credits === 1 ? "" : "s"} left`;
+
   return (
-    <>
-      <header className="apptop">
-        <MenuButton />
-        <Brand name={p.appName} href="/app" />
-        <span className="tagline">Listing SEO Analysis for Amazon sellers</span>
-        {p.asinEnabled ? <AsinBox variant="top" defaultAsin={p.prefill?.asin} defaultMarketplace={p.prefill?.marketplace} /> : <PublicSearch signedIn asinLookup={false} />}
-        <div className="topright">
-          <Link href="/sample" className="toplink">Sample report</Link>
-          <Link href="/contact" className="iconbtn" aria-label="Help"><Icon name="help" /></Link>
-          {p.billing && p.credits !== null && <Link href="/app/billing" className="creditpill"><b>{p.credits}</b> credits</Link>}
-          <Link href="/app/account" className="avatar" aria-label="Account">{(p.email ?? "?").slice(0, 1).toUpperCase()}</Link>
+    <div className={`lx lx-frame${collapsed ? " collapsed" : ""}${open ? " open" : ""}`}>
+      <aside className="lx-side" aria-label="Main">
+        <Link href="/app" className="lx-logo">
+          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#FF9900" /><path d="M10 21v-5M16 21V11M22 21v-8" stroke="#0F3557" strokeWidth="2.6" strokeLinecap="round" /></svg>
+          <span><b>LISTNX</b><small>Amazon Listing Intelligence</small></span>
+        </Link>
+        {groups.map(([g, items]) => (
+          <div key={g}>
+            <div className="lx-group">{g}</div>
+            {items.map((it) => (
+              <Link key={it.id} href={it.href} className="lx-nav" data-tip={it.label} aria-label={collapsed ? it.label : undefined} aria-current={p.page === it.id ? "page" : undefined}>
+                <Icon name={it.icon} /><span>{it.label}</span>
+              </Link>
+            ))}
+          </div>
+        ))}
+        <button type="button" className="lx-collapse" onClick={toggle} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
+          <Icon name="chevl" className={collapsed ? "flip" : ""} /><span>Collapse</span>
+        </button>
+        <div className="lx-sidefoot">
+          <span className="av">{who.slice(0, 1).toUpperCase()}</span>
+          <div><b title={who}>{who}</b><small>{status}</small></div>
         </div>
-      </header>
-      <div className="shell" id="shell">
-        <nav className="side" aria-label="Main">
-          {item("guide", "/app", "book", "Guide")}
-          {item("reports", "/app/reports", "doc", "My Reports")}
-          {item("sample", "/sample", "book", "Sample report")}
-          <hr />
-          {p.billing && item("billing", "/app/billing", "card", "Credits & Billing")}
-          {item("account", "/app/account", "user", "Account")}
-        </nav>
-        <main className="content">{p.children}</main>
+      </aside>
+      <div className="lx-scrim" onClick={() => setOpen(false)} />
+      <div className="lx-main">
+        <header className="lx-top">
+          <button type="button" className="lx-burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}><Icon name="menu" /></button>
+          <div className="hello">Welcome back<small>{p.appName} workspace</small></div>
+          <form className="lx-search" action="/app/reports" role="search">
+            <Icon name="find" />
+            <input type="search" name="q" placeholder="Search reports by ASIN or product name" aria-label="Search reports" />
+          </form>
+          <div className="lx-topr">
+            {p.billing && p.credits !== null && <Link href="/app/billing" className="creditpill" title="Analysis credits">{p.credits >= 9999 ? "Unlimited" : <><b>{p.credits}</b> credits</>}</Link>}
+            <Link href="/app/account" className="avatar" aria-label="Settings" title={who}>{who.slice(0, 1).toUpperCase()}</Link>
+          </div>
+        </header>
+        <main className="lx-body">{p.children}</main>
       </div>
-    </>
+    </div>
   );
 }

@@ -42,6 +42,8 @@ export interface ReportSummary {
   areas: { name: string; percent: number | null }[] | null;
   /** ISO 8601 */
   createdAt: string;
+  /** First product image from the listing, when one was captured. Absent from older cores. */
+  image?: string | null;
 }
 
 /** GET /v1/reports/:id — a finished report, already gated (free preview = locked content removed by the core). */
@@ -61,6 +63,8 @@ export interface ReportView {
   meters: Meter[] | null;
   quickScore: number | null;
   sections: SectionView[];
+  /** What the listing showed when it was checked. Absent from older cores. */
+  product?: { title: string | null; brand: string | null; image: string | null };
 }
 
 /** GET /v1/reports/:id/download — full dashboard HTML (unlocked reports only). */
@@ -73,6 +77,8 @@ export interface ReportDownload {
 export interface BillingView {
   credits: number;
   history: { id: string; delta: number; reason: string; /** ISO 8601 */ createdAt: string }[];
+  /** Razorpay orders of this user, newest first. Absent from older cores. */
+  payments?: { id: string; /** ISO 8601 */ createdAt: string; packId: string; quantity: number; credits: number; amountPaise: number; status: string; paymentId: string | null }[];
 }
 
 /** POST /v1/billing/orders — what Razorpay Checkout needs in the browser. `keyId` is Razorpay's public key id. */

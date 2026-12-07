@@ -2,6 +2,15 @@
 import { useEffect, useRef, useState } from "react";
 import type { SectionView } from "@/contract";
 import SectionBlocks from "./SectionBlocks";
+import Icon from "./Icon";
+
+/** A symbol and a soft tint for every report section, so each one is easy to spot while scrolling. */
+const SECTION_ICON: Record<string, [string, string]> = {
+  overview: ["chart", "peach"], before_after: ["swap", "sky"], title: ["pen", "mint"], highlights: ["star", "lilac"], bullets: ["list", "sky"],
+  description: ["doc", "sand"], backend: ["key", "teal"], keywords: ["find", "peach"], competitors: ["scale", "slate"], images: ["image", "lilac"],
+  claims: ["shield", "rose"], buyers: ["users", "sky"], rufus: ["chat", "teal"], aplus_basic: ["layers", "sand"], aplus_premium: ["layers", "peach"],
+  growth: ["bolt", "mint"], checkpoints: ["tick", "mint"], actions: ["flag", "rose"],
+};
 
 /**
  * The whole report on one page: every section in order, with a tab bar that stays fixed under the header. Scrolling
@@ -63,7 +72,7 @@ export default function ReportScroller({ sections, first }: { sections: SectionV
       </nav>
       {sections.map((x) => (
         <section key={x.id} id={`sec-${x.id}`} className="repsec" style={{ scrollMarginTop: offset }}>
-          <h2 className="repsec-title">{x.label}</h2>
+          <h2 className="repsec-title"><span className={`ichip ${(SECTION_ICON[x.id] ?? ["doc", "slate"])[1]}`}><Icon name={(SECTION_ICON[x.id] ?? ["doc", "slate"])[0]} /></span>{x.label}</h2>
           <SectionBlocks blocks={x.blocks} />
         </section>
       ))}
