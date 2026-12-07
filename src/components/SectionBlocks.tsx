@@ -11,6 +11,9 @@ function Locked({ title, detail }: { title: string; detail: string }) {
   );
 }
 
+/** Score band of a pillar: drives its bar and number colour. */
+const band = (pct: number | null) => (pct === null ? "na" : pct >= 80 ? "ok" : pct >= 50 ? "warn" : "bad");
+
 const More = ({ n, one, many = one + "s" }: { n: number; one: string; many?: string }) =>
   n > 0 ? <div className="lockedbox slim">🔒 {n} more {n === 1 ? one : many} in the full report</div> : null;
 
@@ -48,7 +51,7 @@ export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
                 {b.pillars ? (
                   <div className="pillars">
                     {b.pillars.map((p) => (
-                      <div className="pillar" key={p.name}>
+                      <div className={`pillar ${band(p.percent)}`} key={p.name}>
                         <div><b>{p.name}</b><span className="pts"><strong>{p.earned}</strong> / {p.available}{p.percent === null ? " · N/A" : ""}</span></div>
                         <div className="bar"><i style={{ width: `${p.percent ?? 0}%` }} /></div>
                       </div>
@@ -59,7 +62,7 @@ export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
                 )}
                 {b.pillars && (() => {
                   const total = b.pillars.reduce((s, p) => s + p.earned, 0);
-                  return <p className="sumline">{b.pillars.map((p) => p.earned).join(" + ")} = {total}. Data Amazon doesn&apos;t show is left out and never counts against you{b.rawScore > b.score ? `. A blocker caps the score at ${b.score} until it's fixed` : ""}</p>;
+                  return <p className="sumline">{b.pillars.map((p) => p.earned).join(" + ")} = <b>{total}</b>. Data Amazon doesn&apos;t show is left out and never counts against you{b.rawScore > b.score ? `. A blocker caps the score at ${b.score} until it's fixed` : ""}</p>;
                 })()}
               </div>
             );
@@ -69,7 +72,7 @@ export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
                 <h3>{b.title}</h3>
                 {b.items.length === 0 && b.hidden === 0 && <p className="muted">No problems found here</p>}
                 {b.items.map((it, j) => (
-                  <div className="issue" key={j}>
+                  <div className={`issue ${/^P[012]$/.test(it.severity) ? it.severity : ""}`} key={j}>
                     <Pill p={it.severity} />
                     <div className="body">
                       <p className="prob">{it.problem}</p>
@@ -112,7 +115,7 @@ export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
                   <div className="tw">
                     <table className="simple">
                       <thead><tr>{b.head.map((h, j) => <th key={j}>{h}</th>)}</tr></thead>
-                      <tbody>{b.rows.map((r, j) => <tr key={j}>{r.map((c, k) => <td key={k}><Pill p={c} /></td>)}</tr>)}</tbody>
+                      <tbody>{b.rows.map((r, j) => <tr key={j}>{r.map((c, k) => <td key={k} className={/^[–-]$/.test(c) ? "nil" : /^\d+$/.test(c) && c !== "0" ? "n" : undefined}><Pill p={c} /></td>)}</tr>)}</tbody>
                     </table>
                   </div>
                 )}

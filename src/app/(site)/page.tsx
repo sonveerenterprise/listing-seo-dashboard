@@ -51,7 +51,7 @@ export default async function Home() {
 
         <section className="hero2">
           <div className="copy">
-            <h1>See why your Amazon listing isn&apos;t ranking, and paste the fix</h1>
+            <h1>See why your Amazon listing isn&apos;t ranking, <em>and paste the fix</em></h1>
             <p>For sellers in any category. Enter an ASIN and {config.appName} reads the live listing, checks it against Amazon&apos;s listing rules, measures where it ranks for real shopper searches and writes the corrected title, bullets and search terms.</p>
             <div className="actions">
               <Link className="cta" href={userId ? "/app" : "/login"}>Check your ASIN</Link>

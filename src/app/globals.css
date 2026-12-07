@@ -129,3 +129,44 @@ pre.copy{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surf);bord
 .card .pubsearch{max-width:none;margin-top:8px}.apptop .pubsearch{max-width:480px}
 .pubsearch select,.pubsearch input{color:var(--ink)}
 .pubtop nav a.strong{color:var(--ink);font-weight:500}
+
+/* v2: stronger hierarchy and colour, so reports scan like a dashboard instead of reading like an article.
+   Weights: 700 page titles, 600 section titles and labels, 400 body. Colour carries meaning only:
+   green/amber/red = score band or severity, one hue per keyword placement, orange = the brand accent. */
+h1{font-weight:700;letter-spacing:-.02em}h2,.h2big,.repsec-title{font-weight:650;letter-spacing:-.01em}h3,.panel h3{font-weight:600}
+.hero2 h1{font-weight:750}.hero2 h1 em{font-style:normal;color:var(--acc)}
+.panel h3{display:flex;align-items:center;gap:8px}.panel h3::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--acc);flex:none}
+.repsec-title{display:flex;align-items:center;gap:10px}.repsec-title::before{content:"";width:6px;height:22px;border-radius:3px;background:var(--acc);flex:none}
+.tabs a[aria-current]{border-bottom-color:var(--acc);color:var(--accink);font-weight:600}.tabs .badge{background:var(--step);border-radius:999px;padding:1px 7px;color:var(--ink2)}.tabs a[aria-current] .badge{background:var(--accsoft);color:var(--accink)}
+/* score */
+.ring .v b{font-weight:700}.status{font-weight:700;font-size:18px}
+.scorebig .muted{font-weight:500}
+.pillar b{font-weight:600;color:var(--ink)}.pillar .pts strong{font-weight:700;font-size:17px}
+.pillar.ok .pts strong{color:var(--ok)}.pillar.warn .pts strong{color:var(--warn)}.pillar.bad .pts strong{color:var(--bad)}
+.bar{height:6px;border-radius:3px}.pillar.ok .bar i{background:var(--okdot)}.pillar.warn .bar i{background:var(--warndot)}.pillar.bad .bar i{background:var(--baddot)}.pillar.na .bar i{background:var(--faint)}
+.sumline{color:var(--ink2)}.sumline b{color:var(--ink);font-weight:700}
+/* issues: severity colour on the edge and in a filled badge; problem in bold, fix in normal weight */
+.issue{border-left:4px solid var(--faint)}.issue.P0{border-left-color:var(--baddot)}.issue.P1{border-left-color:var(--warndot)}.issue.P2{border-left-color:var(--faint)}
+.issue .prob{font-weight:600;color:var(--ink)}.issue .sol{color:var(--ink2)}.issue .sol::before{content:"Fix  ";font-weight:600;color:var(--ok)}
+.pill.P0,.pill.P1,.pill.P2{padding:2px 8px;border-radius:6px}.issue>.pill{align-self:flex-start;line-height:1.5}.pill.P0{background:var(--badsoft)}.pill.P1{background:var(--warnsoft)}.pill.P2{background:var(--step)}
+/* keyword area: each placement gets its own filled chip */
+.kwchips{gap:8px}
+.kwchip{padding:4px 10px;border-radius:999px;font-weight:500;border:1px solid transparent}.kwchip::before{display:none}
+.kwchip.title{background:#E6F4EC;color:#1E6B43;border-color:#BFE3CD}
+.kwchip.hl{background:#EFEAFB;color:#5A3FA8;border-color:#D8CDF3}
+.kwchip.bullet{background:#E7EFFB;color:#24549E;border-color:#C6D8F3}
+.kwchip.desc{background:#FBF0DC;color:#7A4B00;border-color:#F1DAAE}
+.kwchip.backend{background:#E2F3F3;color:#0E6464;border-color:#BDE2E2}
+.kwchip.none{background:var(--surf);color:var(--mut);border:1px dashed var(--faint);font-weight:400}
+.chiplegend i{width:10px;height:10px;border-radius:3px}
+.chipbar{height:8px;border-radius:4px}.chipbar i{background:linear-gradient(90deg,#2F9E62,#3A72C9)}
+/* paste-ready text: new text in green frame, current text in red-dashed frame */
+pre.copy{border-left:4px solid var(--okdot)}pre.copy.current{border-left:4px solid var(--baddot)}
+table.simple th{background:var(--raise);font-weight:600;color:var(--ink2)}
+/* app and home */
+.kpi b{font-weight:700}.creditpill b{font-weight:700;color:var(--accink)}.navitem[aria-current]{font-weight:600}.pagehead h1{font-weight:700}
+.scorecard .hd b{font-weight:650}.scorecard .r b{font-weight:600}.scorecard .r .n{color:var(--accink);font-weight:700}
+.why b,.findlist b{font-weight:600}.why em{font-weight:500}.steps b{font-weight:650}.steps .n{font-weight:700}
+.findlist .t{display:inline-block;height:fit-content;padding:2px 8px;border-radius:6px;background:var(--step);color:var(--ink2);width:auto;min-width:96px;text-align:center}.findlist .t.bad{background:var(--badsoft);color:var(--bad)}.findlist .t.warn{background:var(--warnsoft);color:var(--warn)}
+.price{font-weight:700}.faq summary{font-weight:600}
+table.simple td.nil{color:var(--faint)}table.simple td.n{font-weight:650;font-variant-numeric:tabular-nums}table.simple td:first-child{font-weight:500}
