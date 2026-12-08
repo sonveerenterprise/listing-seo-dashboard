@@ -6,7 +6,8 @@ import AppShell from "@/components/AppShell";
 import AutoRefresh from "@/components/AutoRefresh";
 import Meters from "@/components/Meters";
 import ReportWorkspace, { type Tab } from "@/components/ReportWorkspace";
-import { Thumb } from "@/components/LxUi";
+import { ProductCard, ReportTop, ScoreCard, ScoreNote } from "@/components/ReportParts";
+import Link from "next/link";
 import UnlockButton from "@/components/UnlockButton";
 import { dateIST } from "@/components/format";
 
@@ -33,34 +34,26 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
       )}
     </div>
   );
-  const title = r.product?.title || null;
-  const header = (
-    <div className="card lx-phead">
-      <Thumb src={r.product?.image} size={88} />
-      <div style={{ minWidth: 0 }}>
-        <span className={`lx-pill ${r.kind === "full" && !r.locked ? "ok" : "na"}`}>{r.kind === "full" && !r.locked ? "Full report" : "Listing score"}</span>
-        <h1 style={{ marginTop: 6 }}>{title ?? r.label}</h1>
-        <div className="lx-meta">
-          {r.asin && <span>ASIN <b className="mono">{r.asin}</b></span>}
-          {r.product?.brand && <span>Brand <b>{r.product.brand}</b></span>}
-          <span>Marketplace <b>{r.marketplace}</b></span>
-          <span>Analyzed <b>{dateIST(r.createdAt)}</b></span>
-        </div>
-      </div>
-    </div>
-  );
+  const product = { image: r.product?.image, title: r.product?.title || r.label, asin: r.asin, brand: r.product?.brand, marketplace: r.marketplace, date: dateIST(r.createdAt), badge: r.kind === "full" && !r.locked ? "Full report" : "Listing score" };
+  const another = <Link className="btn" href="/app/new">Analyze another ASIN</Link>;
   return (
     <AppShell userId={userId} page={tab === "audit" || tab === "keywords" || tab === "competitors" ? tab : "reports"}>
-      {header}
       {r.kind === "score" ? (
-        <div style={{ marginTop: 16 }}>
-          {r.meters && <div className="card"><div className="lx-cardh"><div><h2>Quick score{r.quickScore !== null && <>: {r.quickScore}/100</>}</h2><p>From rule checks. The full report adds the AI analysis, every fix and paste-ready rewrites.</p></div></div><Meters meters={r.meters} /></div>}
-          <div style={{ marginTop: 16 }}>{unlockBox}</div>
+        <div className="rp">
+          <ReportTop eyebrow={`${config.appName} · Listing analysis`} title="Listing score preview" desc="Free score from rule checks. The full report adds the AI analysis, every fix and paste-ready rewrites.">{another}</ReportTop>
+          <div className="rp-hero">
+            <ProductCard p={product} />
+            <ScoreCard score={r.quickScore} status={r.quickScore === null ? "Not scored" : "Quick score"} note="From rule checks only. Unlock the full report for the complete score." />
+          </div>
+          {r.quickScore !== null && <ScoreNote appName={config.appName} />}
+          {r.meters && <div className="card"><div className="lx-cardh"><div><h2>Score meters</h2><p>What the rule checks found.</p></div></div><Meters meters={r.meters} /></div>}
+          {unlockBox && <div style={{ marginTop: 16 }}>{unlockBox}</div>}
         </div>
       ) : (
         <>
-          {unlockBox && <div style={{ marginTop: 16 }}>{unlockBox}</div>}
-          <ReportWorkspace reportId={r.id} sections={r.sections} initialTab={tab as Tab} downloadable={!r.locked} />
+          {unlockBox && <div style={{ marginBottom: 16 }}>{unlockBox}</div>}
+          <ReportWorkspace reportId={r.id} sections={r.sections} initialTab={tab as Tab} downloadable={!r.locked} appName={config.appName}
+            title="Listing report" desc="A clear view of listing health, issues and optimization opportunities." product={product} action={another} />
         </>
       )}
     </AppShell>

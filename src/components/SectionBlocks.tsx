@@ -1,5 +1,6 @@
 import type { Block } from "@/contract";
 import Icon from "@/components/Icon";
+import Scribble from "./Scribble";
 
 const Pill = ({ p }: { p: string }) => (/^P[012]$/.test(p) ? <span className={`pill ${p}`}>{p}</span> : <>{p}</>);
 
@@ -104,16 +105,21 @@ export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
               </div>
             );
           case "chips":
-            return (
-              <div className="panel" key={i}>
-                <H icon="key">{b.title}</H>
-                <div className="chiplegend small"><i className="title" />Title <i className="hl" />Highlights <i className="bullet" />Bullets <i className="desc" />Description <i className="backend" />Backend only <i className="none" />Not used</div>
-                {b.percent !== undefined && <div className="chipbar"><i style={{ width: `${b.percent}%` }} /></div>}
-                <div className="kwchips">{b.items.map((c, j) => <span key={j} className={`kwchip ${c.cls}`}>{c.text}</span>)}</div>
-                {b.note && <p className="muted small">{b.note}</p>}
-              </div>
+            return <div className="panel" key={i}><Scribble title={b.title} items={b.items} percent={b.percent} note={b.note} /></div>;
+          case "table": {
+            // A Words/Phrases count table that has a scribble list beside it folds away under a toggle.
+            const name = b.title.replace(/\s*\(.*$/, "").toLowerCase();
+            const scribbled = blocks.some((x) => x.kind === "chips" && x.title.replace(/\s*\(.*$/, "").toLowerCase() === name);
+            if (scribbled) return (
+              <details className="panel scrib-table" key={i}>
+                <summary>{b.title.replace(/\s*\(.*$/, "")}: counts by field</summary>
+                <div className="tw"><table className="simple">
+                  <thead><tr>{b.head.map((h, j) => <th key={j}>{h}</th>)}</tr></thead>
+                  <tbody>{b.rows.map((r, j) => <tr key={j}>{r.map((c, k) => <td key={k} className={/^[–-]$/.test(c) ? "nil" : /^\d+$/.test(c) && c !== "0" ? "n" : undefined}><Pill p={c} /></td>)}</tr>)}</tbody>
+                </table></div>
+                <More n={b.hidden} one="row" />
+              </details>
             );
-          case "table":
             return (
               <div className="panel" key={i}>
                 <H icon="chart">{b.title}</H>
@@ -128,6 +134,7 @@ export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
                 <More n={b.hidden} one="row" />
               </div>
             );
+          }
           case "locked":
             return <div className="panel" key={i}><H icon="lock">{b.title}</H><Locked title={b.title} detail={b.detail} /></div>;
         }

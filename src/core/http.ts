@@ -67,6 +67,14 @@ export function createHttpAuth(o: Opts): CoreAuthApi {
     async logout(refreshToken) {
       await call("POST", "/api/v1/auth/logout", null, { refreshToken });
     },
+    async emailSend(email, state) {
+      const r = await call("POST", "/api/v1/auth/email/send", null, { email, state });
+      return r.status === 200 ? { ok: true } : { ok: false, status: r.status };
+    },
+    async emailVerify(email, code, state) {
+      const r = await call("POST", "/api/v1/auth/email/verify", null, { email, code, state });
+      return r.status === 200 && typeof r.json.code === "string" ? { ok: true, code: r.json.code } : { ok: false, status: r.status };
+    },
   };
 }
 

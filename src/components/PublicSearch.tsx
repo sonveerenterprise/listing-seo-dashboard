@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { MARKETPLACES } from "@/contract";
+import AnalyzeProgress from "./AnalyzeProgress";
 
 /**
  * Header search on public pages. Signed out: the ASIN is kept in this browser tab and the visitor signs in first (the
@@ -12,6 +13,7 @@ export default function PublicSearch({ signedIn, asinLookup }: { signedIn: boole
   const [asin, setAsin] = useState("");
   const [mk, setMk] = useState("amazon.in");
   const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
   async function go(e: React.FormEvent) {
@@ -23,11 +25,13 @@ export default function PublicSearch({ signedIn, asinLookup }: { signedIn: boole
     }
     if (!asinLookup) return router.push(`/app/new?asin=${encodeURIComponent(a)}`);
     setBusy(true);
+    setDone(false);
     setErr(null);
     const r = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source: "asin", listing: { marketplace: mk, asin: a } }) }).catch(() => null);
     const j = await r?.json().catch(() => ({}));
     if (r?.status === 401) return router.push("/login");
     if (!r?.ok) { setErr(j?.error ?? "Something went wrong"); setBusy(false); return; }
+    setDone(true);
     router.push(`/app/reports/${j.id}`);
   }
 
@@ -38,6 +42,7 @@ export default function PublicSearch({ signedIn, asinLookup }: { signedIn: boole
       </select>
       <input value={asin} onChange={(e) => setAsin(e.target.value)} aria-label="ASIN" placeholder="ASIN" pattern="[A-Za-z0-9]{10}" title="10-character ASIN" maxLength={10} required disabled={busy} />
       <button disabled={busy} data-busy={busy || undefined}>{busy ? "Checking…" : "Check score"}</button>
+      <AnalyzeProgress busy={busy} done={done} />
       {err && <div className="error" role="alert">{err}</div>}
     </form>
   );

@@ -151,4 +151,8 @@ export interface CoreAuthApi {
   exchange(code: string, state: string): Promise<TokenPair | null>;
   refresh(refreshToken: string): Promise<{ ok: true; pair: TokenPair } | { ok: false; reason: "invalid" | "rotated" | "unavailable" }>;
   logout(refreshToken: string): Promise<void>;
+  /** POST /v1/auth/email/send — emails a 6-digit code bound to `state`. */
+  emailSend(email: string, state: string): Promise<{ ok: true } | { ok: false; status: number }>;
+  /** POST /v1/auth/email/verify — a right code returns a one-time sign-in code for `state` (redeem with exchange). */
+  emailVerify(email: string, code: string, state: string): Promise<{ ok: true; code: string } | { ok: false; status: number }>;
 }
