@@ -14,7 +14,7 @@ export default function Brand({ name, href }: { name: string; href: string }) {
   return (
     <Link href={href} className="brandmark">
       <Mark />
-      <span>{name.toUpperCase()}<small>Amazon Listing Intelligence</small></span>
+      <span>{name.toUpperCase()}<small>Seller Intelligence Platform</small></span>
     </Link>
   );
 }

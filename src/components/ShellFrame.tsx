@@ -11,6 +11,8 @@ export interface FrameProps {
   page?: string;
   billing: boolean;
   credits: number | null;
+  /** FSSAI label check credits; null when billing is off or the core is older. */
+  labelCredits?: number | null;
   asinEnabled: boolean;
   email: string | null;
   /** Pre-fill the ASIN box (e.g. from a downloaded report's "Check ASIN" link). */
@@ -36,6 +38,7 @@ export default function ShellFrame(p: FrameProps) {
       { id: "audit", href: "/app/audit", icon: "audit", label: "SEO Audit" },
       { id: "keywords", href: "/app/keywords", icon: "key", label: "Keyword Intelligence" },
       { id: "competitors", href: "/app/competitors", icon: "scale", label: "Competitor Analysis" },
+      { id: "labels", href: "/app/labels", icon: "shield", label: "FSSAI Label Checker" },
     ]],
     ["REPORTS", [
       { id: "reports", href: "/app/reports", icon: "doc", label: "Generated Reports" },
@@ -55,7 +58,7 @@ export default function ShellFrame(p: FrameProps) {
       <aside className="lx-side" aria-label="Main">
         <Link href="/app" className="lx-logo">
           <Mark />
-          <span><b>LISTNX</b><small>Amazon Listing Intelligence</small></span>
+          <span><b>LISTNX</b><small>Seller Intelligence Platform</small></span>
         </Link>
         {groups.map(([g, items]) => (
           <div key={g}>
@@ -86,6 +89,7 @@ export default function ShellFrame(p: FrameProps) {
           </form>
           <div className="lx-topr">
             {p.billing && p.credits !== null && <Link href="/app/billing" className="creditpill" title="Analysis credits">{p.credits >= 9999 ? "Unlimited" : <><b>{p.credits}</b> credits</>}</Link>}
+            {p.billing && typeof p.labelCredits === "number" && p.labelCredits < 9999 && <Link href="/app/billing" className="creditpill" title="FSSAI label check credits"><b>{p.labelCredits}</b> label</Link>}
             <Link href="/app/account" className="avatar" aria-label="Settings" title={who}>{who.slice(0, 1).toUpperCase()}</Link>
           </div>
         </header>

@@ -30,7 +30,7 @@ export default async function Payments() {
                 <tr key={p.id}>
                   <td className="mono small">{p.paymentId ?? "–"}</td>
                   <td className="small">{dateTimeIST(p.createdAt)}</td>
-                  <td>{CREDIT_PACKS.find((c) => c.id === p.packId)?.name ?? p.packId}{p.quantity > 1 ? ` × ${p.quantity}` : ""}</td>
+                  <td>{p.items?.length ? p.items.map((i) => `${CREDIT_PACKS.find((c) => c.id === i.packId)?.name ?? i.packId} × ${i.quantity}`).join(", ") : <>{CREDIT_PACKS.find((c) => c.id === p.packId)?.name ?? p.packId}{p.quantity > 1 ? ` × ${p.quantity}` : ""}</>}</td>
                   <td>{p.credits}</td>
                   <td><b>{inr(p.amountPaise)}</b></td>
                   <td><span className={`lx-pill ${cls}`}>{label}</span></td>

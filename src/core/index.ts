@@ -23,8 +23,11 @@ export const core: CoreApi = {
   download: async (u, id) => pick().download(u, id),
   unlock: async (u, id) => pick().unlock(u, id),
   billing: async (u) => pick().billing(u),
-  createOrder: async (u, p, q) => pick().createOrder(u, p, q),
+  createOrder: async (u, p, q, i) => pick().createOrder(u, p, q, i),
   verifyPayment: async (u, p) => pick().verifyPayment(u, p),
+  labelCheck: async (u, b) => pick().labelCheck(u, b),
+  listLabelChecks: async (u) => pick().listLabelChecks(u),
+  getLabelCheck: async (u, id) => pick().getLabelCheck(u, id),
 };
 
 /** Sign-in session calls to the core. */

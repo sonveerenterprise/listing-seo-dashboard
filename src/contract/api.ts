@@ -19,6 +19,8 @@ export interface Me {
   credits: number | null;
   /** Credits for one full report. */
   cost: { unlock: number };
+  /** FSSAI label check credits; null when billing is off. Absent from older cores. */
+  labelCredits?: number | null;
   /** The core can fetch listings by ASIN. */
   asinEnabled: boolean;
 }
@@ -76,9 +78,11 @@ export interface ReportDownload {
 /** GET /v1/billing — balance and recent credit movements. */
 export interface BillingView {
   credits: number;
-  history: { id: string; delta: number; reason: string; /** ISO 8601 */ createdAt: string }[];
+  history: { id: string; delta: number; reason: string; /** ISO 8601 */ createdAt: string; /** "asin" or "label". Absent from older cores. */ kind?: string }[];
+  /** FSSAI label check credits. Absent from older cores. */
+  labelCredits?: number;
   /** Razorpay orders of this user, newest first. Absent from older cores. */
-  payments?: { id: string; /** ISO 8601 */ createdAt: string; packId: string; quantity: number; credits: number; amountPaise: number; status: string; paymentId: string | null }[];
+  payments?: { id: string; /** ISO 8601 */ createdAt: string; packId: string; quantity: number; credits: number; amountPaise: number; status: string; paymentId: string | null; labelCredits?: number; /** Cart orders: the packs bought. */ items?: { packId: string; quantity: number }[] | null }[];
 }
 
 /** POST /v1/billing/orders — what Razorpay Checkout needs in the browser. `keyId` is Razorpay's public key id. */
@@ -90,6 +94,8 @@ export interface CheckoutOrder {
   packName: string;
   quantity: number;
   credits: number;
+  /** FSSAI label check credits in this order. Absent from older cores. */
+  labelCredits?: number;
 }
 
 /** POST /v1/billing/verify — the fields Razorpay Checkout hands to its success handler. */
@@ -105,6 +111,60 @@ export interface ShowcaseView {
   /** The core can look up listings by ASIN. */
   asinLookup: boolean;
   items: { asin: string; marketplace: string; category: string; score: number; /** ISO 8601 */ scoredAt: string }[];
+}
+
+/** FSSAI label check input: label artwork (resized in the browser) and/or listing text, plus product details. */
+export interface LabelCheckInput {
+  images: { mediaType: "image/jpeg" | "image/png" | "image/webp"; data: string }[];
+  /** Label or listing text, when there is no artwork or to add to it. */
+  text?: string;
+  details: { productName?: string; category?: string; packSize?: string; salesChannel?: string; notes?: string };
+}
+
+/** One row of an FSSAI label audit. */
+export interface LabelFinding {
+  item: string;
+  /** Regulation reference, e.g. "Reg 5(14)". */
+  reg: string;
+  status: "pass" | "fail" | "warn" | "na";
+  detail: string;
+  fix: string;
+}
+
+/** The finished FSSAI label audit. */
+export interface LabelResult {
+  product: string;
+  category: string;
+  /** compliant = no failures; minor = small fixes; major = label must be changed before sale. */
+  verdict: "compliant" | "minor" | "major";
+  summary: string;
+  /** Which text was applied (current / amended from 1 July 2027) and date-related notes. */
+  dates: string;
+  findings: LabelFinding[];
+  ingredientErrors: { wrong: string; correct: string; reg: string }[];
+  missing: { item: string; reg: string; fix: string }[];
+  claims: { claim: string; ok: boolean; reg: string; note: string }[];
+  notVisible: string[];
+  /** Prioritised fix list, most important first. */
+  fixes: string[];
+}
+
+/** GET /v1/labels — one row per label check. */
+export interface LabelCheckSummary {
+  id: string;
+  title: string;
+  status: "running" | "done" | "failed";
+  verdict: LabelResult["verdict"] | null;
+  /** ISO 8601 */
+  createdAt: string;
+}
+
+/** GET /v1/labels/:id */
+export interface LabelCheckView extends LabelCheckSummary {
+  error: string | null;
+  images: number;
+  details: LabelCheckInput["details"];
+  result: LabelResult | null;
 }
 
 /** GET /v1/health — the core can reach its database. */
@@ -133,8 +193,15 @@ export interface CoreApi {
   unlock(user: UserRef, id: string): Promise<CoreResult<{ ok: true }>>;
   // billing
   billing(user: UserRef): Promise<CoreResult<BillingView>>;
-  createOrder(user: UserRef, packId: unknown, quantity: unknown): Promise<CoreResult<CheckoutOrder>>;
+  /** One pack × quantity, or (items) several packs in one order: [{ packId, quantity }]. */
+  createOrder(user: UserRef, packId: unknown, quantity: unknown, items?: unknown): Promise<CoreResult<CheckoutOrder>>;
   verifyPayment(user: UserRef, proof: unknown): Promise<CoreResult<{ ok: true }>>;
+  /** POST /v1/labels — runs an FSSAI label check now (uses one label credit; refunded if it fails). */
+  labelCheck(user: UserRef, body: unknown): Promise<CoreResult<{ id: string }>>;
+  /** GET /v1/labels — the user's label checks, newest first. */
+  listLabelChecks(user: UserRef): Promise<LabelCheckSummary[]>;
+  /** GET /v1/labels/:id */
+  getLabelCheck(user: UserRef, id: string): Promise<CoreResult<LabelCheckView>>;
 }
 
 /** POST /v1/auth/exchange and /v1/auth/refresh — times are epoch milliseconds. */

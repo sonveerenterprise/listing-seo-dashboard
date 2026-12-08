@@ -16,3 +16,21 @@ export function ago(iso: string, now = Date.now()): string {
   if (m < 7 * 24 * 60) return `${Math.round(m / 1440)} day${Math.round(m / 1440) === 1 ? "" : "s"} ago`;
   return dateIST(iso);
 }
+
+/** What a pack (× n) gives, e.g. "1 ASIN credit + 1 label check credit". */
+export function packContents(p: { credits: number; labelCredits?: number }, n = 1): string {
+  const a = p.credits * n, l = (p.labelCredits ?? 0) * n;
+  const parts = [a ? `${a} ASIN credit${a === 1 ? "" : "s"}` : "", l ? `${l} label check credit${l === 1 ? "" : "s"}` : ""].filter(Boolean);
+  return parts.join(" + ") || "No credits";
+}
+
+/** "single:3,label1:2" ⇄ { single: 3, label1: 2 } — the cart in a URL (home page → billing page). */
+export const cartToQuery = (q: Record<string, number>) => Object.entries(q).filter(([, n]) => n > 0).map(([k, n]) => `${k}:${n}`).join(",");
+export function cartFromQuery(s: string | undefined, packs: readonly { id: string }[], max: number): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const part of (s ?? "").split(",")) {
+    const [id, n] = part.split(":");
+    if (packs.some((p) => p.id === id) && /^\d+$/.test(n ?? "")) out[id] = Math.min(max, Number(n));
+  }
+  return out;
+}
