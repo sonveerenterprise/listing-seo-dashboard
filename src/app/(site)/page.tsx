@@ -33,9 +33,8 @@ const amazonFeatures = [
 ];
 
 const labelFeatures = [
-  "Upload up to 4 label photos or paste text", "Rule-wise checks against FSSAI labelling rules",
-  "Ingredient and allergen errors", "Missing mandatory declarations", "Claims review",
-  "Fix list and saved checks",
+  "Upload up to 5 label photos", "Rule-wise FSSAI checks", "Ingredient and allergen errors",
+  "Missing mandatory declarations", "Claims review", "Fix list and saved checks",
 ];
 
 const steps = [
@@ -114,7 +113,7 @@ export default async function Home() {
             <article className="card pf-card food">
               <div className="pf-cardhead"><span className="pf-icon"><Icon name="shield" /></span><span className="pf-tag">PRODUCT 02 · FOOD LABELS</span></div>
               <h3>FSSAI Label Compliance Checker</h3>
-              <p className="pf-desc">Check food label details against the FSSAI labelling rules and see what needs attention.</p>
+              <p className="pf-desc">Check your food label against FSSAI rules and find what to fix.</p>
               <ul className="pf-features">{labelFeatures.map((f) => <li key={f}>{f}</li>)}</ul>
               <div className="pf-actions"><Link className="cta" href={labelHref}>Check a label →</Link><Link className="btn2" href="/sample/label">Sample report</Link></div>
               <p className="pf-price">{rupees("label1")} per label check</p>
@@ -171,7 +170,7 @@ export default async function Home() {
           <div className="h5-sh"><div><div className="eyebrow">Help centre</div><h2>Questions</h2></div></div>
           <details><summary>Is {config.appName} part of Amazon or FSSAI?</summary><p>No. {config.appName} is an independent service and is not affiliated with Amazon or FSSAI.</p></details>
           <details><summary>Is the FSSAI label check an official approval?</summary><p>No. It is automated assistance that checks your label against the FSSAI labelling rules and lists what may need attention. It is not FSSAI approval or legal certification.</p></details>
-          <details><summary>What do I need for a label check?</summary><p>Clear photos of the label (up to 4) or the label text, plus basic product details. Each check uses 1 label check credit.</p></details>
+          <details><summary>What do I need for a label check?</summary><p>Clear photos of every label panel: front, back and sides, up to 5. Each check uses 1 label check credit.</p></details>
           <details><summary>Can {config.appName} guarantee first-page Amazon rankings?</summary><p>No. {config.appName} identifies listing optimization opportunities. It cannot guarantee a search position, sales or lower advertising costs.</p></details>
           <details><summary>Do you change my Amazon listing?</summary><p>No. {config.appName} provides analysis and recommendations. You decide whether to apply changes in Seller Central.</p></details>
           <details><summary>Which marketplaces are supported?</summary><p>amazon.in, amazon.com, amazon.co.uk, amazon.ae and amazon.de, with amazon.in rules (including FSSAI for food) checked in the most depth.</p></details>

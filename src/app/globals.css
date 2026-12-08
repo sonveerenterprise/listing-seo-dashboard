@@ -338,3 +338,4 @@ a{color:var(--blue)}a:hover{color:#105D98}
 .sample-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:11px;width:max-content;max-width:100%}
 .sample-tabs a{padding:8px 14px;border-radius:8px;font-size:13px;font-weight:650;color:var(--mut);text-decoration:none}
 .sample-tabs a:hover{color:var(--blue)}.sample-tabs a[aria-current=page]{background:var(--blue2);color:var(--blue)}
+.pf-card{display:flex;flex-direction:column}.pf-desc{min-height:3.3em}.pf-features{grid-auto-rows:1fr;align-items:start}.pf-actions{margin-top:auto}
