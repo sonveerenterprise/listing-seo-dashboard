@@ -13,12 +13,12 @@ import type { Metadata } from "next";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: `Amazon Listing SEO Analyzer & FSSAI Label Checker | ${config.appName}`,
-  description: `${config.appName} brings two seller tools into one account: an ASIN-based Amazon listing SEO audit with keyword and competitor checks, and an FSSAI food label compliance checker with rule-wise findings and fixes.`,
+  title: `Amazon SEO & Listing Optimization Tool + FSSAI Label Checker | ${config.appName}`,
+  description: `${config.appName} brings two seller tools into one account: an Amazon SEO and listing optimization tool with keyword and competitor checks for any ASIN, and an FSSAI label checker for the Labelling and Display Regulations 2020 with rule-wise findings and fixes.`,
   robots: { index: true, follow: true },
   openGraph: {
     type: "website",
-    title: `Amazon Listing SEO Analyzer & FSSAI Label Checker | ${config.appName}`,
+    title: `Amazon SEO & Listing Optimization Tool + FSSAI Label Checker | ${config.appName}`,
     description: "Audit your Amazon listing and check your food label against FSSAI rules, from one account.",
   },
 };
@@ -68,7 +68,7 @@ export default async function Home() {
 
         <section className="h5-hero">
           <div>
-            <div className="eyebrow">One account · Two specialist tools</div>
+            <div className="eyebrow">Amazon SEO tool · FSSAI label checker</div>
             <h1>Smarter tools for every stage of your <span>product business.</span></h1>
             <p className="lead">Optimize your Amazon listings and check your food labels against FSSAI rules, with two focused tools in one {config.appName} account.</p>
             <div className="h5-check" id="check">
@@ -163,7 +163,7 @@ export default async function Home() {
           <div className="h5-checks">
             {auditChecks.map(([icon, t, d]) => <article className="h5-ci" key={t}><span className="fi"><Icon name={icon} /></span><div><b>{t}</b><p>{d}</p></div></article>)}
           </div>
-          <p className="muted small" style={{ marginTop: 12 }}>The exact checks available depend on the marketplace and the listing data Amazon shows.</p>
+          <p className="muted small" style={{ marginTop: 12 }}>The exact checks available depend on the marketplace and the listing data Amazon shows. Read more about <Link href="/amazon-listing-optimization">Amazon listing optimization</Link> and the <Link href="/fssai-label-checker">FSSAI label checker</Link>.</p>
         </section>
 
         <section className="h5-faq">
