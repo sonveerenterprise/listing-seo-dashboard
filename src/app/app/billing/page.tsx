@@ -25,7 +25,7 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
   const bought = history.filter((h) => h.reason === "purchase").reduce((n, h) => n + h.delta, 0);
   return (
     <AppShell userId={user} page="billing">
-      <div className="lx-head"><div><h1>Subscription</h1><p>Pay as you go: {me.cost.unlock} credit = 1 full ASIN report. Prices include GST; credits don&apos;t expire.</p></div><div className="lx-actions"><Link className="btn2" href="/app/payments">Payment history</Link></div></div>
+      <div className="lx-head"><div><h1>Subscription</h1><p>Pay as you go: {me.cost.unlock} credit = 1 full ASIN report. Prices include 18% GST and a GST invoice is provided for every purchase; credits don&apos;t expire.</p></div><div className="lx-actions"><Link className="btn2" href="/app/payments">Payment history</Link></div></div>
       <div className="lx-grid k4">
         <Kpi icon="card" label="Current plan" value={<span style={{ fontSize: 20 }}>{unlimited ? "Unlimited (admin)" : "Pay as you go"}</span>} note="No monthly fee" />
         <Kpi icon="coin" tone="o" label="Remaining analysis credits" value={unlimited ? "∞" : credits} note={unlimited ? "Not charged" : `${Math.floor(credits / me.cost.unlock)} full report${Math.floor(credits / me.cost.unlock) === 1 ? "" : "s"}`} />

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Icon from "./Icon";
+import SiteFooter from "./SiteFooter";
+import { Mark } from "./Brand";
 
 export interface FrameProps {
   appName: string;
@@ -52,7 +54,7 @@ export default function ShellFrame(p: FrameProps) {
     <div className={`lx lx-frame${collapsed ? " collapsed" : ""}${open ? " open" : ""}`}>
       <aside className="lx-side" aria-label="Main">
         <Link href="/app" className="lx-logo">
-          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#FF9900" /><path d="M10 21v-5M16 21V11M22 21v-8" stroke="#0F3557" strokeWidth="2.6" strokeLinecap="round" /></svg>
+          <Mark />
           <span><b>LISTNX</b><small>Amazon Listing Intelligence</small></span>
         </Link>
         {groups.map(([g, items]) => (
@@ -88,6 +90,7 @@ export default function ShellFrame(p: FrameProps) {
           </div>
         </header>
         <main className="lx-body">{p.children}</main>
+        <SiteFooter appName={p.appName} />
       </div>
     </div>
   );

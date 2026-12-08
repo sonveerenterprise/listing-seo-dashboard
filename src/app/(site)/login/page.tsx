@@ -1,18 +1,63 @@
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { validUser } from "@/lib/session";
+import { emailCookieName } from "@/lib/auth-cookies";
 export const metadata = { title: "Sign in" };
-// Sign-in happens at the core service: /auth/start sends the browser there.
-export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+
+// Fixed messages only: the URL carries a short code, never text, so a link can't put words on this page.
+const ERRORS: Record<string, string> = {
+  signin: "Sign-in didn't complete. Please try again.",
+  email: "Please enter a valid email address.",
+  sends: "Too many codes requested. Please wait 15 minutes and try again.",
+  off: "Email sign-in isn't available yet. Please continue with Google.",
+  unavailable: "We couldn't reach the sign-in service. Please try again.",
+  expired: "Your sign-in expired. Please enter your email again.",
+  code: "That code is wrong or has expired. Check the email or request a new code.",
+  tries: "Too many wrong tries. Please request a new code.",
+};
+
+// Google sign-in happens at the core service (/auth/start sends the browser there). Email sign-in: /auth/email/send
+// emails a 6-digit code, /auth/email/verify checks it.
+export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string; e?: string; step?: string }> }) {
   if (await validUser()) redirect("/app");
-  const failed = (await searchParams).error === "signin";
+  const q = await searchParams;
+  const msg = ERRORS[q.e ?? q.error ?? ""];
+  const pending = (await cookies()).get(emailCookieName())?.value ?? ""; // already decoded by Next
+  const codeStep = q.step === "code" && pending !== "";
   return (
-    <main className="wrap section" style={{ maxWidth: 440, textAlign: "center" }}>
-      <h1>Sign in</h1>
-      <p className="muted">Save reports and run full analyses.</p>
-      {failed && <p className="error">Sign-in didn&apos;t complete. Please try again.</p>}
-      <form action="/auth/start" method="get">
-        <button className="cta">Continue with Google</button>
-      </form>
+    <main className="wrap section login-box">
+      <h1>Sign in or sign up</h1>
+      <p className="muted">Save reports and run full analyses. New here? An account is created on first sign-in.</p>
+      {msg && <p className="error" role="alert">{msg}</p>}
+      {codeStep ? (
+        <>
+          <p>We sent a 6-digit code to <b>{pending}</b>. It expires in 10 minutes.</p>
+          <form action="/auth/email/verify" method="post" className="login-form">
+            <label htmlFor="code">Sign-in code</label>
+            <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} required autoFocus />
+            <button className="cta">Verify and sign in</button>
+          </form>
+          <form action="/auth/email/send" method="post" className="login-alt">
+            <input type="hidden" name="email" value={pending} />
+            <button className="linkbtn">Send a new code</button>
+            <span aria-hidden="true"> · </span>
+            <a href="/login">Use a different email</a>
+          </form>
+        </>
+      ) : (
+        <>
+          <form action="/auth/start" method="get">
+            <button className="cta">Continue with Google</button>
+          </form>
+          <div className="login-or"><span>or</span></div>
+          <form action="/auth/email/send" method="post" className="login-form">
+            <label htmlFor="email">Email address</label>
+            <input id="email" name="email" type="email" autoComplete="email" maxLength={254} required />
+            <button className="cta ghost">Email me a sign-in code</button>
+          </form>
+          <p className="muted small">No password needed. We&apos;ll email you a one-time code.</p>
+        </>
+      )}
     </main>
   );
 }

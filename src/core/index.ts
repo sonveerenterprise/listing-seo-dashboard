@@ -34,6 +34,8 @@ export const coreAuth: CoreAuthApi = {
   exchange: async (c, s) => pickAuth().exchange(c, s),
   refresh: async (t) => pickAuth().refresh(t),
   logout: async (t) => pickAuth().logout(t),
+  emailSend: async (e, s) => pickAuth().emailSend(e, s),
+  emailVerify: async (e, c, s) => pickAuth().emailVerify(e, c, s),
 };
 
 /** Turns a CoreResult error into the JSON body the routes always returned. */

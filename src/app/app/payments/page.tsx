@@ -19,7 +19,7 @@ export default async function Payments() {
   const pays = b.data.payments;
   return (
     <AppShell userId={user} page="payments">
-      <div className="lx-head"><div><h1>Payment History</h1><p>Your credit purchases through Razorpay. Need a GST invoice? <Link href="/contact">Contact support</Link>.</p></div><div className="lx-actions"><Link className="cta" href="/app/billing">Buy credits</Link></div></div>
+      <div className="lx-head"><div><h1>Payment History</h1><p>Your credit purchases through Razorpay. Every purchase includes 18% GST and comes with a GST invoice. To get yours, <Link href="/contact">contact support</Link> with the transaction ID.</p></div><div className="lx-actions"><Link className="cta" href="/app/billing">Buy credits</Link></div></div>
       <div className="card">
         {pays === undefined ? <Empty icon="receipt" title="Payment details are not available yet"><p className="small">The service is being updated. Your credit movements are on the <Link href="/app/billing">Subscription</Link> page.</p></Empty>
           : pays.length === 0 ? <Empty icon="receipt" title="No payments yet"><p className="small"><Link href="/app/billing">Buy credits</Link> to unlock full reports.</p></Empty>

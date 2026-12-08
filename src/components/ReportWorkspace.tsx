@@ -3,16 +3,17 @@ import { useEffect, useMemo, useState } from "react";
 import type { SectionView } from "@/contract";
 import Icon from "./Icon";
 import SectionBlocks from "./SectionBlocks";
-import { diffWords, model, SEV_BAND, SEV_LABEL, type Issue } from "./report-model";
+import { diffWords, model, SEV_LABEL, type Issue } from "./report-model";
+import { ProductCard, ReportTop, ScoreCard, ScoreNote, scoreColor, type ProductInfo } from "./ReportParts";
 
-const TABS = [
-  ["overview", "Overview", "grid"], ["audit", "SEO Audit", "audit"], ["keywords", "Keyword Intelligence", "key"],
-  ["recommendations", "Recommendations", "wand"], ["competitors", "Competitors", "scale"], ["full", "Detailed findings", "list"],
+/** The report's sections, in page order. The sticky bar jumps to each one. */
+const NAV = [
+  ["overview", "Overview"], ["issues", "Issues"], ["audit", "SEO audit"], ["keywords", "Keywords"],
+  ["recommendations", "AI recommendations"], ["detail", "Detailed analysis"],
 ] as const;
-export type Tab = (typeof TABS)[number][0];
+export type Tab = (typeof NAV)[number][0] | "competitors" | "full";
 
-const LOC: Record<string, string> = { title: "Title", hl: "Item Highlights", bullet: "Bullets", desc: "Description", backend: "Backend only", none: "Not used" };
-const band = (p: number | null) => (p === null ? "na" : p >= 80 ? "ok" : p >= 50 ? "warn" : "bad");
+const LOC: Record<string, string> = { title: "Title", hl: "Item Highlights", bullet: "Bullets", desc: "Description", backend: "Backend terms", none: "Not detected" };
 
 function useToast() {
   const [msg, setMsg] = useState<string | null>(null);
@@ -23,150 +24,138 @@ async function copy(text: string, done: (m: string) => void) {
   try { await navigator.clipboard.writeText(text); done("Copied to clipboard"); } catch { done("Copy failed: select the text and copy it"); }
 }
 
-/** The report as a workspace: overview, audit table with a detail panel, keywords, before/after rewrites, all sections. */
-export default function ReportWorkspace({ reportId, sections, initialTab = "overview", downloadable }: { reportId: string; sections: SectionView[]; initialTab?: Tab; downloadable: boolean }) {
+/** The report as one page: overview, priority findings, SEO audit, keywords, AI recommendations and the detailed analysis. */
+export default function ReportWorkspace({ reportId, sections, initialTab = "overview", downloadable, appName, product, title, desc, action }: {
+  reportId: string; sections: SectionView[]; initialTab?: Tab; downloadable: boolean;
+  appName: string; product: ProductInfo; title: string; desc: string; action?: React.ReactNode;
+}) {
   const m = useMemo(() => model(sections), [sections]);
-  const [tab, setTab] = useState<Tab>(TABS.some((t) => t[0] === initialTab) ? initialTab : "overview");
+  const [active, setActive] = useState<string>("overview");
   const [open, setOpen] = useState<Issue | null>(null);
   const [toast, setToast] = useToast();
   const [openAll, setOpenAll] = useState(false);
+  const deep = initialTab === "competitors" ? "competitors" : null;
 
-  const go = (t: Tab) => { setTab(t); const u = new URL(location.href); u.searchParams.set("tab", t); history.replaceState(null, "", u); };
-  const print = () => { setTab("full"); setOpenAll(true); setTimeout(() => window.print(), 300); };
-  const allRecs = m.recs.map((r) => `${r.label.toUpperCase()}\n${r.after}`).join("\n\n");
+  const jump = (id: string) => { setActive(id); document.getElementById(`r-${id}`)?.scrollIntoView({ block: "start" }); };
+  useEffect(() => {
+    const t = initialTab === "competitors" || initialTab === "full" ? "detail" : initialTab;
+    if (t && t !== "overview" && NAV.some(([id]) => id === t)) setTimeout(() => jump(t), 100);
+    // Highlight the section at the top of the screen.
+    const onScroll = () => {
+      let cur: string = NAV[0][0];
+      for (const [id] of NAV) { const el = document.getElementById(`r-${id}`); if (el && el.getBoundingClientRect().top <= 160) cur = id; }
+      setActive(cur);
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => removeEventListener("scroll", onScroll);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const print = () => { setOpenAll(true); setTimeout(() => window.print(), 300); };
 
   return (
-    <>
-      <div className="lx-actions" style={{ marginTop: 14 }}>
-        {downloadable && <a className="btn2" href={`/api/reports/${reportId}/download`}><Icon name="download" />Download report</a>}
-        <button className="btn2" onClick={print}><Icon name="printer" />Print / save as PDF</button>
-        {m.recs.length > 0 && <button className="btn2" onClick={() => copy(allRecs, setToast)}><Icon name="copy" />Copy recommendations</button>}
-      </div>
-      <nav className="lx-tabs" role="tablist" aria-label="Report views">
-        {TABS.map(([id, label, icon]) => (
-          <button key={id} role="tab" aria-selected={tab === id} onClick={() => go(id)}>
-            <Icon name={icon} />{label}
-            {id === "audit" && m.issues.length > 0 && <span className="n">{m.issues.length}</span>}
-            {id === "recommendations" && m.recs.length > 0 && <span className="n">{m.recs.length}</span>}
-          </button>
-        ))}
+    <div className="rp">
+      <ReportTop eyebrow={`${appName} · Listing analysis`} title={title} desc={desc}>
+        <button className="btn2" onClick={print}>↓ Download PDF</button>
+        {downloadable && <a className="btn2" href={`/api/reports/${reportId}/download`}>↓ Download HTML</a>}
+        {action}
+      </ReportTop>
+      <nav className="rp-nav" aria-label="Report sections">
+        {NAV.map(([id, label]) => <a key={id} href={`#r-${id}`} className={active === id ? "active" : ""} onClick={(e) => { e.preventDefault(); jump(id); }}>{label}</a>)}
       </nav>
 
-      {tab === "overview" && <Overview m={m} onIssue={setOpen} go={go} />}
-      {tab === "audit" && <Audit m={m} onIssue={setOpen} />}
-      {tab === "keywords" && <Keywords m={m} />}
-      {tab === "recommendations" && <Recs m={m} reportId={reportId} toast={setToast} />}
-      {tab === "competitors" && (m.competitors ? <Accordion s={m.competitors} open /> : <div className="card"><Soon /></div>)}
-      {tab === "full" && (
-        <>
-          <div className="lx-actions" style={{ marginBottom: 12 }}><button className="btn2" onClick={() => setOpenAll((o) => !o)}>{openAll ? "Collapse all" : "Expand all"}</button></div>
-          {sections.map((s, i) => <Accordion key={`${s.id}-${openAll}`} s={s} open={openAll || i === 0} />)}
-        </>
-      )}
+      <section id="r-overview"><Overview m={m} product={product} appName={appName} /></section>
+      <section className="rp-sec" id="r-issues"><Issues m={m} onIssue={setOpen} /></section>
+      <section className="rp-sec" id="r-audit"><Audit m={m} onIssue={setOpen} /></section>
+      <section className="rp-sec" id="r-keywords"><Keywords m={m} /></section>
+      <section className="rp-sec" id="r-recommendations"><Recs m={m} reportId={reportId} toast={setToast} /></section>
+      <section className="rp-sec" id="r-detail">
+        <div className="card">
+          <div className="lx-cardh"><div><h2>Detailed technical analysis</h2><p>The complete underlying checks, section by section.</p></div><div className="lx-actions"><button className="btn2" onClick={() => setOpenAll((o) => !o)}>{openAll ? "Collapse all" : "Expand all"}</button><span className="pill">Full detail</span></div></div>
+          <div className="rp-acc">{sections.map((s, i) => <Accordion key={`${s.id}-${openAll}`} s={s} open={openAll || (deep ? s.id === deep : i === 0)} />)}</div>
+        </div>
+      </section>
 
       {open && <Drawer issue={open} m={m} onClose={() => setOpen(null)} toast={setToast} />}
       {toast && <div className="lx-toast" role="status">{toast}</div>}
-    </>
+    </div>
   );
 }
 
 type M = ReturnType<typeof model>;
 
-function Ring({ score }: { score: number }) {
-  const c = 2 * Math.PI * 58, len = (Math.max(0, Math.min(100, score)) / 100) * c;
-  const col = score >= 80 ? "#16A34A" : score >= 50 ? "#F59E0B" : "#DC2626";
-  return (
-    <div className="rv">
-      <svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="58" fill="none" stroke="#EDF1F6" strokeWidth="10" /><circle cx="66" cy="66" r="58" fill="none" stroke={col} strokeWidth="10" strokeLinecap="round" strokeDasharray={`${len} ${c}`} transform="rotate(-90 66 66)" /></svg>
-      <div><div><b>{score}</b><span>/ 100</span></div></div>
-    </div>
-  );
-}
-
-function Overview({ m, onIssue, go }: { m: M; onIssue: (i: Issue) => void; go: (t: Tab) => void }) {
-  const crit = m.issues.filter((i) => i.severity === "P0");
-  const imp = m.issues.filter((i) => i.severity !== "P0");
-  const good = [...(m.pillars ?? []).filter((p) => p.percent !== null && p.percent >= 80).map((p) => `${p.name}: ${p.earned}/${p.available}`), ...m.clean.map((s) => `${s.label}: no problems found`)];
-  const list = (items: Issue[]) => items.slice(0, 6).map((i) => (
-    <button key={i.key} className="lx-hitem" onClick={() => onIssue(i)}><span className={`lx-sev ${i.severity}`}>{SEV_LABEL[i.severity]}</span><span><span className="where">{i.label}</span>{i.problem}</span></button>
-  ));
+function Overview({ m, product, appName }: { m: M; product: ProductInfo; appName: string }) {
+  const crit = m.issues.filter((i) => i.severity === "P0").length;
+  const attn = m.issues.length - crit;
+  const checked = new Set(m.issues.map((i) => i.section)).size + m.clean.length;
+  const sc = m.score;
+  const note = !sc ? "This report has no overall score." : sc.rawScore > sc.score ? `Capped from ${sc.rawScore} by blockers. Review the priority findings below.` : m.issues.length ? "Review the priority findings below." : "No problems were found in the checked areas.";
   return (
     <>
-      {m.score && (
-        <div className="lx-grid c21">
-          <div className="card">
-            <div className="lx-ring">
-              <Ring score={m.score.score} />
-              <div>
-                <div className="lbl">OVERALL LISTING SCORE</div>
-                <div style={{ margin: "6px 0" }}><span className={`lx-pill ${band(m.score.score)}`}>{m.score.status}</span>{m.score.rawScore > m.score.score && <span className="muted small"> · capped from {m.score.rawScore} by blockers</span>}</div>
-                {m.score.summary && <p className="small" style={{ margin: 0, color: "var(--ink2)", lineHeight: 1.6 }}>{m.score.summary}</p>}
-              </div>
-            </div>
-          </div>
-          <div className="card">
-            <div className="lx-cardh"><h2>Findings</h2></div>
-            <ul className="lx-list">
-              <li><span><span className="lx-sev P0">Critical</span></span><b>{crit.length}</b></li>
-              <li><span><span className="lx-sev P1">High</span></span><b>{m.issues.filter((i) => i.severity === "P1").length}</b></li>
-              <li><span><span className="lx-sev P2">Medium</span></span><b>{m.issues.filter((i) => i.severity === "P2").length}</b></li>
-              <li><span className="muted">Paste-ready rewrites</span><b>{m.recs.length}</b></li>
-            </ul>
-            <button className="btn2" style={{ marginTop: 10 }} onClick={() => go("audit")}>Open SEO audit →</button>
-          </div>
-        </div>
-      )}
-      {m.pillars && (
-        <div className="lx-grid k6">
-          {m.pillars.map((p) => (
-            <div className="card lx-pillar" key={p.name}>
-              <div className="top"><span>{p.name}</span><span className={`lx-pill ${band(p.percent)}`}>{p.percent === null ? "Not checked" : `${p.percent}%`}</span></div>
-              <div className="v">{p.earned}<small> / {p.available}</small></div>
-              <div className="lx-bar"><i className={`bg-${band(p.percent)}`} style={{ width: `${p.percent ?? 0}%` }} /></div>
-            </div>
-          ))}
-        </div>
-      )}
-      <div className="lx-grid c3 lx-health">
-        <div className="card"><h2><i className="dot bg-bad" />Critical issues <span className="muted small">{crit.length}</span></h2>{crit.length ? list(crit) : <p className="muted small">No critical issues found.</p>}</div>
-        <div className="card"><h2><i className="dot bg-warn" />Improvement opportunities <span className="muted small">{imp.length}</span></h2>{imp.length ? list(imp) : <p className="muted small">Nothing else to improve.</p>}{imp.length > 6 && <button className="btn2" onClick={() => go("audit")}>See all {imp.length}</button>}</div>
-        <div className="card"><h2><i className="dot bg-ok" />What&apos;s working well <span className="muted small">{good.length}</span></h2>{good.length ? <ul className="lx-list">{good.map((g) => <li key={g}><span>✓ {g}</span></li>)}</ul> : <p className="muted small">No area is at 80% or more yet.</p>}</div>
+      <div className="rp-hero">
+        <ProductCard p={product} />
+        <ScoreCard score={sc?.score ?? null} status={sc?.status ?? "Not scored"} note={note} />
       </div>
-      {m.hidden > 0 && <div className="lx-note">{m.hidden} more finding{m.hidden === 1 ? "" : "s"} in the full report.</div>}
+      {sc && <ScoreNote appName={appName} />}
+      <div className="rp-kpis">
+        <div className="card rp-kpi"><small>Areas checked</small><strong>{checked}</strong><span className="st good">Analysis complete</span></div>
+        <div className="card rp-kpi"><small>Critical findings</small><strong style={{ color: "#C83232" }}>{crit}</strong><span className={`st ${crit ? "bad" : "good"}`}>{crit ? "High priority" : "None found"}</span></div>
+        <div className="card rp-kpi"><small>Needs attention</small><strong style={{ color: "#A96500" }}>{attn}</strong><span className={`st ${attn ? "warn" : "good"}`}>{attn ? "Review suggested" : "None found"}</span></div>
+        <div className="card rp-kpi"><small>Passed areas</small><strong style={{ color: "#16834A" }}>{m.clean.length}</strong><span className="st good">Looking good</span></div>
+      </div>
+      {m.pillars && (
+        <div className="card">
+          <div className="lx-cardh"><div><h2>Score breakdown</h2><p>Six analysis categories used in the {appName} report</p></div><span className="pill">{m.pillars.length} categories · {m.pillars.reduce((n, p) => n + p.available, 0)} points</span></div>
+          <div className="rp-break">
+            {m.pillars.map((p) => (
+              <div key={p.name}>
+                <div className="t"><strong>{p.name}</strong><b>{p.percent === null ? "Not checked" : `${p.earned}/${p.available}`}</b></div>
+                <div className="rp-line"><span style={{ width: `${p.percent ?? 0}%`, background: p.percent === null ? "#EDF1F5" : scoreColor(p.percent) }} /></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </>
   );
 }
 
-function Audit({ m, onIssue }: { m: M; onIssue: (i: Issue) => void }) {
-  const [sev, setSev] = useState("");
-  const [area, setArea] = useState("");
-  const [q, setQ] = useState("");
-  const areas = [...new Set(m.issues.map((i) => i.label))];
-  const rows = m.issues.filter((i) => (!sev || i.severity === sev) && (!area || i.label === area) && (!q || (i.problem + i.solution).toLowerCase().includes(q.toLowerCase())));
+function Issues({ m, onIssue }: { m: M; onIssue: (i: Issue) => void }) {
+  const top = m.issues.slice(0, 6);
   return (
     <div className="card">
-      <div className="lx-cardh"><div><h2>SEO audit</h2><p>Every problem found, by listing element. Click a row for the detail and the fix.</p></div></div>
-      <div className="lx-tools">
-        <input type="search" placeholder="Search findings" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search findings" />
-        <select value={area} onChange={(e) => setArea(e.target.value)} aria-label="Listing element"><option value="">All elements</option>{areas.map((a) => <option key={a}>{a}</option>)}</select>
-        <select value={sev} onChange={(e) => setSev(e.target.value)} aria-label="Priority"><option value="">All priorities</option><option value="P0">Critical</option><option value="P1">High</option><option value="P2">Medium</option></select>
-      </div>
-      {rows.length === 0 ? <p className="muted">No findings match.</p> : (
-        <div className="tw"><table className="simple">
-          <thead><tr><th>Listing element</th><th>Audit result</th><th>Priority</th><th>Description</th><th>Action</th></tr></thead>
-          <tbody>{rows.map((i) => (
-            <tr key={i.key} className="lx-click" onClick={() => onIssue(i)}>
-              <td><b>{i.label}</b></td>
-              <td><span className={`lx-pill ${i.severity === "P0" ? "bad" : "warn"}`}>{i.severity === "P0" ? "Critical" : "Needs improvement"}</span></td>
-              <td><span className={`lx-sev ${i.severity}`}>{SEV_LABEL[i.severity]}</span></td>
-              <td>{i.problem}</td>
-              <td><button className="btn2" onClick={(e) => { e.stopPropagation(); onIssue(i); }}>View fix</button></td>
-            </tr>
+      <div className="lx-cardh"><div><h2>Priority findings</h2><p>Start with the issues most likely to need your attention.</p></div><span className="pill">Action centre</span></div>
+      {top.length === 0 ? <p className="muted small">No problems were found.</p> : (
+        <div className="rp-issues">
+          {top.map((i) => (
+            <button key={i.key} className="rp-issue" onClick={() => onIssue(i)}>
+              <span className={`st ${i.severity === "P0" ? "bad" : "warn"}`}>{i.severity === "P0" ? "Critical" : i.severity === "P1" ? "Needs review" : "Opportunity"}</span>
+              <h3>{i.label}</h3><p>{i.problem}</p>
+            </button>
           ))}
-            {!sev && !q && !area && m.clean.map((s) => <tr key={s.id}><td><b>{s.label}</b></td><td><span className="lx-pill ok">Good</span></td><td>–</td><td className="muted">No problems found</td><td></td></tr>)}
-          </tbody>
-        </table></div>
+        </div>
       )}
+      {m.hidden > 0 && <p className="muted small" style={{ margin: "12px 0 0" }}>{m.hidden} more finding{m.hidden === 1 ? "" : "s"} in the full report.</p>}
+    </div>
+  );
+}
+
+function Audit({ m, onIssue }: { m: M; onIssue: (i: Issue) => void }) {
+  const [all, setAll] = useState(false);
+  const rows: { key: string; label: string; st: "good" | "warn" | "bad"; stl: string; desc: string; issue?: Issue }[] = [
+    ...m.issues.map((i) => ({ key: i.key, label: i.label, st: (i.severity === "P0" ? "bad" : "warn") as "bad" | "warn", stl: i.severity === "P0" ? "Issue" : "Review", desc: i.problem, issue: i })),
+    ...m.clean.map((s) => ({ key: s.id, label: s.label, st: "good" as const, stl: "Passed", desc: "No problems found." })),
+  ];
+  const shown = all ? rows : rows.slice(0, 8);
+  return (
+    <div className="card">
+      <div className="lx-cardh"><div><h2>SEO audit</h2><p>Every check result, by listing element.</p></div>{rows.length > 8 && <button className="btn2" onClick={() => setAll((a) => !a)}>{all ? "Show fewer" : `View all checks (${rows.length})`}</button>}</div>
+      <div className="rp-ctx"><span className="ic">i</span><span>SEO recommendations identify optimization opportunities; they do not guarantee ranking improvements or first-page placement.</span></div>
+      {shown.length === 0 ? <p className="muted small">No checks in this report.</p> : shown.map((r) => (
+        <div className="rp-arow" key={r.key}>
+          <strong>{r.label}</strong><span><span className={`st ${r.st}`}>{r.stl}</span></span><span className="d">{r.desc}</span>
+          <span>{r.issue && <button className="btn2" onClick={() => onIssue(r.issue!)}>Details</button>}</span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -190,56 +179,24 @@ function Drawer({ issue, m, onClose, toast }: { issue: Issue; m: M; onClose: () 
 }
 
 function Keywords({ m }: { m: M }) {
-  const [q, setQ] = useState("");
-  const [loc, setLoc] = useState("");
-  const [grp, setGrp] = useState("");
-  if (!m.keywords) return <div className="card"><p className="muted">This report has no keyword section.</p></div>;
-  const total = m.chips.length, unused = m.chips.filter((c) => c.cls === "none").length, backend = m.chips.filter((c) => c.cls === "backend").length;
-  const groups = [...new Set(m.chips.map((c) => c.group))];
-  const rows = m.chips.filter((c) => (!q || c.word.toLowerCase().includes(q.toLowerCase())) && (!loc || c.cls === loc) && (!grp || c.group === grp));
-  const order = ["title", "hl", "bullet", "desc", "backend", "none"] as const;
+  const [all, setAll] = useState(false);
+  if (!m.keywords) return <div className="card"><div className="lx-cardh"><div><h2>Keyword intelligence</h2><p>This report has no keyword section.</p></div></div></div>;
+  const rows = all ? m.chips : m.chips.slice(0, 12);
   return (
-    <>
-      {total > 0 && (
-        <>
-          <div className="lx-grid k4">
-            <div className="card lx-kpi"><span className="ic"><Icon name="key" /></span><div><div className="l">Total keywords checked</div><div className="v">{total}</div></div></div>
-            <div className="card lx-kpi"><span className="ic g"><Icon name="tick" /></span><div><div className="l">Used in the listing</div><div className="v">{total - unused}<small> / {total}</small></div></div></div>
-            <div className="card lx-kpi"><span className="ic r"><Icon name="tri" /></span><div><div className="l">Missing (not used)</div><div className="v">{unused}</div></div></div>
-            <div className="card lx-kpi"><span className="ic o"><Icon name="lock" /></span><div><div className="l">Backend only</div><div className="v">{backend}</div></div></div>
-          </div>
-          <div className="lx-grid c11">
-            <div className="card">
-              <div className="lx-cardh"><div><h2>Keyword placement</h2><p>Where each keyword appears first</p></div></div>
-              <div className="lx-dist">{order.map((k) => { const n = m.chips.filter((c) => c.cls === k).length; return n ? <i key={k} className={`c-${k}`} style={{ width: `${(n / total) * 100}%` }} title={`${LOC[k]}: ${n}`} /> : null; })}</div>
-              <div className="lx-legend">{order.map((k) => <span key={k}><i className={`c-${k}`} />{LOC[k]} {m.chips.filter((c) => c.cls === k).length}</span>)}</div>
-            </div>
-            <div className="card">
-              <div className="lx-cardh"><div><h2>Keyword coverage</h2><p>Share of checked keywords used anywhere</p></div></div>
-              {groups.map((g) => { const list = m.chips.filter((c) => c.group === g); const used = list.filter((c) => c.cls !== "none").length; const p = Math.round((used / list.length) * 100); return (
-                <div className="lx-area" key={g}><span>{g}</span><div className="lx-bar"><i className={`bg-${band(p)}`} style={{ width: `${p}%` }} /></div><b>{p}%</b></div>
-              ); })}
-            </div>
-          </div>
-          <div className="card" style={{ marginBottom: 16 }}>
-            <div className="lx-cardh"><div><h2>Keywords</h2><p>{rows.length} of {total}</p></div></div>
-            <div className="lx-tools">
-              <input type="search" placeholder="Search keywords" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search keywords" />
-              <select value={grp} onChange={(e) => setGrp(e.target.value)} aria-label="Type"><option value="">Words and phrases</option>{groups.map((g) => <option key={g}>{g}</option>)}</select>
-              <select value={loc} onChange={(e) => setLoc(e.target.value)} aria-label="Location"><option value="">All locations</option>{order.map((k) => <option key={k} value={k}>{LOC[k]}</option>)}</select>
-            </div>
-            <div className="tw"><table className="simple">
-              <thead><tr><th>Keyword</th><th>Type</th><th>Location</th><th>Frequency</th><th>Status</th></tr></thead>
-              <tbody>{rows.map((c, i) => (
-                <tr key={i}><td><b>{c.word}</b></td><td className="small muted">{c.group}</td><td><span className="lx-legend"><span><i className={`c-${c.cls}`} />{LOC[c.cls]}</span></span></td><td>{c.count ?? "–"}</td>
-                  <td>{c.cls === "none" ? <span className="lx-pill bad">Missing</span> : c.cls === "backend" ? <span className="lx-pill warn">Backend only</span> : <span className="lx-pill ok">Used</span>}</td></tr>
-              ))}</tbody>
-            </table></div>
-          </div>
-        </>
+    <div className="card">
+      <div className="lx-cardh"><div><h2>Keyword intelligence</h2><p>Detected terms and where each one is placed in the listing.</p></div><span className="pill">Keyword analysis</span></div>
+      {m.chips.length > 0 && (
+        <div className="tw"><table className="rp-table">
+          <thead><tr><th>KEYWORD</th><th>FOUND IN</th><th>FREQUENCY</th><th>STATUS</th></tr></thead>
+          <tbody>{rows.map((c, i) => (
+            <tr key={i}><td>{c.word}</td><td>{LOC[c.cls]}</td><td>{c.count ?? "–"}</td>
+              <td>{c.cls === "none" ? <span className="st warn">Review</span> : c.cls === "backend" ? <span className="st warn">Backend only</span> : <span className="st good">Found</span>}</td></tr>
+          ))}</tbody>
+        </table></div>
       )}
-      <Accordion s={{ ...m.keywords, label: "Keyword rankings, coverage and negatives" }} open={total === 0} />
-    </>
+      {m.chips.length > 12 && <button className="btn2" style={{ marginTop: 10 }} onClick={() => setAll((a) => !a)}>{all ? "Show fewer" : `Show all ${m.chips.length} keywords`}</button>}
+      <div className="rp-acc" style={{ marginTop: 12 }}><Accordion s={{ ...m.keywords, label: "Keyword rankings, coverage and negatives" }} open={m.chips.length === 0} /></div>
+    </div>
   );
 }
 
@@ -248,36 +205,66 @@ function Recs({ m, reportId, toast }: { m: M; reportId: string; toast: (s: strin
   const [done, setDone] = useState<string[]>([]);
   useEffect(() => { try { setDone(JSON.parse(localStorage.getItem(key) ?? "[]")); } catch {} }, [key]);
   const mark = (id: string) => setDone((d) => { const n = d.includes(id) ? d.filter((x) => x !== id) : [...d, id]; localStorage.setItem(key, JSON.stringify(n)); return n; });
-  if (m.recs.length === 0) return <div className="card"><p className="muted">This report has no rewrites yet. Unlock the full report to get paste-ready content.</p></div>;
   return (
-    <>
-      <div className="lx-note">Suggestions from this report&apos;s analysis. Review them before you paste into Seller Central: nothing is published to Amazon, and no ranking change is guaranteed. Reviewed marks are saved in this browser.</div>
-      {m.recs.map((r) => (
-        <div key={r.id} className={`card lx-rec${done.includes(r.id) ? " done" : ""}`}>
-          <div className="lx-cardh">
-            <div><h2>{r.label} {r.top && <span className={`lx-sev ${r.top}`} style={{ marginLeft: 6 }}>{SEV_LABEL[r.top]}</span>}</h2><p>{r.meta || r.title}</p></div>
-            <div className="lx-actions">
-              <button className="btn2" onClick={() => copy(r.after, toast)}><Icon name="copy" />Copy suggestion</button>
-              <button className={`btn2${done.includes(r.id) ? " on" : ""}`} onClick={() => mark(r.id)}><Icon name="tick" />{done.includes(r.id) ? "Reviewed" : "Mark as reviewed"}</button>
-            </div>
+    <div className="card">
+      <div className="lx-cardh"><div><h2>AI recommendations</h2><p>Turn findings into practical listing improvements.</p></div><span className="pill">Optimization workspace</span></div>
+      {m.recs.length === 0 ? <p className="muted small">This report has no rewrites yet. Unlock the full report to get paste-ready content.</p> : m.recs.map((r) => (
+        <div key={r.id} className={`rp-rec${done.includes(r.id) ? " done" : ""}`}>
+          {r.top && <span className={`st ${r.top === "P0" ? "bad" : "warn"}`}>{SEV_LABEL[r.top]} priority</span>}
+          <h3>{r.label}</h3>
+          <p>{r.issues.length ? r.issues.map((i) => i.problem).slice(0, 2).join(" ") : r.meta || r.title}</p>
+          <Compare before={r.before} after={r.after} />
+          <div className="lx-actions" style={{ marginTop: 12 }}>
+            <button className="btn" onClick={() => copy(r.after, toast)}>Copy suggestion</button>
+            <button className={`btn2${done.includes(r.id) ? " on" : ""}`} onClick={() => mark(r.id)}><Icon name="tick" />{done.includes(r.id) ? "Reviewed" : "Mark as reviewed"}</button>
           </div>
-          {r.issues.length > 0 && <><b className="small">Detected issues</b><ul>{r.issues.map((i) => <li key={i.key}><span className={`lx-sev ${i.severity}`}>{SEV_LABEL[i.severity]}</span> {i.problem}{i.solution && <span className="muted"> — {i.solution}</span>}</li>)}</ul></>}
-          <div className="lx-cmp">
-            <div><div className="h">CURRENT LISTING</div><pre className="lx-box">{r.before ? diffWords(r.before, r.after).filter((p) => p.k !== "ins").map((p, i) => (p.k === "del" ? <del key={i}>{p.t}</del> : <span key={i}>{p.t}</span>)) : <span className="muted">Not obtained from the listing</span>}</pre></div>
-            <div><div className="h">SUGGESTED OPTIMIZED CONTENT</div><pre className="lx-box new">{r.before ? diffWords(r.before, r.after).filter((p) => p.k !== "del").map((p, i) => (p.k === "ins" ? <ins key={i}>{p.t}</ins> : <span key={i}>{p.t}</span>)) : r.after}</pre></div>
-          </div>
-          <p className="muted small" style={{ marginBottom: 0 }}>Improvement area: {r.label}{r.issues.length ? ` · fixes ${r.issues.length} finding${r.issues.length === 1 ? "" : "s"}` : ""}</p>
         </div>
       ))}
-    </>
+    </div>
   );
 }
 
+const EMPTY = /^\s*(not (provided|obtained)|none|[–-])?\s*\.?\s*$/i;
+
+/** Current listing text beside the suggested rewrite, with removed words struck through and new words highlighted. */
+function Compare({ before, after, label }: { before: string; after: string; label?: string }) {
+  const has = !!before && !EMPTY.test(before);
+  const d = has ? diffWords(before, after) : [];
+  return (
+    <div className="rp-cmp">
+      <div><strong>Current content{label ? ` · ${label}` : ""}</strong><pre>{has ? d.filter((p) => p.k !== "ins").map((p, i) => (p.k === "del" ? <del key={i}>{p.t}</del> : <span key={i}>{p.t}</span>)) : <span className="muted">Not obtained from the listing</span>}</pre></div>
+      <div className="sug"><strong>Suggested content{label ? ` · ${label}` : ""}</strong><pre>{has ? d.filter((p) => p.k !== "del").map((p, i) => (p.k === "ins" ? <ins key={i}>{p.t}</ins> : <span key={i}>{p.t}</span>)) : after}</pre></div>
+    </div>
+  );
+}
+
+type TextB = Extract<SectionView["blocks"][number], { kind: "text" }>;
+
+/** A section with its "Your current …" and "… ready to paste" blocks shown side by side, item by item where they line up. */
 function Accordion({ s, open }: { s: SectionView; open?: boolean }) {
+  const cur = s.blocks.findIndex((b) => b.kind === "text" && b.tone === "current" && /^your current/i.test(b.title));
+  const rew = s.blocks.findIndex((b) => b.kind === "text" && b.tone !== "current" && /ready to paste|optimi[sz]ed/i.test(b.title) && b.items.length > 0);
+  const paired = cur >= 0 && rew >= 0;
+  const c = paired ? (s.blocks[cur] as TextB) : null, r = paired ? (s.blocks[rew] as TextB) : null;
+  const rest = paired ? s.blocks.filter((_, i) => i !== cur && i !== rew) : s.blocks;
+  const first = Math.min(cur, rew);
+  const byItem = !!c && !!r && c.items.length === r.items.length && c.items.length > 1;
   return (
     <details className="lx-acc" open={open}>
       <summary>{s.label}{s.count > 0 && <span className="lx-sev P1">{s.count}</span>}</summary>
-      <div className="in"><SectionBlocks blocks={s.blocks} /></div>
+      <div className="in">
+        {paired && <SectionBlocks blocks={rest.slice(0, first)} />}
+        {c && r && (
+          <div className="rp-pair">
+            <div className="h"><b>{r.title.replace(/\s*—\s*ready to paste/i, "")}</b>{r.items.some((t) => t.meta) && !byItem && <span className="muted small">{r.items.map((t) => t.meta).filter(Boolean).join(" · ")}</span>}</div>
+            {byItem
+              ? r.items.map((t, i) => <div key={i}><Compare before={c.items[i].text} after={t.text} label={t.label ?? c.items[i].label} />{t.meta && <p className="muted small" style={{ margin: "6px 0 0" }}>{t.meta}</p>}</div>)
+              : <Compare before={c.items.map((t) => t.text).join("\n\n")} after={r.items.map((t) => t.text).join("\n\n")} />}
+            {r.hidden > 0 && <p className="muted small" style={{ margin: "8px 0 0" }}>{r.hidden} more in the full report.</p>}
+          </div>
+        )}
+        <SectionBlocks blocks={paired ? rest.slice(first) : rest} />
+      </div>
     </details>
   );
 }

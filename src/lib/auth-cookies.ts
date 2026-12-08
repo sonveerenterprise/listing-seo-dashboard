@@ -65,6 +65,21 @@ export function clearStateCookie(res: CookieSink, secure = secureCookies()) {
   res.cookies.set(cookieNames(secure).state, "", { ...attrs(secure), maxAge: 0 });
 }
 
+/** Email sign-in: the address waiting for its code (httpOnly, same lifetime as the state cookie). */
+export const emailCookieName = (secure = secureCookies()) => (secure ? "__Host-ls_email" : "ls_email");
+export function setEmailCookie(res: CookieSink, email: string, secure = secureCookies()) {
+  res.cookies.set(emailCookieName(secure), email, { ...attrs(secure), maxAge: STATE_MAX_AGE_S });
+}
+export function clearEmailCookie(res: CookieSink, secure = secureCookies()) {
+  res.cookies.set(emailCookieName(secure), "", { ...attrs(secure), maxAge: 0 });
+}
+/** Same-origin check for sign-in form posts (a cross-site form can't start or finish a sign-in). */
+export function sameOriginPost(headers: { get(name: string): string | null }): boolean {
+  const origin = headers.get("origin");
+  if (origin !== null) return origin === appBase().origin;
+  return headers.get("sec-fetch-site") === "same-origin";
+}
+
 /** One cookie value from a raw Cookie header (exact name match). */
 export function readCookie(header: string | null | undefined, name: string): string | undefined {
   return (header ?? "").split(/;\s*/).find((c) => c.startsWith(`${name}=`))?.slice(name.length + 1) || undefined;

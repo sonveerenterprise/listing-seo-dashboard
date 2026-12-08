@@ -7,7 +7,7 @@ export default function Pricing() {
   return (
     <main className="wrap section">
       <h1>Pay per ASIN</h1>
-      <p className="muted">Check any listing&apos;s score meters first. 1 credit unlocks 1 full report. Choose the quantity when you buy. Credits don&apos;t expire. Prices include GST.</p>
+      <p className="muted">Check any listing&apos;s score meters first. 1 credit unlocks 1 full report. Choose the quantity when you buy. Credits don&apos;t expire. Prices include 18% GST, and a GST invoice is provided for every purchase.</p>
       <div className="plans">
         {CREDIT_PACKS.map((p) => (
           <div className="card" key={p.id}>
