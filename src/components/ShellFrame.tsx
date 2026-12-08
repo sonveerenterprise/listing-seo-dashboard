@@ -83,10 +83,12 @@ export default function ShellFrame(p: FrameProps) {
         <header className="lx-top">
           <button type="button" className="lx-burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}><Icon name="menu" /></button>
           <div className="hello">Welcome back<small>{p.appName} workspace</small></div>
-          <form className="lx-search" action="/app/reports" role="search">
-            <Icon name="find" />
-            <input type="search" name="q" placeholder="Search reports by ASIN or product name" aria-label="Search reports" />
-          </form>
+          {p.page === "labels" ? <div className="lx-search-gap" /> : (
+            <form className="lx-search" action="/app/reports" role="search">
+              <Icon name="find" />
+              <input type="search" name="q" placeholder="Search reports by ASIN or product name" aria-label="Search reports" />
+            </form>
+          )}
           <div className="lx-topr">
             {p.billing && p.credits !== null && <Link href="/app/billing" className="creditpill" title="Analysis credits">{p.credits >= 9999 ? "Unlimited" : <><b>{p.credits}</b> credits</>}</Link>}
             {p.billing && typeof p.labelCredits === "number" && p.labelCredits < 9999 && <Link href="/app/billing" className="creditpill" title="FSSAI label check credits"><b>{p.labelCredits}</b> label</Link>}

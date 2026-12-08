@@ -3,6 +3,7 @@ import { core } from "@/core";
 import ReportWorkspace, { type Tab } from "@/components/ReportWorkspace";
 import { dateIST } from "@/components/format";
 import { publicConfig as config } from "@/lib/public-config";
+import SampleTabs from "@/components/SampleTabs";
 import "../../app/app.css";
 
 export const metadata = { title: "Sample report" };
@@ -14,13 +15,14 @@ export default async function Sample({ searchParams }: { searchParams: Promise<{
   const res = await core.sample().catch(() => null);
   if (!res?.ok) {
     return (
-      <section className="band"><div className="wrap narrow"><h1>Sample report</h1><p className="muted">The sample report is being prepared. Please check back soon.</p><Link className="cta" href="/">Back to home</Link></div></section>
+      <section className="band"><div className="wrap narrow"><SampleTabs active="listing" /><h1>Sample report</h1><p className="muted">The sample report is being prepared. Please check back soon.</p><Link className="cta" href="/">Back to home</Link></div></section>
     );
   }
   const r = res.data;
   return (
     <div className="lx lx-public">
       <div className="lx-body rp-wrap">
+        <SampleTabs active="listing" />
         <ReportWorkspace
           reportId="sample" sections={r.sections} initialTab={tab as Tab} downloadable={false} appName={config.appName}
           title="Sample listing report" desc="A real full report: exactly what you get for 1 credit."

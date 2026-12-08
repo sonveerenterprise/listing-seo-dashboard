@@ -335,3 +335,6 @@ a{color:var(--blue)}a:hover{color:#105D98}
 .pf-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:17px}.pf-tiles div{border:1px solid var(--line);border-radius:11px;padding:15px}.pf-tiles small{font-size:10px;color:var(--mut)}.pf-tiles b{display:block;color:var(--navy);font-size:13px;margin:8px 0}.pf-tiles span{font-size:11px;color:var(--blue);font-weight:700}
 @media (max-width:900px){.pf-products,.pf-steps{grid-template-columns:1fr}.pf-combo{flex-direction:column;align-items:flex-start}}
 @media (max-width:600px){.pf-features,.pf-visual .pf-two,.pf-tiles{grid-template-columns:1fr}.pf-dashbody{grid-template-columns:1fr}.pf-dashbody aside{display:none}.pf-head h2{font-size:24px!important}}
+.sample-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:11px;width:max-content;max-width:100%}
+.sample-tabs a{padding:8px 14px;border-radius:8px;font-size:13px;font-weight:650;color:var(--mut);text-decoration:none}
+.sample-tabs a:hover{color:var(--blue)}.sample-tabs a[aria-current=page]{background:var(--blue2);color:var(--blue)}
