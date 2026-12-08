@@ -18,7 +18,7 @@ export default async function Labels() {
     <AppShell userId={userId} page="labels">
       <div className="lx-head">
         <div><h1>FSSAI Label Checker</h1><p>Audit a food label against the FSS (Labelling and Display) Regulations 2020 and related FSSAI rules{me.billing ? `. You have ${credits >= 9999 ? "unlimited" : credits} label check credit${credits === 1 ? "" : "s"}.` : "."}</p></div>
-        {me.billing && <div className="lx-actions"><Link className="btn2" href="/app/billing">Buy label checks</Link></div>}
+        <div className="lx-actions"><Link className="btn2" href="/sample/label">Sample report</Link>{me.billing && <Link className="btn2" href="/app/billing">Buy label checks</Link>}</div>
       </div>
       <div className="card" style={{ marginBottom: 16 }}>
         <h2>Check a label</h2>

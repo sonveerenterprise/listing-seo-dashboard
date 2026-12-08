@@ -78,6 +78,7 @@ export default async function Home() {
             <div className="h5-actions">
               <a className="btn2" href="#products">Explore products</a>
               <a className="btn2" href="#pricing">View combo</a>
+              <Link className="btn2" href="/sample">Sample reports</Link>
             </div>
             <p className="fine">Built for Amazon sellers, food brands, manufacturers and marketplace teams.{config.billingEnabled ? " Score meters are free." : ""}</p>
           </div>
@@ -115,7 +116,7 @@ export default async function Home() {
               <h3>FSSAI Label Compliance Checker</h3>
               <p className="pf-desc">Check food label details against the FSSAI labelling rules and see what needs attention.</p>
               <ul className="pf-features">{labelFeatures.map((f) => <li key={f}>{f}</li>)}</ul>
-              <div className="pf-actions"><Link className="cta" href={labelHref}>Check a label →</Link><a className="btn2" href="#pricing">Buy checks</a></div>
+              <div className="pf-actions"><Link className="cta" href={labelHref}>Check a label →</Link><Link className="btn2" href="/sample/label">Sample report</Link></div>
               <p className="pf-price">{rupees("label1")} per label check</p>
             </article>
           </div>

@@ -336,3 +336,6 @@ svg.i.flip{transform:rotate(180deg)}
 .lx .lbl-wrong{color:#C83232;text-decoration:line-through;text-decoration-thickness:1px}
 .lx .lbl-right{color:#16834A;font-weight:600}
 @media (max-width:720px){.lx .lbl-grid{grid-template-columns:1fr}.lx .lbl-counts div{min-width:70px}}
+.lx .lr-app{background:none;font:inherit;color:inherit}
+@media print{.lx .rp-acts{display:none!important}.lx .lr-app *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.lx-search-gap{flex:1}
