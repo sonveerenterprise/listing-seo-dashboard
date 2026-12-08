@@ -339,3 +339,7 @@ a{color:var(--blue)}a:hover{color:#105D98}
 .sample-tabs a{padding:8px 14px;border-radius:8px;font-size:13px;font-weight:650;color:var(--mut);text-decoration:none}
 .sample-tabs a:hover{color:var(--blue)}.sample-tabs a[aria-current=page]{background:var(--blue2);color:var(--blue)}
 .pf-card{display:flex;flex-direction:column}.pf-desc{min-height:3.3em}.pf-features{grid-auto-rows:1fr;align-items:start}.pf-actions{margin-top:auto}
+/* public SEO pages */
+.seo-ticks{list-style:none;padding:0;margin:8px 0}.seo-ticks li{position:relative;padding:5px 0 5px 24px}.seo-ticks li::before{content:"✓";position:absolute;left:0;color:var(--accink);font-weight:600}
+.seo-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.seo-two{grid-template-columns:1fr}}
+.nowrap{white-space:nowrap}

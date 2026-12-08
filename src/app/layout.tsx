@@ -2,11 +2,17 @@ import "./globals.css";
 import localFont from "next/font/local";
 import type { Metadata } from "next";
 import { publicConfig as config } from "@/lib/public-config";
+import { appBase } from "@/lib/auth-cookies";
 
-export const metadata: Metadata = {
-  title: `${config.appName} — Amazon listing SEO analysis for sellers`,
-  description: "Get a Listing SEO Score for your Amazon listing, see every blocker, and get a paste-ready rewrite.",
-};
+export function generateMetadata(): Metadata {
+  let base = new URL("https://listnx.com");
+  try { base = appBase(); } catch {}
+  return {
+    metadataBase: base,
+    title: `${config.appName} — Amazon listing SEO analysis for sellers`,
+    description: "Get a Listing SEO Score for your Amazon listing, see every blocker, and get a paste-ready rewrite.",
+  };
+}
 
 // Bundled variable fonts (SIL OFL, see fonts/LICENSE-*.txt), so builds never depend on Google Fonts being reachable.
 const sans = localFont({ src: "./fonts/inter-latin.woff2", weight: "100 900", variable: "--font-sans", display: "swap" });

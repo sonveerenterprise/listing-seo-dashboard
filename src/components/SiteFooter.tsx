@@ -15,6 +15,8 @@ export default function SiteFooter({ appName, disclaimer = false }: { appName: s
           <p>Your {appName} score measures performance against the listing optimization checks included in a report. It is not an Amazon ranking prediction and does not guarantee first-page placement, sales, conversions or lower advertising costs. Organic search placement and sponsored advertising auctions are separate systems.</p>
         </section>}
         <nav aria-label="Legal">
+          <Link href="/amazon-listing-optimization">Amazon listing optimization</Link>
+          <Link href="/fssai-label-checker">FSSAI label checker</Link>
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/refund">Refunds</Link>
