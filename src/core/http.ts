@@ -2,7 +2,7 @@
 // Every request is signed (signing.ts): method, path + query, timestamp, nonce, access-token hash and body hash.
 // User-scoped calls carry the user's core-issued access token; the dashboard never sends a user id.
 // Holds no proprietary logic: it only moves JSON defined by the public contract.
-import type { CoreApi, CoreAuthApi, CoreResult, Me, ReportSummary, HealthResult, CheckResult, ReportView, ReportDownload, ShowcaseView, TokenPair, BillingView, CheckoutOrder } from "@/contract/api";
+import type { CoreApi, CoreAuthApi, CoreResult, Me, ReportSummary, HealthResult, CheckResult, ReportView, ReportDownload, ShowcaseView, TokenPair, BillingView, CheckoutOrder, LabelCheckSummary, LabelCheckView } from "@/contract/api";
 import { Unauthorized, CoreUnavailable } from "./errors.ts";
 import { parseKeyRing, signRequest } from "./signing.ts";
 
@@ -132,11 +132,20 @@ export function createHttpCore(o: Opts): CoreApi {
     async billing(user) {
       return asResult<BillingView>(await call("GET", "/api/v1/billing", user));
     },
-    async createOrder(user, packId, quantity) {
-      return asResult<CheckoutOrder>(await call("POST", "/api/v1/billing/orders", user, { packId, quantity }));
+    async createOrder(user, packId, quantity, items) {
+      return asResult<CheckoutOrder>(await call("POST", "/api/v1/billing/orders", user, items === undefined ? { packId, quantity } : { items }));
     },
     async verifyPayment(user, proof) {
       return asResult<{ ok: true }>(await call("POST", "/api/v1/billing/verify", user, proof));
+    },
+    async labelCheck(user, body) {
+      return asResult<{ id: string }>(await call("POST", "/api/v1/labels", user, body, 310_000)); // the AI audit runs now
+    },
+    async listLabelChecks(user) {
+      return asData<LabelCheckSummary[]>(await call("GET", "/api/v1/labels", user));
+    },
+    async getLabelCheck(user, id) {
+      return asResult<LabelCheckView>(await call("GET", `/api/v1/labels/${encodeURIComponent(id)}`, user));
     },
   };
 }

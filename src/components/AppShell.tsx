@@ -6,7 +6,7 @@ import ShellFrame from "./ShellFrame";
 export default async function AppShell({ userId, page, prefill, children }: { userId: string; page?: string; prefill?: { asin?: string; marketplace?: string }; children: React.ReactNode }) {
   const me = await meFor(userId);
   return (
-    <ShellFrame appName={config.appName} page={page} billing={me.billing} credits={me.credits} asinEnabled={me.asinEnabled} email={me.email} prefill={prefill}>
+    <ShellFrame appName={config.appName} page={page} billing={me.billing} credits={me.credits} labelCredits={me.labelCredits ?? null} asinEnabled={me.asinEnabled} email={me.email} prefill={prefill}>
       {children}
     </ShellFrame>
   );
