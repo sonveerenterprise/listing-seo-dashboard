@@ -16,6 +16,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           <Link href="/#products">Products</Link>
           <Link href={userId ? "/app" : "/login"}>Dashboard</Link>
           <Link href="/sample">Sample reports</Link>
+          <Link href="/guides">Guides</Link>
           <Link href="/pricing">Pricing</Link>
           <Link className="topcta" href={userId ? "/app" : "/login"}>{userId ? "Open app ↗" : "Sign in"}</Link>
         </nav>
