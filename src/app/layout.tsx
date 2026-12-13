@@ -9,8 +9,8 @@ export function generateMetadata(): Metadata {
   try { base = appBase(); } catch {}
   return {
     metadataBase: base,
-    title: `${config.appName} — Amazon listing SEO analysis for sellers`,
-    description: "Get a Listing SEO Score for your Amazon listing, see every blocker, and get a paste-ready rewrite.",
+    title: `${config.appName}: Amazon listing SEO and FSSAI label checks`,
+    description: `${config.appName} checks Amazon listings for SEO and food labels for FSSAI compliance, with rule-wise findings and fixes.`,
   };
 }
 

@@ -2,7 +2,12 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { validUser } from "@/lib/session";
 import { emailCookieName } from "@/lib/auth-cookies";
-export const metadata = { title: "Sign in" };
+export const metadata = {
+  title: "Sign in | ListNX",
+  description: "Sign in to ListNX to run Amazon listing audits and FSSAI label checks.",
+  alternates: { canonical: "/login" },
+  robots: { index: false, follow: true },
+};
 
 // Fixed messages only: the URL carries a short code, never text, so a link can't put words on this page.
 const ERRORS: Record<string, string> = {

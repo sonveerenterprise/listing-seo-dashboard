@@ -1,5 +1,9 @@
 import { LegalPage, BIZ } from "@/components/Legal";
-export const metadata = { title: "Terms of Service" };
+export const metadata = {
+  title: "Terms of Service | ListNX",
+  description: "The terms that apply when you use ListNX for Amazon listing audits and FSSAI label checks.",
+  alternates: { canonical: "/terms" },
+};
 export default function T() {
   return (
     <LegalPage title="Terms of Service">

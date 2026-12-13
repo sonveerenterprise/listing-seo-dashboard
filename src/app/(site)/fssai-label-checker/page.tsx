@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: "Check your food label against the FSSAI Labelling and Display Regulations 2020. Upload label photos and get a rule-wise report: mandatory declarations, label format, allergens, claims and a fix list.",
   alternates: { canonical: "/fssai-label-checker" },
   robots: { index: true, follow: true },
-  openGraph: { type: "website", title: `FSSAI Label Checker | ${config.appName}`, description: "Rule-wise FSSAI label compliance check from your label photos, with a fix list for your designer." },
+  openGraph: { type: "website", images: ["/opengraph-image"], title: `FSSAI Label Checker | ${config.appName}`, description: "Rule-wise FSSAI label compliance check from your label photos, with a fix list for your designer." },
 };
 
 const price = rupees(CREDIT_PACKS.find((p) => p.id === "label1")?.pricePaise ?? 0);

@@ -5,7 +5,11 @@ import { packContents } from "@/components/format";
 const ASIN_FEATURES = ["Every problem with its solution", "Paste-ready title, highlights, 5 bullets, description, backend", "A+ Basic and A+ Premium plans", "Claims, buyer questions, full action plan, download"];
 const LABEL_FEATURES = ["FSSAI Labelling & Display Regulations 2020 audit", "Font sizes, logos, allergens, Schedule-II boxes", "Ingredient errors and claim checks", "Prioritised fix list with regulation numbers"];
 
-export const metadata = { title: "Pricing" };
+export const metadata = {
+  title: `Pricing: Amazon Listing Audits and FSSAI Label Checks | ${config.appName}`,
+  description: "Prices for full Amazon listing SEO audits and FSSAI label checks, paid per report in rupees including GST. No subscription.",
+  alternates: { canonical: "/pricing" },
+};
 
 export default function Pricing() {
   return (

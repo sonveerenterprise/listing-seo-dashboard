@@ -6,7 +6,11 @@ import { publicConfig as config } from "@/lib/public-config";
 import SampleTabs from "@/components/SampleTabs";
 import "../../app/app.css";
 
-export const metadata = { title: "Sample report" };
+export const metadata = {
+  title: "Sample Amazon Listing SEO Report | ListNX",
+  description: "See a full Amazon listing SEO report: score, priority findings, keyword gaps, competitor comparison and paste-ready corrections.",
+  alternates: { canonical: "/sample" },
+};
 export const dynamic = "force-dynamic";
 
 /** A real full report, shown in the same workspace as in the app, so sellers see exactly what 1 credit buys. */
