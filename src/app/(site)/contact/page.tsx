@@ -1,5 +1,9 @@
 import { LegalPage, BIZ } from "@/components/Legal";
-export const metadata = { title: "Contact" };
+export const metadata = {
+  title: "Contact | ListNX",
+  description: "Contact ListNX for help with Amazon listing audits, FSSAI label checks, payments or your account.",
+  alternates: { canonical: "/contact" },
+};
 export default function C() {
   const tel = BIZ.phone.replace(/[^\d+]/g, "");
   return (

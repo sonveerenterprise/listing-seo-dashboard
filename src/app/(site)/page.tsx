@@ -9,19 +9,32 @@ import { showcase } from "@/components/showcase-data";
 import PendingCheck from "@/components/PendingCheck";
 import { currentUserId } from "@/lib/session";
 import type { Metadata } from "next";
+import FaqJsonLd from "@/components/FaqJsonLd";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: `Amazon SEO & Listing Optimization Tool + FSSAI Label Checker | ${config.appName}`,
-  description: `${config.appName} brings two seller tools into one account: an Amazon SEO and listing optimization tool with keyword and competitor checks for any ASIN, and an FSSAI label checker for the Labelling and Display Regulations 2020 with rule-wise findings and fixes.`,
+  title: `Amazon Listing SEO Tool & FSSAI Label Checker | ${config.appName}`,
+  description: "Free Amazon listing score for any ASIN, full SEO audits with keyword and competitor checks, and FSSAI label compliance checks with fix lists.",
+  alternates: { canonical: "/" },
   robots: { index: true, follow: true },
   openGraph: {
+    images: ["/opengraph-image"],
     type: "website",
-    title: `Amazon SEO & Listing Optimization Tool + FSSAI Label Checker | ${config.appName}`,
+    title: `Amazon Listing SEO Tool & FSSAI Label Checker | ${config.appName}`,
     description: "Audit your Amazon listing and check your food label against FSSAI rules, from one account.",
   },
 };
+
+const homeFaqs: [string, string][] = [
+  [`Is ${config.appName} part of Amazon or FSSAI?`, `No. ${config.appName} is an independent service and is not affiliated with Amazon or FSSAI.`],
+  [`Is the FSSAI label check an official approval?`, `No. It is automated assistance that checks your label against the FSSAI labelling rules and lists what may need attention. It is not FSSAI approval or legal certification.`],
+  [`What do I need for a label check?`, `Clear photos of every label panel: front, back and sides, up to 5. Each check uses 1 label check credit.`],
+  [`Can ${config.appName} guarantee first-page Amazon rankings?`, `No. ${config.appName} identifies listing optimization opportunities. It cannot guarantee a search position, sales or lower advertising costs.`],
+  [`Do you change my Amazon listing?`, `No. ${config.appName} provides analysis and recommendations. You decide whether to apply changes in Seller Central.`],
+  [`Which marketplaces are supported?`, `amazon.in, amazon.com, amazon.co.uk, amazon.ae and amazon.de, with amazon.in rules (including FSSAI for food) checked in the most depth.`],
+  [`Whose listings are in the strip?`, `Public Amazon listings we scored with the same meters you see. Your own checks are never shown there.`],
+];
 
 const paise = (id: string) => CREDIT_PACKS.find((x) => x.id === id)?.pricePaise ?? 0;
 const inr = (p: number) => `₹${(p / 100).toLocaleString("en-IN")}`;
@@ -62,6 +75,7 @@ export default async function Home() {
   const labelHref = userId ? "/app/labels" : "/login";
   return (
     <main>
+      <FaqJsonLd items={homeFaqs} />
       <AutoRefresh seconds={60} />
       <div className="h5">
         {userId && <PendingCheck asinLookup={data.asinLookup} />}
@@ -168,13 +182,7 @@ export default async function Home() {
 
         <section className="h5-faq">
           <div className="h5-sh"><div><div className="eyebrow">Help centre</div><h2>Questions</h2></div></div>
-          <details><summary>Is {config.appName} part of Amazon or FSSAI?</summary><p>No. {config.appName} is an independent service and is not affiliated with Amazon or FSSAI.</p></details>
-          <details><summary>Is the FSSAI label check an official approval?</summary><p>No. It is automated assistance that checks your label against the FSSAI labelling rules and lists what may need attention. It is not FSSAI approval or legal certification.</p></details>
-          <details><summary>What do I need for a label check?</summary><p>Clear photos of every label panel: front, back and sides, up to 5. Each check uses 1 label check credit.</p></details>
-          <details><summary>Can {config.appName} guarantee first-page Amazon rankings?</summary><p>No. {config.appName} identifies listing optimization opportunities. It cannot guarantee a search position, sales or lower advertising costs.</p></details>
-          <details><summary>Do you change my Amazon listing?</summary><p>No. {config.appName} provides analysis and recommendations. You decide whether to apply changes in Seller Central.</p></details>
-          <details><summary>Which marketplaces are supported?</summary><p>amazon.in, amazon.com, amazon.co.uk, amazon.ae and amazon.de, with amazon.in rules (including FSSAI for food) checked in the most depth.</p></details>
-          <details><summary>Whose listings are in the strip?</summary><p>Public Amazon listings we scored with the same meters you see. Your own checks are never shown there.</p></details>
+          {homeFaqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
         </section>
       </div>
     </main>

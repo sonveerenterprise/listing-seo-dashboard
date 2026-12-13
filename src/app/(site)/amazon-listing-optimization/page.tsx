@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: "Optimize your Amazon listing for search and conversion. Enter an ASIN to audit the title, bullet points, keywords and listing rules, and get paste-ready fixes to help your product rank on Amazon.",
   alternates: { canonical: "/amazon-listing-optimization" },
   robots: { index: true, follow: true },
-  openGraph: { type: "website", title: `Amazon Listing Optimization Tool | ${config.appName}`, description: "ASIN-based Amazon SEO audit with keyword gaps, rule checks and paste-ready fixes." },
+  openGraph: { type: "website", images: ["/opengraph-image"], title: `Amazon Listing Optimization Tool | ${config.appName}`, description: "ASIN-based Amazon SEO audit with keyword gaps, rule checks and paste-ready fixes." },
 };
 
 const price = rupees(CREDIT_PACKS.find((p) => p.id === "single")?.pricePaise ?? 0);

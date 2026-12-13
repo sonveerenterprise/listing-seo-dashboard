@@ -7,8 +7,9 @@ import { publicConfig as config } from "@/lib/public-config";
 import "../../../app/app.css";
 
 export const metadata = {
-  title: "Sample FSSAI label report",
+  title: "Sample FSSAI Label Report | ListNX",
   description: "See what an FSSAI label compliance check looks like: verdict, fix list, rule-wise findings, ingredient errors, missing declarations and claims.",
+  alternates: { canonical: "/sample/label" },
 };
 
 /** An example FSSAI label report for a fictional product, in the same layout customers get. */

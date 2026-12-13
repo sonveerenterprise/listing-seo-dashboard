@@ -1,5 +1,9 @@
 import { LegalPage, BIZ } from "@/components/Legal";
-export const metadata = { title: "Refund & Cancellation Policy" };
+export const metadata = {
+  title: "Refund and Cancellation Policy | ListNX",
+  description: "When ListNX credits and payments are refunded, including automatic refunds for checks that fail.",
+  alternates: { canonical: "/refund" },
+};
 export default function R() {
   return (
     <LegalPage title="Refund & Cancellation Policy">

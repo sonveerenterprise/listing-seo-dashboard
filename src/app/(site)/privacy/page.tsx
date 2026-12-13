@@ -1,5 +1,9 @@
 import { LegalPage, BIZ } from "@/components/Legal";
-export const metadata = { title: "Privacy Policy" };
+export const metadata = {
+  title: "Privacy Policy | ListNX",
+  description: "How ListNX collects, uses and protects your data, including account, payment and report information.",
+  alternates: { canonical: "/privacy" },
+};
 export default function P() {
   return (
     <LegalPage title="Privacy Policy">
