@@ -17,6 +17,7 @@ export default function SiteFooter({ appName, disclaimer = false }: { appName: s
         <nav aria-label="Legal">
           <Link href="/amazon-listing-optimization">Amazon listing optimization</Link>
           <Link href="/fssai-label-checker">FSSAI label checker</Link>
+          <Link href="/about">About</Link>
           <Link href="/guides">Guides</Link>
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
