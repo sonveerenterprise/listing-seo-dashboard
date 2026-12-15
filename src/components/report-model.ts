@@ -51,7 +51,48 @@ export function model(sections: SectionView[]) {
   const current = (id: string) => (textOf(id, true)?.items ?? []).map((t) => t.text).join("\n\n");
   const rewrite = (id: string) => (textOf(id, false)?.items ?? []).map((t) => t.text).join("\n\n");
 
-  return { score, pillars: (score?.pillars ?? null) as Pillar[] | null, issues, hidden, clean, recs, chips, keywords: kw, competitors: by.get("competitors"), current, rewrite };
+  /** Why the score is capped (from the core's overview section). */
+  const blockers = blocks(by.get("overview"), "issues").flatMap((b) => b.items);
+
+  return { score, blockers, pillars: (score?.pillars ?? null) as Pillar[] | null, issues, hidden, clean, recs, chips, keywords: kw, competitors: by.get("competitors"), current, rewrite };
+}
+
+/** "Words (22 / 30 used · 73%)" → "words". */
+export const blockName = (title: string) => title.replace(/\s*\(.*$/, "").toLowerCase();
+
+/**
+ * The sections with everything the page already shows elsewhere taken out, so each fact appears once:
+ * findings live in "Priority findings" and "SEO audit", rewrites in "AI recommendations", the score in "Overview"
+ * and keywords in "Keywords". Locked blocks and "n more in the full report" notes always stay.
+ */
+export function withoutRepeats(sections: SectionView[], m: Pick<ReturnType<typeof model>, "recs" | "chips">) {
+  const recs = new Set(m.recs.map((r) => r.id));
+  const hasActions = sections.some((s) => s.id === "actions" && s.blocks.some((b) => b.kind === "table"));
+  // Shown elsewhere: gone, or only its "n more" note when part of it is locked.
+  const shown = (b: Extract<Block, { kind: "issues" | "text" }>): Block[] => (b.hidden > 0 ? [{ ...b, items: [] } as Block] : []);
+
+  const strip = (s: SectionView): Block[] => s.blocks.flatMap((b): Block[] => {
+    if (b.kind === "score") return [];
+    if (b.kind === "issues" && s.id !== "actions") return shown(b);
+    if (s.id === "overview" && b.kind === "table" && b.title === "Top fixes" && hasActions) return [];
+    if (s.id === "before_after" && b.kind === "table" && recs.size > 0) return [];
+    if (b.kind === "text" && recs.has(s.id)) {
+      if (b.tone === "current" && /^your current/i.test(b.title)) return [];
+      if (b.tone !== "current" && /ready to paste|optimi[sz]ed/i.test(b.title)) return shown(b);
+    }
+    if (s.id === "keywords" && m.chips.length > 0) {
+      if (b.kind === "chips" || (b.kind === "text" && /^not used yet/i.test(b.title))) return [];
+    }
+    return [b];
+  });
+
+  const left = sections.map((s) => {
+    const blocks = strip(s);
+    // The badge counted findings; without them here it would point at nothing.
+    const lostIssues = s.blocks.some((b) => b.kind === "issues") && !blocks.some((b) => b.kind === "issues");
+    return { ...s, blocks, count: lostIssues ? 0 : s.count };
+  }).filter((s) => s.blocks.length > 0);
+  return { keywords: left.find((s) => s.id === "keywords"), detail: left.filter((s) => s.id !== "keywords") };
 }
 
 export const SEV_LABEL: Record<Severity, string> = { P0: "Critical", P1: "High", P2: "Medium" };

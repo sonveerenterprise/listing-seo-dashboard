@@ -38,7 +38,8 @@ function Ring({ score }: { score: number }) {
   );
 }
 
-export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
+/** `fold`: names of count tables to fold away because the page shows their words elsewhere. */
+export default function SectionBlocks({ blocks, fold = [] }: { blocks: Block[]; fold?: string[] }) {
   return (
     <>
       {blocks.map((b, i) => {
@@ -109,7 +110,7 @@ export default function SectionBlocks({ blocks }: { blocks: Block[] }) {
           case "table": {
             // A Words/Phrases count table that has a scribble list beside it folds away under a toggle.
             const name = b.title.replace(/\s*\(.*$/, "").toLowerCase();
-            const scribbled = blocks.some((x) => x.kind === "chips" && x.title.replace(/\s*\(.*$/, "").toLowerCase() === name);
+            const scribbled = fold.includes(name) || blocks.some((x) => x.kind === "chips" && x.title.replace(/\s*\(.*$/, "").toLowerCase() === name);
             if (scribbled) return (
               <details className="panel scrib-table" key={i}>
                 <summary>{b.title.replace(/\s*\(.*$/, "")}: counts by field</summary>

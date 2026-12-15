@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { SectionView } from "@/contract";
 import Icon from "./Icon";
 import SectionBlocks from "./SectionBlocks";
-import { diffWords, model, SEV_LABEL, type Issue } from "./report-model";
+import { blockName, diffWords, model, SEV_LABEL, withoutRepeats, type Issue } from "./report-model";
 import { ProductCard, ReportTop, ScoreCard, ScoreNote, scoreColor, type ProductInfo } from "./ReportParts";
 
 /** The report's sections, in page order. The sticky bar jumps to each one. */
@@ -12,6 +12,9 @@ const NAV = [
   ["recommendations", "AI recommendations"], ["detail", "Detailed analysis"],
 ] as const;
 export type Tab = (typeof NAV)[number][0] | "competitors" | "full";
+
+/** Findings shown as cards; the SEO audit lists the rest. */
+const TOP = 6;
 
 const LOC: Record<string, string> = { title: "Title", hl: "Item Highlights", bullet: "Bullets", desc: "Description", backend: "Backend terms", none: "Not detected" };
 
@@ -30,6 +33,7 @@ export default function ReportWorkspace({ reportId, sections, initialTab = "over
   appName: string; product: ProductInfo; title: string; desc: string; action?: React.ReactNode;
 }) {
   const m = useMemo(() => model(sections), [sections]);
+  const rest = useMemo(() => withoutRepeats(sections, m), [sections, m]);
   const [active, setActive] = useState<string>("overview");
   const [open, setOpen] = useState<Issue | null>(null);
   const [toast, setToast] = useToast();
@@ -65,13 +69,13 @@ export default function ReportWorkspace({ reportId, sections, initialTab = "over
 
       <section id="r-overview"><Overview m={m} product={product} appName={appName} /></section>
       <section className="rp-sec" id="r-issues"><Issues m={m} onIssue={setOpen} /></section>
-      <section className="rp-sec" id="r-audit"><Audit m={m} onIssue={setOpen} /></section>
-      <section className="rp-sec" id="r-keywords"><Keywords m={m} /></section>
+      <section className="rp-sec" id="r-audit"><Audit m={m} onIssue={setOpen} expand={openAll} /></section>
+      <section className="rp-sec" id="r-keywords"><Keywords m={m} section={rest.keywords} expand={openAll} /></section>
       <section className="rp-sec" id="r-recommendations"><Recs m={m} reportId={reportId} toast={setToast} /></section>
       <section className="rp-sec" id="r-detail">
         <div className="card">
-          <div className="lx-cardh"><div><h2>Detailed technical analysis</h2><p>The complete underlying checks, section by section.</p></div><div className="lx-actions"><button className="btn2" onClick={() => setOpenAll((o) => !o)}>{openAll ? "Collapse all" : "Expand all"}</button><span className="pill">Full detail</span></div></div>
-          <div className="rp-acc">{sections.map((s, i) => <Accordion key={`${s.id}-${openAll}`} s={s} open={openAll || (deep ? s.id === deep : i === 0)} />)}</div>
+          <div className="lx-cardh"><div><h2>Detailed technical analysis</h2><p>Everything not shown above, section by section.</p></div><div className="lx-actions"><button className="btn2" onClick={() => setOpenAll((o) => !o)}>{openAll ? "Collapse all" : "Expand all"}</button><span className="pill">Full detail</span></div></div>
+          <div className="rp-acc">{rest.detail.map((s, i) => <Accordion key={`${s.id}-${openAll}`} s={s} open={openAll || (deep ? s.id === deep : i === 0)} />)}</div>
         </div>
       </section>
 
@@ -96,6 +100,12 @@ function Overview({ m, product, appName }: { m: M; product: ProductInfo; appName
         <ScoreCard score={sc?.score ?? null} status={sc?.status ?? "Not scored"} note={note} />
       </div>
       {sc && <ScoreNote appName={appName} />}
+      {(sc?.summary || m.blockers.length > 0) && (
+        <div className="card">
+          {sc?.summary && <p style={{ margin: 0 }}>{sc.summary}</p>}
+          {m.blockers.map((b, i) => <p key={i} style={{ margin: "10px 0 0" }}><span className="st bad">Blocker</span> {b.problem}{b.solution && <> <b>Fix:</b> {b.solution}</>}</p>)}
+        </div>
+      )}
       <div className="rp-kpis">
         <div className="card rp-kpi"><small>Areas checked</small><strong>{checked}</strong><span className="st good">Analysis complete</span></div>
         <div className="card rp-kpi"><small>Critical findings</small><strong style={{ color: "#C83232" }}>{crit}</strong><span className={`st ${crit ? "bad" : "good"}`}>{crit ? "High priority" : "None found"}</span></div>
@@ -120,7 +130,7 @@ function Overview({ m, product, appName }: { m: M; product: ProductInfo; appName
 }
 
 function Issues({ m, onIssue }: { m: M; onIssue: (i: Issue) => void }) {
-  const top = m.issues.slice(0, 6);
+  const top = m.issues.slice(0, TOP);
   return (
     <div className="card">
       <div className="lx-cardh"><div><h2>Priority findings</h2><p>Start with the issues most likely to need your attention.</p></div><span className="pill">Action centre</span></div>
@@ -129,7 +139,7 @@ function Issues({ m, onIssue }: { m: M; onIssue: (i: Issue) => void }) {
           {top.map((i) => (
             <button key={i.key} className="rp-issue" onClick={() => onIssue(i)}>
               <span className={`st ${i.severity === "P0" ? "bad" : "warn"}`}>{i.severity === "P0" ? "Critical" : i.severity === "P1" ? "Needs review" : "Opportunity"}</span>
-              <h3>{i.label}</h3><p>{i.problem}</p>
+              <h3>{i.label}</h3><p>{i.problem}</p>{i.solution && <p><b>Fix:</b> {i.solution}</p>}
             </button>
           ))}
         </div>
@@ -139,20 +149,21 @@ function Issues({ m, onIssue }: { m: M; onIssue: (i: Issue) => void }) {
   );
 }
 
-function Audit({ m, onIssue }: { m: M; onIssue: (i: Issue) => void }) {
+function Audit({ m, onIssue, expand }: { m: M; onIssue: (i: Issue) => void; expand: boolean }) {
   const [all, setAll] = useState(false);
   const rows: { key: string; label: string; st: "good" | "warn" | "bad"; stl: string; desc: string; issue?: Issue }[] = [
-    ...m.issues.map((i) => ({ key: i.key, label: i.label, st: (i.severity === "P0" ? "bad" : "warn") as "bad" | "warn", stl: i.severity === "P0" ? "Issue" : "Review", desc: i.problem, issue: i })),
+    ...m.issues.slice(TOP).map((i) => ({ key: i.key, label: i.label, st: (i.severity === "P0" ? "bad" : "warn") as "bad" | "warn", stl: i.severity === "P0" ? "Issue" : "Review", desc: i.problem, issue: i })),
     ...m.clean.map((s) => ({ key: s.id, label: s.label, st: "good" as const, stl: "Passed", desc: "No problems found." })),
   ];
-  const shown = all ? rows : rows.slice(0, 8);
+  const shown = all || expand ? rows : rows.slice(0, 8);
+  const more = m.issues.length > TOP;
   return (
     <div className="card">
-      <div className="lx-cardh"><div><h2>SEO audit</h2><p>Every check result, by listing element.</p></div>{rows.length > 8 && <button className="btn2" onClick={() => setAll((a) => !a)}>{all ? "Show fewer" : `View all checks (${rows.length})`}</button>}</div>
+      <div className="lx-cardh"><div><h2>SEO audit</h2><p>{more ? "The remaining findings, then the areas that passed." : "Areas that passed. All findings are listed above."}</p></div>{rows.length > 8 && <button className="btn2" onClick={() => setAll((a) => !a)}>{all ? "Show fewer" : `View all checks (${rows.length})`}</button>}</div>
       <div className="rp-ctx"><span className="ic">i</span><span>SEO recommendations identify optimization opportunities; they do not guarantee ranking improvements or first-page placement.</span></div>
-      {shown.length === 0 ? <p className="muted small">No checks in this report.</p> : shown.map((r) => (
+      {shown.length === 0 ? <p className="muted small">{m.issues.length ? "All findings are listed above." : "No checks in this report."}</p> : shown.map((r) => (
         <div className="rp-arow" key={r.key}>
-          <strong>{r.label}</strong><span><span className={`st ${r.st}`}>{r.stl}</span></span><span className="d">{r.desc}</span>
+          <strong>{r.label}</strong><span><span className={`st ${r.st}`}>{r.stl}</span></span><span className="d">{r.desc}{r.issue?.solution && <><br /><b>Fix:</b> {r.issue.solution}</>}</span>
           <span>{r.issue && <button className="btn2" onClick={() => onIssue(r.issue!)}>Details</button>}</span>
         </div>
       ))}
@@ -170,7 +181,6 @@ function Drawer({ issue, m, onClose, toast }: { issue: Issue; m: M; onClose: () 
         <span className={`lx-sev ${issue.severity}`}>{SEV_LABEL[issue.severity]}</span> <span className="muted small">{issue.label}</span>
         <h2 style={{ marginTop: 10, fontSize: 17, lineHeight: 1.4 }}>{issue.problem}</h2>
         {cur && <><h3>CURRENT LISTING CONTENT</h3><pre className="lx-box">{cur}</pre></>}
-        <h3>DETECTED PROBLEM</h3><p style={{ margin: 0 }}>{issue.problem}</p>
         {issue.solution && <><h3>RECOMMENDED CORRECTION</h3><p style={{ margin: 0 }}>{issue.solution}</p><button className="btn2" style={{ marginTop: 8 }} onClick={() => copy(issue.solution, toast)}><Icon name="copy" />Copy correction</button></>}
         {fix && <><h3>PASTE-READY {issue.label.toUpperCase()}</h3><pre className="lx-box new">{fix}</pre><button className="btn2" style={{ marginTop: 8 }} onClick={() => copy(fix, toast)}><Icon name="copy" />Copy {issue.label}</button></>}
       </div>
@@ -178,10 +188,10 @@ function Drawer({ issue, m, onClose, toast }: { issue: Issue; m: M; onClose: () 
   );
 }
 
-function Keywords({ m }: { m: M }) {
+function Keywords({ m, section, expand }: { m: M; section?: SectionView; expand: boolean }) {
   const [all, setAll] = useState(false);
   if (!m.keywords) return <div className="card"><div className="lx-cardh"><div><h2>Keyword intelligence</h2><p>This report has no keyword section.</p></div></div></div>;
-  const rows = all ? m.chips : m.chips.slice(0, 12);
+  const rows = all || expand ? m.chips : m.chips.slice(0, 12);
   return (
     <div className="card">
       <div className="lx-cardh"><div><h2>Keyword intelligence</h2><p>Detected terms and where each one is placed in the listing.</p></div><span className="pill">Keyword analysis</span></div>
@@ -195,7 +205,7 @@ function Keywords({ m }: { m: M }) {
         </table></div>
       )}
       {m.chips.length > 12 && <button className="btn2" style={{ marginTop: 10 }} onClick={() => setAll((a) => !a)}>{all ? "Show fewer" : `Show all ${m.chips.length} keywords`}</button>}
-      <div className="rp-acc" style={{ marginTop: 12 }}><Accordion s={{ ...m.keywords, label: "Keyword rankings, coverage and negatives" }} open={m.chips.length === 0} /></div>
+      {section && <div className="rp-acc" style={{ marginTop: 12 }}><Accordion key={String(expand)} s={{ ...section, label: "Keyword rankings, coverage and negatives" }} open fold={m.chips.map((c) => blockName(c.group))} /></div>}
     </div>
   );
 }
@@ -212,7 +222,7 @@ function Recs({ m, reportId, toast }: { m: M; reportId: string; toast: (s: strin
         <div key={r.id} className={`rp-rec${done.includes(r.id) ? " done" : ""}`}>
           {r.top && <span className={`st ${r.top === "P0" ? "bad" : "warn"}`}>{SEV_LABEL[r.top]} priority</span>}
           <h3>{r.label}</h3>
-          <p>{r.issues.length ? r.issues.map((i) => i.problem).slice(0, 2).join(" ") : r.meta || r.title}</p>
+          <p>{r.meta || r.title}</p>
           <Compare before={r.before} after={r.after} />
           <div className="lx-actions" style={{ marginTop: 12 }}>
             <button className="btn" onClick={() => copy(r.after, toast)}>Copy suggestion</button>
@@ -241,7 +251,7 @@ function Compare({ before, after, label }: { before: string; after: string; labe
 type TextB = Extract<SectionView["blocks"][number], { kind: "text" }>;
 
 /** A section with its "Your current …" and "… ready to paste" blocks shown side by side, item by item where they line up. */
-function Accordion({ s, open }: { s: SectionView; open?: boolean }) {
+function Accordion({ s, open, fold }: { s: SectionView; open?: boolean; fold?: string[] }) {
   const cur = s.blocks.findIndex((b) => b.kind === "text" && b.tone === "current" && /^your current/i.test(b.title));
   const rew = s.blocks.findIndex((b) => b.kind === "text" && b.tone !== "current" && /ready to paste|optimi[sz]ed/i.test(b.title) && b.items.length > 0);
   const paired = cur >= 0 && rew >= 0;
@@ -263,7 +273,7 @@ function Accordion({ s, open }: { s: SectionView; open?: boolean }) {
             {r.hidden > 0 && <p className="muted small" style={{ margin: "8px 0 0" }}>{r.hidden} more in the full report.</p>}
           </div>
         )}
-        <SectionBlocks blocks={paired ? rest.slice(first) : rest} />
+        <SectionBlocks blocks={paired ? rest.slice(first) : rest} fold={fold} />
       </div>
     </details>
   );
