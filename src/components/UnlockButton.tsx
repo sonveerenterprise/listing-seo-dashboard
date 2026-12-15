@@ -7,7 +7,7 @@ export default function UnlockButton({ reportId, cost, balance, runsAi }: { repo
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const credits = `${cost} credit${cost === 1 ? "" : "s"}`;
-  if (balance < cost) return <a className="cta" href="/app/billing">Buy credits to unlock</a>;
+  if (balance < cost) return <a className="cta" href="/app/billing?tool=amazon">Buy credits to unlock</a>;
   async function unlock() {
     setBusy(true);
     setErr(null);

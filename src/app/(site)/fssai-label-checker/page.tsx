@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { publicConfig as config, CREDIT_PACKS, rupees } from "@/lib/public-config";
 import { currentUserId } from "@/lib/session";
 import FaqJsonLd from "@/components/FaqJsonLd";
+import ToolPrices from "@/components/ToolPrices";
 
 export const metadata: Metadata = {
   title: `FSSAI Label Checker: Labelling and Display Regulations 2020 | ${config.appName}`,
@@ -55,7 +56,7 @@ export default async function FssaiLabelChecker() {
             <p className="lead">Upload photos of your food label and check it against the FSSAI Labelling and Display Regulations 2020. Get a rule-wise report with every missing declaration, wrong format, risky claim and the exact fix.</p>
             <div className="h5-actions" style={{ marginTop: 22 }}>
               <Link className="cta" href={start}>Check a label →</Link>
-              <Link className="btn2" href="/sample/label?tool=fssai">See a sample report</Link>
+              <Link className="btn2" href="/sample/label">See a sample report</Link>
             </div>
             <p className="fine">{price} per label check, including GST. Credit refunded automatically if a check fails.</p>
           </div>
@@ -122,18 +123,9 @@ export default async function FssaiLabelChecker() {
           </div>
         </section>
 
-        <section className="h5-content" id="pricing">
-          <div className="h5-sh"><div><div className="eyebrow">Pricing</div><h2>{price} per label check</h2></div><p>Price includes 18% GST. No subscription, and credits don&apos;t expire.</p></div>
-          <div className="card">
-            <ul className="seo-ticks">
-              <li>One product label, up to 5 photos</li>
-              <li>Rule-wise findings with regulation numbers</li>
-              <li>Prioritised fix list to hand to your designer</li>
-              <li>Report saved in your account, with download</li>
-              <li>Credit refunded automatically if the check fails</li>
-            </ul>
-            <Link className="cta" href={start}>Check a label →</Link>
-          </div>
+        <section id="pricing">
+          <div className="h5-sh"><div><div className="eyebrow">Pricing</div><h2>Label check price</h2></div><p>Price includes 18% GST. No subscription, and credits don&apos;t expire.</p></div>
+          <ToolPrices tool="fssai" signedIn={Boolean(userId)} />
         </section>
 
         <section className="h5-content h5-faq">

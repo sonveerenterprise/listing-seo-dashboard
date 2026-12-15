@@ -1,15 +1,12 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { usePageTool } from "./SiteHeader";
-import { TOOLS, type Tool } from "./tool";
+import { TOOLS } from "./tool";
 
-/** Footer. The full SEO performance disclaimer shows only on the home page footer (disclaimer=true and path "/"). */
-export default function SiteFooter({ appName, disclaimer = false, tool: appTool, cookieTool }: { appName: string; disclaimer?: boolean; tool?: Tool; cookieTool?: Tool }) {
+/** Footer. The full SEO performance disclaimer shows only on the Amazon page (disclaimer=true). */
+export default function SiteFooter({ appName, disclaimer = false }: { appName: string; disclaimer?: boolean }) {
   const path = usePathname();
-  const pageTool = usePageTool(cookieTool);
-  const tool = appTool ?? pageTool; // one tool's pages link only to that tool
-  const showDisc = disclaimer && path === "/";
+  const showDisc = disclaimer && path === TOOLS.amazon.page;
   return (
     <footer className="sitefoot">
       <div className="wrap">
@@ -19,14 +16,16 @@ export default function SiteFooter({ appName, disclaimer = false, tool: appTool,
           <p>Your {appName} score measures performance against the listing optimization checks included in a report. It is not an Amazon ranking prediction and does not guarantee first-page placement, sales, conversions or lower advertising costs. Organic search placement and sponsored advertising auctions are separate systems.</p>
         </section>}
         <nav aria-label="Legal">
-          {(tool ? [tool] : (["amazon", "fssai"] as const)).flatMap((t) => TOOLS[t].footer).map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
-          {!tool && <><Link href="/about">About</Link><Link href="/guides">Guides</Link></>}
+          {(["amazon", "fssai"] as const).flatMap((t) => TOOLS[t].footer).map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
+          <Link href="/about">About</Link>
+          <Link href="/guides">Guides</Link>
+          <Link href="/pricing">Pricing</Link>
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/refund">Refunds</Link>
           <Link href="/contact">Contact</Link>
         </nav>
-        <div style={{ marginTop: 8 }}>{appName} is an independent service and is not affiliated with {tool === "fssai" ? "FSSAI" : tool === "amazon" ? "Amazon" : "Amazon or FSSAI"}.</div>
+        <div style={{ marginTop: 8 }}>{appName} is an independent service and is not affiliated with Amazon or FSSAI.</div>
       </div>
     </footer>
   );

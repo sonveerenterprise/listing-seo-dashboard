@@ -339,5 +339,5 @@ svg.i.flip{transform:rotate(180deg)}
 .lx .lr-app{background:none;font:inherit;color:inherit}
 @media print{.lx .rp-acts{display:none!important}.lx .lr-app *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .lx-search-gap{flex:1}
-/* "All tools": a button that looks like the sidebar links. */
-button.lx-nav{width:100%;border:0;background:none;font:inherit;font-weight:500;text-align:left;cursor:pointer;margin-top:8px}
+/* The tool now open, in the sidebar switch. */
+.lx-nav.on{background:rgba(255,153,0,.16);color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,153,0,.45)}.lx-nav.on::before{display:none}

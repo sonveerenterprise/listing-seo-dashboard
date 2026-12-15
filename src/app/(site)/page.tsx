@@ -1,188 +1,135 @@
 import Link from "next/link";
-import { publicConfig as config, CREDIT_PACKS, MAX_QUANTITY } from "@/lib/public-config";
-import LiveStrip from "@/components/LiveStrip";
-import AutoRefresh from "@/components/AutoRefresh";
-import PricingCards from "@/components/PricingCards";
-import PublicSearch from "@/components/PublicSearch";
-import Icon from "@/components/Icon";
-import { showcase } from "@/components/showcase-data";
-import PendingCheck from "@/components/PendingCheck";
-import { currentUserId } from "@/lib/session";
 import type { Metadata } from "next";
+import { publicConfig as config, CREDIT_PACKS, rupees } from "@/lib/public-config";
+import { currentUserId } from "@/lib/session";
 import FaqJsonLd from "@/components/FaqJsonLd";
+import Icon from "@/components/Icon";
+import { TOOLS, type Tool } from "@/components/tool";
+import { GUIDES } from "./guides/data";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: `Amazon Listing SEO Tool & FSSAI Label Checker | ${config.appName}`,
-  description: "Free Amazon listing score for any ASIN, full SEO audits with keyword and competitor checks, and FSSAI label compliance checks with fix lists.",
+  title: `Amazon Listing Analyzer & FSSAI Label Checker | ${config.appName}`,
+  description: "Check an Amazon listing by ASIN and get a free score, or check a food label against the FSSAI labelling rules. Separate reports, separate credits, no subscription.",
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
-  openGraph: {
-    images: ["/opengraph-image"],
-    type: "website",
-    title: `Amazon Listing SEO Tool & FSSAI Label Checker | ${config.appName}`,
-    description: "Audit your Amazon listing and check your food label against FSSAI rules, from one account.",
-  },
+  openGraph: { type: "website", images: ["/opengraph-image"], title: `Amazon Listing Analyzer & FSSAI Label Checker | ${config.appName}`, description: "Check an Amazon listing by ASIN, or check a food label against the FSSAI rules." },
 };
 
-const homeFaqs: [string, string][] = [
-  [`Is ${config.appName} part of Amazon or FSSAI?`, `No. ${config.appName} is an independent service and is not affiliated with Amazon or FSSAI.`],
-  [`Is the FSSAI label check an official approval?`, `No. It is automated assistance that checks your label against the FSSAI labelling rules and lists what may need attention. It is not FSSAI approval or legal certification.`],
-  [`What do I need for a label check?`, `Clear photos of every label panel: front, back and sides, up to 5. Each check uses 1 label check credit.`],
-  [`Can ${config.appName} guarantee first-page Amazon rankings?`, `No. ${config.appName} identifies listing optimization opportunities. It cannot guarantee a search position, sales or lower advertising costs.`],
-  [`Do you change my Amazon listing?`, `No. ${config.appName} provides analysis and recommendations. You decide whether to apply changes in Seller Central.`],
-  [`Which marketplaces are supported?`, `amazon.in, amazon.com, amazon.co.uk, amazon.ae and amazon.de, with amazon.in rules (including FSSAI for food) checked in the most depth.`],
-  [`Whose listings are in the strip?`, `Public Amazon listings we scored with the same meters you see. Your own checks are never shown there.`],
+const price = (id: string) => rupees(CREDIT_PACKS.find((p) => p.id === id)?.pricePaise ?? 0);
+
+const products: { tool: Tool; icon: string; text: string; points: string[]; price: string; action: string; sample: string }[] = [
+  { tool: "amazon", icon: "find", text: "Enter an ASIN to see how the listing scores and what is holding it back.", points: ["Free listing score out of 100", "Keyword gaps and competitor comparison", "Paste-ready title, bullets and description"], price: `Free score. Full report ${price("single")} per ASIN.`, action: "Analyze a listing", sample: "/sample" },
+  { tool: "fssai", icon: "shield", text: "Upload photos of your food label and check it before you print or sell.", points: ["Findings with FSSAI regulation numbers", "Missing declarations and ingredient errors", "Fix list for your designer"], price: `${price("label1")} per label check.`, action: "Check a label", sample: "/sample/label" },
 ];
 
-const paise = (id: string) => CREDIT_PACKS.find((x) => x.id === id)?.pricePaise ?? 0;
-const inr = (p: number) => `₹${(p / 100).toLocaleString("en-IN")}`;
-const rupees = (id: string) => inr(paise(id));
-
-const amazonFeatures = [
-  "ASIN-based listing analysis", "Listing SEO Score: 28 checks", "Keyword coverage and index check",
-  "Competitor comparison", "Paste-ready listing rewrite", "Saved reports and history",
+const amazonChecks: [string, string, string][] = [
+  ["pen", "Title, bullets and description", "Length limits, banned characters, promotional words and missing details."],
+  ["key", "Amazon keywords", "Search terms buyers use, which ones your listing covers and which are missing."],
+  ["scale", "Competitors", "How your listing compares with similar products on Amazon."],
+  ["audit", "Images, claims and facts", "What your images show, risky claims, and details that contradict each other."],
+];
+const labelChecks: [string, string, string][] = [
+  ["doc", "Mandatory declarations", "Name, ingredients, nutrition, net quantity, dates, licence number and more."],
+  ["shield", "Logos and font sizes", "FSSAI logo, veg or non-veg symbol, and minimum letter heights for your pack size."],
+  ["tri", "Ingredients and allergens", "Ingredient order, additive names and the \"Contains\" statement."],
+  ["pen", "Label claims", "Words such as \"natural\", \"sugar free\" and \"healthy\" that need support."],
 ];
 
-const labelFeatures = [
-  "Upload up to 5 label photos", "Rule-wise FSSAI checks", "Ingredient and allergen errors",
-  "Missing mandatory declarations", "Claims review", "Fix list and saved checks",
+const needs: [string, Tool][] = [
+  ["Your product does not show up in Amazon search", "amazon"],
+  ["You are writing or rewriting a title and bullet points", "amazon"],
+  ["You want to compare your listing with a competitor", "amazon"],
+  ["You are about to print a new food label", "fssai"],
+  ["You are not sure your pack has every FSSAI declaration", "fssai"],
+  ["You want to use a health or nutrition claim on a pack", "fssai"],
 ];
 
-const steps = [
-  ["01", "Create your account", "One sign-in for both tools, your credits and your payment history."],
-  ["02", "Pick the tool", "Enter an ASIN for a listing report, or upload a food label for an FSSAI check."],
-  ["03", "Fix and keep the reports", "Work through clear findings and fixes, and come back to any saved report later."],
+const faqs: [string, string][] = [
+  [`What is ${config.appName}?`, `${config.appName} is an online service for sellers and food brands in India. It has two separate tools: the Amazon Listing Analyzer, which scores an Amazon product page by ASIN, and the FSSAI Label Checker, which checks food label photos against the FSSAI labelling rules.`],
+  ["Do I need to buy both tools?", "No. Use only the one you need. ASIN credits pay for listing reports and label check credits pay for label checks. Each balance is kept separately."],
+  ["Do I need two accounts?", "No. One sign-in opens both tools. Each tool has its own page, menu, credits and saved reports."],
+  ["What can I try for free?", "The Amazon listing score is free for any ASIN on a supported marketplace. You can also open a sample listing report and a sample label report without signing in."],
+  ["Is there a monthly subscription?", "No. You pay per report, in rupees including GST, and credits do not expire."],
+  [`Is ${config.appName} part of Amazon or FSSAI?`, `No. ${config.appName} is an independent service. A label check is not an FSSAI approval, and a listing score does not guarantee an Amazon ranking.`],
 ];
 
-const workspace = [
-  "Overview", "Listing Analyzer", "Keyword Intelligence", "Competitor Analysis",
-  "FSSAI Label Checker", "Generated Reports", "Credits & payments",
-];
-
-const auditChecks = [
-  ["find", "Keyword coverage", "Review relevant search terms and identify potential gaps across visible listing content and supported backend keyword fields."],
-  ["pen", "Title and bullet points", "Check key product information, readability, structure and opportunities to make product benefits easier to understand."],
-  ["shield", "Listing rules and formatting", "Surface supported rule, formatting and content checks that may need a seller's attention before updating a listing."],
-  ["audit", "Catalogue completeness", "Identify missing or incomplete product information in the fields evaluated by the audit."],
-  ["wand", "Content quality opportunities", "Highlight unclear wording, missing details and copy improvements that may help shoppers understand the product."],
-  ["target", "Actionable recommendations", "Turn audit findings into a prioritized list of items sellers can review and implement in Seller Central."],
-];
-
+/** Home: explains both tools for search and first-time visitors, then sends each visitor to one tool's own page. */
 export default async function Home() {
-  const [data, userId] = await Promise.all([showcase(), currentUserId()]);
-  const labelHref = userId ? "/app/labels" : "/login";
+  const signedIn = Boolean(await currentUserId());
+  const go = (t: Tool) => (signedIn ? TOOLS[t].home : TOOLS[t].page);
+  const checks = (list: [string, string, string][]) => (
+    <div className="h5-checks">{list.map(([icon, t, d]) => <article className="h5-ci" key={t}><span className="fi"><Icon name={icon} /></span><div><b>{t}</b><p>{d}</p></div></article>)}</div>
+  );
   return (
     <main>
-      <FaqJsonLd items={homeFaqs} />
-      <AutoRefresh seconds={60} />
+      <FaqJsonLd items={faqs} />
       <div className="h5">
-        {userId && <PendingCheck asinLookup={data.asinLookup} />}
-
-        <section className="h5-hero">
-          <div>
-            <div className="eyebrow">Amazon SEO tool · FSSAI label checker</div>
-            <h1>Smarter tools for every stage of your <span>product business.</span></h1>
-            <p className="lead">Optimize your Amazon listings and check your food labels against FSSAI rules, with two focused tools in one {config.appName} account.</p>
-            <div className="h5-check" id="check">
-              <PublicSearch signedIn={Boolean(userId)} asinLookup={data.asinLookup} />
-            </div>
-            <div className="h5-actions">
-              <a className="btn2" href="#products">Explore products</a>
-              <a className="btn2" href="#pricing">View combo</a>
-              <Link className="btn2" href="/sample">Sample reports</Link>
-            </div>
-            <p className="fine">Built for Amazon sellers, food brands, manufacturers and marketplace teams.{config.billingEnabled ? " Score meters are free." : ""}</p>
+        <section>
+          <div className="home-head">
+            <div className="eyebrow">For Amazon sellers and food brands in India</div>
+            <h1>Amazon Listing Analyzer and <span>FSSAI Label Checker</span></h1>
+            <p className="lead">Two separate tools. One checks your Amazon product page and shows how to improve it. The other checks your food label against the FSSAI rules and lists what to fix.</p>
           </div>
-          <figure className="h5-preview card pf-visual">
-            <div className="hd"><b>Your {config.appName} workspace</b><span className="pill">Two tools</span></div>
-            <div className="pf-two">
-              <div className="pf-mini"><span className="fi"><Icon name="find" /></span><b>Amazon Listing Intelligence</b><p>ASIN analysis, SEO checks, keyword insights and competitor comparisons.</p></div>
-              <div className="pf-mini food"><span className="fi"><Icon name="shield" /></span><b>FSSAI Label Compliance</b><p>Food label checks, rule-wise findings and correction guidance.</p></div>
-            </div>
-            <div className="pf-stats">
-              <div><b>1</b><span>Account</span></div>
-              <div><b>2</b><span>Specialist tools</span></div>
-              <div><b>1</b><span>Cart for both</span></div>
-            </div>
-          </figure>
-        </section>
-      </div>
-
-      <LiveStrip data={data} />
-
-      <div className="h5">
-        <section id="products">
-          <div className="pf-head"><div className="eyebrow">{config.appName} product portfolio</div><h2>Choose the tools your business needs</h2><p>Use either tool on its own or combine both. Each keeps its own focused workflow and reports.</p></div>
           <div className="pf-products">
-            <article className="card pf-card">
-              <div className="pf-cardhead"><span className="pf-icon"><Icon name="find" /></span><span className="pf-tag">PRODUCT 01 · AMAZON</span></div>
-              <h3>Amazon Listing Intelligence</h3>
-              <p className="pf-desc">Understand listing quality and find practical fixes for your Amazon product pages.</p>
-              <ul className="pf-features">{amazonFeatures.map((f) => <li key={f}>{f}</li>)}</ul>
-              <div className="pf-actions"><a className="cta" href="#check">Check an ASIN →</a><Link className="btn2" href="/sample">Sample report</Link></div>
-              <p className="pf-price">{rupees("single")} per full report</p>
-            </article>
-            <article className="card pf-card food">
-              <div className="pf-cardhead"><span className="pf-icon"><Icon name="shield" /></span><span className="pf-tag">PRODUCT 02 · FOOD LABELS</span></div>
-              <h3>FSSAI Label Compliance Checker</h3>
-              <p className="pf-desc">Check your food label against FSSAI rules and find what to fix.</p>
-              <ul className="pf-features">{labelFeatures.map((f) => <li key={f}>{f}</li>)}</ul>
-              <div className="pf-actions"><Link className="cta" href={labelHref}>Check a label →</Link><Link className="btn2" href="/sample/label">Sample report</Link></div>
-              <p className="pf-price">{rupees("label1")} per label check</p>
-            </article>
-          </div>
-          <div className="pf-combo">
-            <div><div className="eyebrow">Best value for food brands</div><h3>Get both: one ASIN report + one label check.</h3><p>Audit your Amazon listing and check your food label from one account, for {rupees("combo")} instead of {inr(paise("single") + paise("label1"))}.</p></div>
-            <a className="btn2" href="#pricing">Get the combo →</a>
-          </div>
-        </section>
-
-        <section>
-          <div className="pf-head"><div className="eyebrow">Simple workflow</div><h2>One account. Separate specialist workflows.</h2><p>Choose one tool or buy both, without mixing their reports.</p></div>
-          <div className="pf-steps">
-            {steps.map(([n, t, d]) => <article className="card" key={n}><div className="num">{n}</div><h3>{t}</h3><p>{d}</p></article>)}
-          </div>
-        </section>
-
-        <section id="pricing">
-          <div className="pf-head"><div className="eyebrow">Flexible access</div><h2>Pick one tool or bundle both</h2><p>Add any mix of packs to one cart and pay once. Prices include 18% GST, with a GST invoice for every purchase.</p></div>
-          <PricingCards packs={CREDIT_PACKS} max={MAX_QUANTITY} live={config.billingEnabled} />
-          <p className="muted small" style={{ margin: 0, textAlign: "center" }}>{config.billingEnabled ? `Up to ${MAX_QUANTITY} of each pack in one order` : "Online payments are opening soon. Until then, full reports are free after sign-in"}</p>
-        </section>
-
-        <section>
-          <div className="pf-head"><div className="eyebrow">One customer workspace</div><h2>A shared account experience</h2><p>The same sign-in, credits and history for both tools, while each opens its own dedicated page.</p></div>
-          <div className="card pf-dash">
-            <div className="pf-dashhead"><span>{config.appName} · Workspace preview</span><span className="pf-tag">ACCOUNT OVERVIEW</span></div>
-            <div className="pf-dashbody">
-              <aside>{workspace.map((w, i) => <div key={w} className={i === 0 ? "on" : undefined}>{w}</div>)}</aside>
-              <div className="pf-main">
-                <h3>Welcome to your {config.appName} workspace</h3>
-                <p>Choose a tool to continue your work.</p>
-                <div className="pf-tiles">
-                  <div><small>PRODUCT 01</small><b>Amazon Listing Intelligence</b><span>Listing Analyzer</span></div>
-                  <div><small>PRODUCT 02</small><b>FSSAI Label Compliance</b><span>Label Checker</span></div>
-                  <div><small>ACCOUNT</small><b>Credits &amp; payments</b><span>ASIN and label check credits</span></div>
-                  <div><small>HISTORY</small><b>Saved reports</b><span>Listing reports and label checks</span></div>
-                </div>
-              </div>
-            </div>
+            {products.map((c) => (
+              <article className={`card pf-card${c.tool === "fssai" ? " food" : ""}`} key={c.tool}>
+                <span className="pf-icon"><Icon name={c.icon} /></span>
+                <h2>{TOOLS[c.tool].name}</h2>
+                <p className="pf-desc">{c.text}</p>
+                <ul className="seo-ticks">{c.points.map((p) => <li key={p}>{p}</li>)}</ul>
+                <div className="pf-actions"><Link className="cta" href={go(c.tool)}>{c.action} →</Link><Link className="btn2" href={c.sample}>Sample report</Link></div>
+                <p className="pf-price">{c.price}</p>
+              </article>
+            ))}
           </div>
         </section>
 
         <section className="h5-content">
-          <div className="h5-sh"><div><div className="eyebrow">Inside the ASIN audit</div><h2>What does the {config.appName} Amazon listing audit check?</h2></div><p>The parts of a product detail page that make it clear, relevant and complete.</p></div>
-          <div className="h5-checks">
-            {auditChecks.map(([icon, t, d]) => <article className="h5-ci" key={t}><span className="fi"><Icon name={icon} /></span><div><b>{t}</b><p>{d}</p></div></article>)}
-          </div>
-          <p className="muted small" style={{ marginTop: 12 }}>The exact checks available depend on the marketplace and the listing data Amazon shows. Read more about the <Link href="/amazon-listing-checker">free Amazon listing checker</Link>, <Link href="/amazon-listing-optimization">Amazon listing optimization</Link> and the <Link href="/fssai-label-checker">FSSAI label checker</Link>.</p>
+          <div className="h5-sh"><div><div className="eyebrow">Amazon listing SEO</div><h2>Check your Amazon listing by ASIN</h2></div></div>
+          <div className="h5-copy"><p>Shoppers find a product on Amazon through the words in its listing, and they buy when the page answers their questions. The Amazon Listing Analyzer reads the live product page, scores it and shows which parts need work. It covers amazon.in, amazon.com, amazon.co.uk, amazon.ae and amazon.de, with the most detailed rules for amazon.in.</p></div>
+          {checks(amazonChecks)}
+          <p className="home-more"><Link href={TOOLS.amazon.page}>About the Amazon Listing Analyzer →</Link></p>
         </section>
 
-        <section className="h5-faq">
-          <div className="h5-sh"><div><div className="eyebrow">Help centre</div><h2>Questions</h2></div></div>
-          {homeFaqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+        <section className="h5-content">
+          <div className="h5-sh"><div><div className="eyebrow">FSSAI label compliance</div><h2>Check your food label against the FSSAI rules</h2></div></div>
+          <div className="h5-copy"><p>Packaged food sold in India must follow the Food Safety and Standards (Labelling and Display) Regulations, 2020. A missing declaration or a wrong logo size can mean printing the pack again. The FSSAI Label Checker reads photos of your label and reports each problem with its regulation number and the fix.</p></div>
+          {checks(labelChecks)}
+          <p className="home-more"><Link href={TOOLS.fssai.page}>About the FSSAI Label Checker →</Link></p>
+        </section>
+
+        <section className="h5-content">
+          <div className="h5-sh"><div><h2>Which tool do you need?</h2></div></div>
+          <div className="card tw"><table className="simple">
+            <thead><tr><th>Your situation</th><th>Use</th></tr></thead>
+            <tbody>{needs.map(([s, t]) => <tr key={s}><td>{s}</td><td><Link href={TOOLS[t].page}>{TOOLS[t].name}</Link></td></tr>)}</tbody>
+          </table></div>
+        </section>
+
+        <section className="h5-content">
+          <div className="h5-sh"><div><h2>Separate credits and reports</h2></div><p>Buy only what you use. Prices include 18% GST, and credits don&apos;t expire.</p></div>
+          <div className="card tw"><table className="simple">
+            <thead><tr><th></th><th>{TOOLS.amazon.name}</th><th>{TOOLS.fssai.name}</th></tr></thead>
+            <tbody>
+              <tr><td><b>You provide</b></td><td>An ASIN</td><td>Up to 5 label photos</td></tr>
+              <tr><td><b>Credit type</b></td><td>ASIN credit: 1 per full report</td><td>Label check credit: 1 per label</td></tr>
+              <tr><td><b>Price</b></td><td>{price("single")}, or {price("pack5")} for 5</td><td>{price("label1")}</td></tr>
+              <tr><td><b>Free to try</b></td><td>Listing score</td><td>Sample report</td></tr>
+              <tr><td><b>Sample</b></td><td><Link href="/sample">Sample listing report</Link></td><td><Link href="/sample/label">Sample label report</Link></td></tr>
+            </tbody>
+          </table></div>
+        </section>
+
+        <section className="h5-content">
+          <div className="h5-sh"><div><h2>Free guides</h2></div><Link className="btn2" href="/guides">All guides</Link></div>
+          <ul className="seo-ticks">{GUIDES.map((g) => <li key={g.slug}><Link href={`/guides/${g.slug}`}>{g.title}</Link></li>)}</ul>
+        </section>
+
+        <section className="h5-content h5-faq">
+          <div className="h5-sh"><div><h2>Questions</h2></div></div>
+          {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
         </section>
       </div>
     </main>

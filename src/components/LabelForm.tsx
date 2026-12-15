@@ -111,10 +111,10 @@ export default function LabelForm({ canRun, cost }: { canRun: boolean; cost: num
         <span className="muted small">Uses {cost} label check credit. Refunded automatically if the check fails.</span>
         {canRun
           ? <button className="cta" disabled={busy || imgs.length === 0} data-busy={busy || undefined}>{busy ? "Checking…" : "Check label"}</button>
-          : <a className="cta" href="/app/billing">Buy a label check</a>}
+          : <a className="cta" href="/app/billing?tool=fssai">Buy a label check</a>}
       </div>
       <AnalyzeProgress busy={busy} done={done} steps={STEPS} slow={40000} what="Checking the label" />
-      {err && <p className="error" role="alert">{err} {needCredits && <a href="/app/billing">Buy label checks</a>}</p>}
+      {err && <p className="error" role="alert">{err} {needCredits && <a href="/app/billing?tool=fssai">Buy label checks</a>}</p>}
     </form>
   );
 }

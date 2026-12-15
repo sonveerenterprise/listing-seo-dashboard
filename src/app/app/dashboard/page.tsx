@@ -37,7 +37,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     <AppShell userId={userId} page="dashboard">
       <div className="lx-head">
         <div><h1>Amazon Listing Intelligence</h1><p>Analyze, optimize, and improve your Amazon product listings.</p></div>
-        <div className="lx-actions"><Link className="btn2" href="/sample?tool=amazon"><Icon name="eye" />Sample report</Link><Link className="btn2" href="/app/reports"><Icon name="doc" />All reports</Link></div>
+        <div className="lx-actions"><Link className="btn2" href="/sample"><Icon name="eye" />Sample report</Link><Link className="btn2" href="/app/reports"><Icon name="doc" />All reports</Link></div>
       </div>
 
       <PendingCheck asinLookup={me.asinEnabled} />
