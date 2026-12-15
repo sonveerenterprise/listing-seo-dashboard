@@ -1,0 +1,132 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { publicConfig as config, CREDIT_PACKS, rupees } from "@/lib/public-config";
+import { currentUserId } from "@/lib/session";
+import { showcase } from "@/components/showcase-data";
+import PublicSearch from "@/components/PublicSearch";
+import FaqJsonLd from "@/components/FaqJsonLd";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: `Free Amazon Listing Checker: Score Any ASIN | ${config.appName}`,
+  description: "Check any Amazon listing free. Enter an ASIN for a score out of 100 on the title, bullet points, description, images and risky claims. No card needed.",
+  alternates: { canonical: "/amazon-listing-checker" },
+  robots: { index: true, follow: true },
+  openGraph: { type: "website", images: ["/opengraph-image"], title: `Free Amazon Listing Checker | ${config.appName}`, description: "Enter an ASIN and get a free listing score out of 100, with a meter for each part of the listing." },
+};
+
+const price = rupees(CREDIT_PACKS.find((p) => p.id === "single")?.pricePaise ?? 0);
+
+const pack5 = CREDIT_PACKS.find((p) => p.id === "pack5");
+
+/** The five free meters. Keep in step with the core's quick score: only what it really checks. */
+const meters: [string, string][] = [
+  ["Title", "Length against the marketplace limit (75 characters on amazon.in), banned characters, promotional words, repeated words and capitals."],
+  ["Bullets", "How many you have, plus capitals, special characters, emojis, links, prices and warranty wording that Amazon doesn't allow there."],
+  ["Description", "Length, and any price, link or contact details. Not scored when Amazon doesn't show a description."],
+  ["Images & video", "How many images the listing has, and whether it has a video."],
+  ["Rules & claims", "Medical wording, \"best\" or \"No. 1\" claims, \"organic\" and \"pure\", risky certification wording, and sizes that don't match."],
+];
+
+const compare: [string, string, string][] = [
+  ["Score out of 100", "From 5 rule-based meters", "From 28 checkpoints"],
+  ["Title, bullets and description", "Scored", "Scored, with each problem and its fix"],
+  ["Paste-ready rewrite", "–", "Title, bullets, description and backend terms"],
+  ["Keywords", "–", "Coverage, gaps and search positions"],
+  ["Competitors", "–", "Comparison with similar products"],
+  ["Images", "Number only", "What each image shows and what to change"],
+  ["Conflicting facts", "Clear size and wording mismatches", "Checked across text, attributes and images"],
+];
+
+const bands: [string, string, string, string][] = [
+  ["ok", "80–100", "Good", "The basics are in place. Look at keywords and images next."],
+  ["warn", "60–79", "Needs work", "Fix these before you spend on ads."],
+  ["bad", "0–59", "Poor or blocked", "Fix first. A serious rule break, such as a title over the limit, keeps the score below 50."],
+];
+
+const faqs: [string, string][] = [
+  ["Is the Amazon listing checker really free?", "Yes. The listing score and its meters are free, and no card is needed. You sign in with Google or an email code so your checks are saved. A daily limit applies, and checking the same ASIN again within 24 hours shows the saved result."],
+  ["Can I check a competitor's listing?", "Yes. Enter any ASIN that has a public product page on a supported marketplace. The checker only reads what Amazon shows publicly and never changes a listing."],
+  ["Where do I find the ASIN?", "It is the 10-character code after /dp/ in the product page address. It also appears under Product details on the page and beside the product in Seller Central."],
+  ["Why is the full report score different from the free score?", "They measure different things. The free score uses quick rule checks on the basics. The full report also reviews keywords, what the images show, claims, A+ content and conflicting facts, so it often finds problems the free check can't see, and its score can be lower."],
+  ["Does a high score mean a high Amazon ranking?", "No. The score measures how well the listing follows the checks. Amazon ranking also depends on sales, price, reviews, stock and advertising."],
+  ["Which Amazon marketplaces can I check?", "amazon.in, amazon.com, amazon.co.uk, amazon.ae and amazon.de. The rules for amazon.in are checked in the most depth."],
+];
+
+export default async function AmazonListingChecker() {
+  const [data, userId] = await Promise.all([showcase(), currentUserId()]);
+  return (
+    <main>
+      <FaqJsonLd items={faqs} />
+      <div className="h5">
+        <section className="h5-hero">
+          <div>
+            <div className="eyebrow">Free Amazon listing checker</div>
+            <h1>Check any Amazon listing <span>free.</span></h1>
+            <p className="lead">Enter an ASIN to get a listing score out of 100, with a separate meter for the title, bullets, description, images and risky claims.</p>
+            <div className="h5-check" id="check"><PublicSearch signedIn={Boolean(userId)} asinLookup={data.asinLookup} login="/login?tool=amazon" /></div>
+            <p className="fine">{userId ? "Free. No credit is used." : "Free, no card needed. You'll sign in with Google or an email code to see the score."}</p>
+          </div>
+          <figure className="h5-preview card">
+            <div className="hd"><b>What you get free</b><span className="pill">Per ASIN</span></div>
+            <ul className="seo-ticks">
+              <li>An overall score out of 100</li>
+              <li>A meter for each part of the listing</li>
+              <li>Your own listing or a competitor&apos;s</li>
+              <li>Every check saved in your history</li>
+            </ul>
+          </figure>
+        </section>
+
+        <section className="h5-content" id="checks">
+          <div className="h5-sh"><div><div className="eyebrow">What it checks</div><h2>What the free listing score checks</h2></div><p>The same rules for every listing, so two scores can be compared.</p></div>
+          <div className="card tw"><table className="simple">
+            <thead><tr><th>Meter</th><th>What is checked</th></tr></thead>
+            <tbody>{meters.map(([a, b]) => <tr key={a}><td className="nowrap"><b>{a}</b></td><td>{b}</td></tr>)}</tbody>
+          </table></div>
+          <p className="muted small" style={{ marginTop: 10 }}>See the exact limits in <Link href="/guides/amazon-in-listing-character-limits">Amazon.in listing character limits</Link>.</p>
+        </section>
+
+        <section className="h5-content">
+          <div className="h5-sh"><div><div className="eyebrow">Reading the score</div><h2>What is a good Amazon listing score?</h2></div></div>
+          <div className="card tw"><table className="simple">
+            <thead><tr><th>Score</th><th>Meaning</th><th>What to do</th></tr></thead>
+            <tbody>{bands.map(([cls, n, t, d]) => <tr key={n}><td className={`${cls} nowrap`}><b>{n}</b></td><td className="nowrap">{t}</td><td>{d}</td></tr>)}</tbody>
+          </table></div>
+        </section>
+
+        <section>
+          <div className="h5-sh"><div><div className="eyebrow">How it works</div><h2>Check a listing in three steps</h2></div></div>
+          <div className="h5-steps">
+            <div><div className="num">01</div><h3>Enter the ASIN</h3><p>Pick the marketplace and type the 10-character code from the product page.</p></div>
+            <div><div className="num">02</div><h3>Sign in</h3><p>Use Google or an email code. There is no password to create.</p></div>
+            <div><div className="num">03</div><h3>See the score</h3><p>The live listing is read from Amazon and scored. After you edit it, check again the next day.</p></div>
+          </div>
+        </section>
+
+        <section className="h5-content" id="pricing">
+          <div className="h5-sh"><div><div className="eyebrow">Free or full</div><h2>Free score and full report compared</h2></div><p>The free score shows where a listing is weak. The full report shows what to change.</p></div>
+          <div className="card tw"><table className="simple">
+            <thead><tr><th></th><th>Free score</th><th>Full report, {price} per ASIN</th></tr></thead>
+            <tbody>{compare.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody>
+          </table></div>
+          <p className="muted small" style={{ marginTop: 10 }}>{pack5 && `${pack5.name}: ${rupees(pack5.pricePaise)}. `}Prices include 18% GST. No subscription, and credits don&apos;t expire.</p>
+          <div className="h5-actions" style={{ marginTop: 14 }}><Link className="btn2" href="/sample?tool=amazon">See a sample full report</Link><Link className="btn2" href="/amazon-listing-optimization">How to optimize a listing</Link></div>
+        </section>
+
+        <section className="h5-content h5-faq">
+          <div className="h5-sh"><div><div className="eyebrow">Questions</div><h2>Amazon listing checker questions</h2></div></div>
+          {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+        </section>
+
+        <section className="h5-content">
+          <div className="card h5-cta">
+            <div><h2>Check your first listing now.</h2><p>All you need is the ASIN.</p></div>
+            <a className="cta" href="#check">Check an ASIN →</a>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}

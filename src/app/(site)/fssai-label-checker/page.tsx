@@ -38,12 +38,12 @@ const faqs: [string, string][] = [
   ["What does an FSSAI sticker need to show?", "On imported food, a single non-detachable sticker next to the principal display panel may add only the importer's name and address, the FSSAI logo and licence number, the veg or non-veg logo and a few permitted details, and it must not cover the original label. On Indian packs, the FSSAI logo and licence number are part of the printed label itself."],
   ["How does the FSSAI label checker work?", `Upload up to 5 clear photos of your label (front, back and sides). The check reads every panel against the FSSAI labelling rules and returns a verdict, rule-wise findings with regulation numbers, ingredient errors, missing declarations, a claims review and a prioritised fix list. Each check costs ${price}.`],
   ["Is this an official FSSAI approval?", "No. It is automated assistance that checks your label against the regulations and lists what may need attention. It is not FSSAI approval or legal certification, and the Gazette notifications prevail."],
-  ["Does it check labels for Amazon and other online stores?", "Yes. Online sellers must show all mandatory label information to the buyer before sale, except batch number and dates, so the same label photos are what your listing images need to show."],
+  ["Does it check labels for food sold online?", "Yes. Online sellers must show all mandatory label information to the buyer before sale, except batch number and dates, so the same label photos are what your listing images need to show."],
 ];
 
 export default async function FssaiLabelChecker() {
   const userId = await currentUserId();
-  const start = userId ? "/app/labels" : "/login";
+  const start = userId ? "/app/labels" : "/login?tool=fssai";
   return (
     <main>
       <FaqJsonLd items={faqs} />
@@ -55,7 +55,7 @@ export default async function FssaiLabelChecker() {
             <p className="lead">Upload photos of your food label and check it against the FSSAI Labelling and Display Regulations 2020. Get a rule-wise report with every missing declaration, wrong format, risky claim and the exact fix.</p>
             <div className="h5-actions" style={{ marginTop: 22 }}>
               <Link className="cta" href={start}>Check a label →</Link>
-              <Link className="btn2" href="/sample/label">See a sample report</Link>
+              <Link className="btn2" href="/sample/label?tool=fssai">See a sample report</Link>
             </div>
             <p className="fine">{price} per label check, including GST. Credit refunded automatically if a check fails.</p>
           </div>
@@ -73,7 +73,7 @@ export default async function FssaiLabelChecker() {
           </figure>
         </section>
 
-        <section className="h5-content">
+        <section className="h5-content" id="checks">
           <div className="h5-sh"><div><div className="eyebrow">FSSAI labelling regulations</div><h2>What the FSSAI Labelling and Display Regulations 2020 require</h2></div><p>The mandatory declarations on retail pre-packaged food, with the regulation for each.</p></div>
           <div className="card tw"><table className="simple">
             <thead><tr><th>Label element</th><th>Regulation</th><th>What the label needs</th></tr></thead>
@@ -122,6 +122,20 @@ export default async function FssaiLabelChecker() {
           </div>
         </section>
 
+        <section className="h5-content" id="pricing">
+          <div className="h5-sh"><div><div className="eyebrow">Pricing</div><h2>{price} per label check</h2></div><p>Price includes 18% GST. No subscription, and credits don&apos;t expire.</p></div>
+          <div className="card">
+            <ul className="seo-ticks">
+              <li>One product label, up to 5 photos</li>
+              <li>Rule-wise findings with regulation numbers</li>
+              <li>Prioritised fix list to hand to your designer</li>
+              <li>Report saved in your account, with download</li>
+              <li>Credit refunded automatically if the check fails</li>
+            </ul>
+            <Link className="cta" href={start}>Check a label →</Link>
+          </div>
+        </section>
+
         <section className="h5-content h5-faq">
           <div className="h5-sh"><div><div className="eyebrow">FSSAI label questions</div><h2>FSSAI labelling questions</h2></div></div>
           {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
@@ -129,7 +143,7 @@ export default async function FssaiLabelChecker() {
 
         <section className="h5-content">
           <div className="card h5-cta">
-            <div><div className="eyebrow">Before your next print run</div><h2>Check your food label against the FSSAI rules.</h2><p>{price} per check. Selling on Amazon too? Take the combo with an ASIN report.</p></div>
+            <div><div className="eyebrow">Before your next print run</div><h2>Check your food label against the FSSAI rules.</h2><p>{price} per check, including GST.</p></div>
             <Link className="cta" href={start}>Check a label →</Link>
           </div>
         </section>

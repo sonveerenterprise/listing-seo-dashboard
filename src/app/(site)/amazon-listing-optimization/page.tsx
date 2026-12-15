@@ -47,9 +47,9 @@ export default async function AmazonListingOptimization() {
             <div className="eyebrow">Amazon SEO tool</div>
             <h1>Amazon listing optimization that helps you <span>rank and convert.</span></h1>
             <p className="lead">Enter your ASIN to get a free listing score. The full Amazon SEO report checks your title, bullet points, keywords and category rules, and gives you paste-ready fixes.</p>
-            <div className="h5-check"><PublicSearch signedIn={Boolean(userId)} asinLookup={data.asinLookup} /></div>
-            <div className="h5-actions"><Link className="btn2" href="/sample">See a sample report</Link><Link className="btn2" href="/pricing">Pricing</Link></div>
-            <p className="fine">Free score for any ASIN. Full report {price} per ASIN, including GST.</p>
+            <div className="h5-check"><PublicSearch signedIn={Boolean(userId)} asinLookup={data.asinLookup} login="/login?tool=amazon" /></div>
+            <div className="h5-actions"><Link className="btn2" href="/sample?tool=amazon">See a sample report</Link><Link className="btn2" href="/amazon-listing-checker#pricing">Pricing</Link></div>
+            <p className="fine"><Link href="/amazon-listing-checker">Free score</Link> for any ASIN. Full report {price} per ASIN, including GST.</p>
           </div>
           <figure className="h5-preview card">
             <div className="hd"><b>What the report gives you</b><span className="pill">Per ASIN</span></div>
@@ -96,8 +96,8 @@ export default async function AmazonListingOptimization() {
 
         <section className="h5-content">
           <div className="card h5-cta">
-            <div><div className="eyebrow">Selling food or supplements?</div><h2>Check your FSSAI label too.</h2><p>Your Amazon images must show the full FSSAI label. Check it against the 2020 regulations.</p></div>
-            <Link className="cta" href="/fssai-label-checker">FSSAI label checker →</Link>
+            <div><div className="eyebrow">Start with the free score</div><h2>See how your listing scores today.</h2><p>Enter an ASIN and get a score for each part of the listing.</p></div>
+            <Link className="cta" href="/amazon-listing-checker">Free listing checker →</Link>
           </div>
         </section>
       </div>

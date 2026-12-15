@@ -2,7 +2,8 @@
 // to email a code bound to it, and shows the code form. Same-origin form posts only.
 import { NextResponse } from "next/server";
 import { coreAuth } from "@/core";
-import { appBase, newState, sameOriginPost, setEmailCookie, setStateCookie } from "@/lib/auth-cookies";
+import { appBase, newState, sameOriginPost, setEmailCookie, setStateCookie, setToolCookie } from "@/lib/auth-cookies";
+import { toolOf } from "@/components/tool";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,8 @@ export async function POST(req: Request) {
   if (!sameOriginPost(req.headers)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const form = await req.formData().catch(() => null);
   const email = String(form?.get("email") ?? "").trim().toLowerCase().slice(0, 254);
-  const back = (q: Record<string, string>) => { const u = new URL("/login", base); u.search = new URLSearchParams(q).toString(); return u; };
+  const tool = toolOf(form?.get("tool"));
+  const back = (q: Record<string, string>) => { const u = new URL("/login", base); u.search = new URLSearchParams(tool ? { ...q, tool } : q).toString(); return u; };
   if (!email) return NextResponse.redirect(back({ e: "email" }), 303);
 
   const state = newState();
@@ -23,6 +25,7 @@ export async function POST(req: Request) {
   const res = NextResponse.redirect(back({ step: "code" }), 303);
   setStateCookie(res, state);
   setEmailCookie(res, email);
+  setToolCookie(res, tool);
   res.headers.set("cache-control", "no-store");
   return res;
 }

@@ -8,7 +8,7 @@ import AnalyzeProgress from "./AnalyzeProgress";
  * Header search on public pages. Signed out: the ASIN is kept in this browser tab and the visitor signs in first (the
  * Guide then offers to check it). Signed in: checks it at once, or opens the paste form when ASIN lookup is off.
  */
-export default function PublicSearch({ signedIn, asinLookup }: { signedIn: boolean; asinLookup: boolean }) {
+export default function PublicSearch({ signedIn, asinLookup, login = "/login" }: { signedIn: boolean; asinLookup: boolean; login?: string }) {
   const router = useRouter();
   const [asin, setAsin] = useState("");
   const [mk, setMk] = useState("amazon.in");
@@ -21,7 +21,7 @@ export default function PublicSearch({ signedIn, asinLookup }: { signedIn: boole
     const a = asin.trim().toUpperCase();
     if (!signedIn) {
       try { sessionStorage.setItem("lr_pending", JSON.stringify({ asin: a, mk })); } catch {}
-      return router.push("/login");
+      return router.push(login);
     }
     if (!asinLookup) return router.push(`/app/new?asin=${encodeURIComponent(a)}`);
     setBusy(true);
@@ -29,7 +29,7 @@ export default function PublicSearch({ signedIn, asinLookup }: { signedIn: boole
     setErr(null);
     const r = await fetch("/api/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source: "asin", listing: { marketplace: mk, asin: a } }) }).catch(() => null);
     const j = await r?.json().catch(() => ({}));
-    if (r?.status === 401) return router.push("/login");
+    if (r?.status === 401) return router.push(login);
     if (!r?.ok) { setErr(j?.error ?? "Something went wrong"); setBusy(false); return; }
     setDone(true);
     router.push(`/app/reports/${j.id}`);

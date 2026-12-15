@@ -15,7 +15,7 @@ export type Guide = {
 };
 
 export const GROUPS = {
-  amazon: { name: "Amazon listing SEO", tool: { href: "/amazon-listing-optimization", label: "Check your listing free" } },
+  amazon: { name: "Amazon listing SEO", tool: { href: "/amazon-listing-checker", label: "Check your listing free" } },
   fssai: { name: "FSSAI labelling", tool: { href: "/fssai-label-checker", label: "Check your label" } },
 } as const;
 

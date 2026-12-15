@@ -177,7 +177,7 @@ export default async function Home() {
           <div className="h5-checks">
             {auditChecks.map(([icon, t, d]) => <article className="h5-ci" key={t}><span className="fi"><Icon name={icon} /></span><div><b>{t}</b><p>{d}</p></div></article>)}
           </div>
-          <p className="muted small" style={{ marginTop: 12 }}>The exact checks available depend on the marketplace and the listing data Amazon shows. Read more about <Link href="/amazon-listing-optimization">Amazon listing optimization</Link> and the <Link href="/fssai-label-checker">FSSAI label checker</Link>.</p>
+          <p className="muted small" style={{ marginTop: 12 }}>The exact checks available depend on the marketplace and the listing data Amazon shows. Read more about the <Link href="/amazon-listing-checker">free Amazon listing checker</Link>, <Link href="/amazon-listing-optimization">Amazon listing optimization</Link> and the <Link href="/fssai-label-checker">FSSAI label checker</Link>.</p>
         </section>
 
         <section className="h5-faq">

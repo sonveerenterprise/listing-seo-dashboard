@@ -343,3 +343,7 @@ a{color:var(--blue)}a:hover{color:#105D98}
 .seo-ticks{list-style:none;padding:0;margin:8px 0}.seo-ticks li{position:relative;padding:5px 0 5px 24px}.seo-ticks li::before{content:"✓";position:absolute;left:0;color:var(--accink);font-weight:600}
 .seo-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.seo-two{grid-template-columns:1fr}}
 .nowrap{white-space:nowrap}
+/* Phones: footer links wrap instead of widening the page; the hero check button takes its own full row. */
+@media (max-width:480px){.sitefoot nav{display:flex;flex-wrap:wrap;row-gap:6px}.h5-check .pubsearch button{flex:1 0 100%;padding:12px}}
+/* Anchors on the tool pages stop below the sticky header. */
+#checks,#pricing{scroll-margin-top:84px}
