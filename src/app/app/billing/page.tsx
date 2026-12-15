@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { publicConfig as config, CREDIT_PACKS, MAX_QUANTITY } from "@/lib/public-config";
 import { requireUserId, meFor } from "@/lib/session";
@@ -6,6 +7,7 @@ import { core } from "@/core";
 import PackCart from "@/components/BuyCard";
 import { cartFromQuery, dateTimeIST } from "@/components/format";
 import AppShell from "@/components/AppShell";
+import { TOOL_COOKIE, packsFor, toolOf } from "@/components/tool";
 import { Kpi } from "@/components/LxUi";
 
 export const metadata = { title: "Subscription" };
@@ -23,17 +25,23 @@ export default async function Billing({ searchParams }: { searchParams: Promise<
   const labelCredits = b.data.labelCredits ?? 0;
   const unlimited = credits >= 9999;
   const used = history.filter((h) => h.delta < 0).reduce((n, h) => n - h.delta, 0);
+  const cart = cartFromQuery(q.cart ?? (q.pack ? `${q.pack}:${q.qty ?? 1}` : undefined), CREDIT_PACKS, MAX_QUANTITY);
+  // Signed in from one tool's page: only its packs, unless the cart already holds another pack.
+  const tool = toolOf((await cookies()).get(TOOL_COOKIE)?.value);
+  const own = packsFor(CREDIT_PACKS, tool);
+  const packs = Object.keys(cart).every((id) => own.some((p) => p.id === id)) ? own : CREDIT_PACKS;
+  const terms = [tool !== "fssai" && `${me.cost.unlock} credit = 1 full ASIN report`, tool !== "amazon" && "1 label check credit = 1 FSSAI label check"].filter(Boolean).join("; ");
   return (
     <AppShell userId={user} page="billing">
-      <div className="lx-head"><div><h1>Subscription</h1><p>Pay as you go: {me.cost.unlock} credit = 1 full ASIN report; 1 label check credit = 1 FSSAI label check. Prices include 18% GST and a GST invoice is provided for every purchase; credits don&apos;t expire.</p></div><div className="lx-actions"><Link className="btn2" href="/app/payments">Payment history</Link></div></div>
+      <div className="lx-head"><div><h1>Subscription</h1><p>Pay as you go: {terms}. Prices include 18% GST and a GST invoice is provided for every purchase; credits don&apos;t expire.</p></div><div className="lx-actions"><Link className="btn2" href="/app/payments">Payment history</Link></div></div>
       <div className="lx-grid k4">
         <Kpi icon="card" label="Current plan" value={<span style={{ fontSize: 20 }}>{unlimited ? "Unlimited (admin)" : "Pay as you go"}</span>} note="No monthly fee" />
-        <Kpi icon="coin" tone="o" label="Remaining analysis credits" value={unlimited ? "∞" : credits} note={unlimited ? "Not charged" : `${Math.floor(credits / me.cost.unlock)} full report${Math.floor(credits / me.cost.unlock) === 1 ? "" : "s"}`} />
-        <Kpi icon="shield" tone="g" label="Label check credits" value={unlimited ? "∞" : labelCredits} note={<Link href="/app/labels">Check a food label</Link>} />
+        {tool !== "fssai" && <Kpi icon="coin" tone="o" label="Remaining analysis credits" value={unlimited ? "∞" : credits} note={unlimited ? "Not charged" : `${Math.floor(credits / me.cost.unlock)} full report${Math.floor(credits / me.cost.unlock) === 1 ? "" : "s"}`} />}
+        {tool !== "amazon" && <Kpi icon="shield" tone="g" label="Label check credits" value={unlimited ? "∞" : labelCredits} note={<Link href="/app/labels">Check a food label</Link>} />}
         <Kpi icon="chart" label="Credits used" value={used} note="In the recent history below" />
               </div>
-      <div className="lx-cardh" id="buy" style={{ marginTop: 8 }}><div><h2>Buy credits</h2><p>Choose any mix of packs and pay once. Secure checkout by Razorpay.</p></div></div>
-      <PackCart packs={CREDIT_PACKS} max={MAX_QUANTITY} mode="checkout" appName={config.appName} email={me.email} initial={cartFromQuery(q.cart ?? (q.pack ? `${q.pack}:${q.qty ?? 1}` : undefined), CREDIT_PACKS, MAX_QUANTITY)} />
+      <div className="lx-cardh" id="buy" style={{ marginTop: 8 }}><div><h2>Buy credits</h2><p>{packs.length > 1 ? "Choose any mix of packs and pay once." : "Choose how many you need."} Secure checkout by Razorpay.</p></div></div>
+      <PackCart packs={packs} max={MAX_QUANTITY} mode="checkout" appName={config.appName} email={me.email} initial={cart} />
       <div className="card">
         <div className="lx-cardh"><div><h2>Usage</h2><p>Latest 30 credit movements</p></div></div>
         {history.length === 0 ? <p className="muted">No credit movements yet.</p> : (

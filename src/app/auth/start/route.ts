@@ -2,11 +2,12 @@
 // the one-time code to this state) and sends the browser to the core, which handles Google.
 import { NextResponse } from "next/server";
 import { assertSecureCoreUrl } from "@/core/http";
-import { appBase, newState, setStateCookie } from "@/lib/auth-cookies";
+import { appBase, newState, setStateCookie, setToolCookie } from "@/lib/auth-cookies";
+import { toolOf } from "@/components/tool";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: Request) {
   const base = appBase();
   let corePublic: URL;
   try {
@@ -20,6 +21,7 @@ export async function GET() {
   to.searchParams.set("state", state);
   const res = NextResponse.redirect(to, 303);
   setStateCookie(res, state);
+  setToolCookie(res, toolOf(new URL(req.url).searchParams.get("tool")));
   res.headers.set("cache-control", "no-store");
   return res;
 }

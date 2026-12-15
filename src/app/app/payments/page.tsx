@@ -22,7 +22,7 @@ export default async function Payments() {
       <div className="lx-head"><div><h1>Payment History</h1><p>Your credit purchases through Razorpay. Every purchase includes 18% GST and comes with a GST invoice. To get yours, <Link href="/contact">contact support</Link> with the transaction ID.</p></div><div className="lx-actions"><Link className="cta" href="/app/billing">Buy credits</Link></div></div>
       <div className="card">
         {pays === undefined ? <Empty icon="receipt" title="Payment details are not available yet"><p className="small">The service is being updated. Your credit movements are on the <Link href="/app/billing">Subscription</Link> page.</p></Empty>
-          : pays.length === 0 ? <Empty icon="receipt" title="No payments yet"><p className="small"><Link href="/app/billing">Buy credits</Link> to unlock full reports.</p></Empty>
+          : pays.length === 0 ? <Empty icon="receipt" title="No payments yet"><p className="small"><Link href="/app/billing">Buy credits</Link> to get started.</p></Empty>
           : (
             <div className="tw"><table className="simple">
               <thead><tr><th>Transaction ID</th><th>Payment date (IST)</th><th>Plan</th><th>Credits</th><th>Amount</th><th>Status</th><th>Invoice</th></tr></thead>

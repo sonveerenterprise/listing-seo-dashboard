@@ -18,7 +18,7 @@ export async function latestFullReport(page: string, tab: string, title: string,
       <div className="lx-head"><div><h1>{title}</h1><p>{blurb}</p></div></div>
       <div className="card">
         <Empty icon={page === "competitors" ? "scale" : page === "keywords" ? "key" : "audit"} title="No full report yet">
-          <p className="small">This view uses your newest full report. Analyze a listing and unlock its report, or <Link href="/sample">open the sample report</Link>.</p>
+          <p className="small">This view uses your newest full report. Analyze a listing and unlock its report, or <Link href="/sample?tool=amazon">open the sample report</Link>.</p>
         </Empty>
         <div style={{ maxWidth: 720, margin: "0 auto 12px" }}><Analyzer tone="light" /></div>
       </div>

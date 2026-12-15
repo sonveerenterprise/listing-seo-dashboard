@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireUserId, meFor } from "@/lib/session";
 import AppShell from "@/components/AppShell";
 import Analyzer from "@/components/Analyzer";
+import PendingCheck from "@/components/PendingCheck";
 import Icon from "@/components/Icon";
 import { Empty, Kpi, Score, Status, Thumb, ReportRowLink, bandOf, isFull, rowScore } from "@/components/LxUi";
 import { dateIST, dayIST } from "@/components/format";
@@ -36,9 +37,10 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     <AppShell userId={userId} page="dashboard">
       <div className="lx-head">
         <div><h1>Amazon Listing Intelligence</h1><p>Analyze, optimize, and improve your Amazon product listings.</p></div>
-        <div className="lx-actions"><Link className="btn2" href="/sample"><Icon name="eye" />Sample report</Link><Link className="btn2" href="/app/reports"><Icon name="doc" />All reports</Link></div>
+        <div className="lx-actions"><Link className="btn2" href="/sample?tool=amazon"><Icon name="eye" />Sample report</Link><Link className="btn2" href="/app/reports"><Icon name="doc" />All reports</Link></div>
       </div>
 
+      <PendingCheck asinLookup={me.asinEnabled} />
       <div className="card lx-analyzer" style={{ marginBottom: 16 }}>
         <h2>Analyze a listing</h2>
         <p>Get the listing score free. {me.billing ? `The full report with fixes and paste-ready rewrites costs ${me.cost.unlock} credit.` : "Then open the full report."}</p>

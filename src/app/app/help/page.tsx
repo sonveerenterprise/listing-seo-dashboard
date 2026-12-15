@@ -22,13 +22,13 @@ export default async function Guide() {
     <AppShell userId={userId} page="help">
       <div className="guidehero">
         <div><h1>How to fix your listing with ListNX</h1><p>Six steps. About 15 minutes per ASIN.</p></div>
-        <Link className="cta" href="/sample">See a sample report</Link>
+        <Link className="cta" href="/sample?tool=amazon">See a sample report</Link>
       </div>
       <PendingCheck asinLookup={me.asinEnabled} />
       <nav className="toc" aria-label="On this page">
         {["Check", "Read the meters", "Unlock", "Update text", "Update attributes", "After saving"].map((t, i) => <a key={t} href={`#g${i + 1}`}>{i + 1} {t}</a>)}
       </nav>
-      <section className="card step" id="g1"><h2>1. Check your listing</h2><p>Enter your ASIN in the search bar at the top and click <b>Check score</b>. ListNX reads the live listing from Amazon. Not sure what you get? <Link href="/sample">See a sample report</Link>.</p></section>
+      <section className="card step" id="g1"><h2>1. Check your listing</h2><p>Enter your ASIN in the search bar at the top and click <b>Check score</b>. ListNX reads the live listing from Amazon. Not sure what you get? <Link href="/sample?tool=amazon">See a sample report</Link>.</p></section>
       <section className="card step" id="g2"><h2>2. Read the 5 meters</h2>
         <div className="tw"><table className="simple"><thead><tr><th>Score</th><th>Meaning</th><th>What to do</th></tr></thead><tbody>
           <tr><td className="ok"><b>80–100</b></td><td>Good</td><td>Small fixes only</td></tr>

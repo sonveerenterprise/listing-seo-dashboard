@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { validUser } from "@/lib/session";
 import { emailCookieName } from "@/lib/auth-cookies";
+import { TOOLS, TOOL_COOKIE, toolOf } from "@/components/tool";
 export const metadata = {
   title: "Sign in | ListNX",
   description: "Sign in to ListNX to run Amazon listing audits and FSSAI label checks.",
@@ -23,16 +24,20 @@ const ERRORS: Record<string, string> = {
 
 // Google sign-in happens at the core service (/auth/start sends the browser there). Email sign-in: /auth/email/send
 // emails a 6-digit code, /auth/email/verify checks it.
-export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string; e?: string; step?: string }> }) {
-  if (await validUser()) redirect("/app");
+export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string; e?: string; step?: string; tool?: string }> }) {
   const q = await searchParams;
+  const jar = await cookies();
+  // Which tool they came for: from the link, or from the cookie when a sign-in step sent them back here.
+  const tool = toolOf(q.tool) ?? (q.step || q.e || q.error ? toolOf(jar.get(TOOL_COOKIE)?.value) : undefined);
+  if (await validUser()) redirect(tool ? TOOLS[tool].home : "/app");
+  const keepTool = tool && <input type="hidden" name="tool" value={tool} />;
   const msg = ERRORS[q.e ?? q.error ?? ""];
-  const pending = (await cookies()).get(emailCookieName())?.value ?? ""; // already decoded by Next
+  const pending = jar.get(emailCookieName())?.value ?? ""; // already decoded by Next
   const codeStep = q.step === "code" && pending !== "";
   return (
     <main className="wrap section login-box">
-      <h1>Sign in or sign up</h1>
-      <p className="muted">Save reports and run full analyses. New here? An account is created on first sign-in.</p>
+      <h1>{tool ? TOOLS[tool].signIn : "Sign in or sign up"}</h1>
+      <p className="muted">{tool ? TOOLS[tool].signInNote : "Save reports and run full analyses. New here? An account is created on first sign-in."}</p>
       {msg && <p className="error" role="alert">{msg}</p>}
       {codeStep ? (
         <>
@@ -44,18 +49,21 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           </form>
           <form action="/auth/email/send" method="post" className="login-alt">
             <input type="hidden" name="email" value={pending} />
+            {keepTool}
             <button className="linkbtn">Send a new code</button>
             <span aria-hidden="true"> · </span>
-            <a href="/login">Use a different email</a>
+            <a href={tool ? `/login?tool=${tool}` : "/login"}>Use a different email</a>
           </form>
         </>
       ) : (
         <>
           <form action="/auth/start" method="get">
+            {keepTool}
             <button className="cta">Continue with Google</button>
           </form>
           <div className="login-or"><span>or</span></div>
           <form action="/auth/email/send" method="post" className="login-form">
+            {keepTool}
             <label htmlFor="email">Email address</label>
             <input id="email" name="email" type="email" autoComplete="email" maxLength={254} required />
             <button className="cta ghost">Email me a sign-in code</button>

@@ -10,11 +10,11 @@ export function Mark({ size = 32 }: { size?: number }) {
 }
 
 /** Logo: mark, product name and tagline. */
-export default function Brand({ name, href }: { name: string; href: string }) {
+export default function Brand({ name, href, tagline = "Seller Intelligence Platform" }: { name: string; href: string; tagline?: string }) {
   return (
     <Link href={href} className="brandmark">
       <Mark />
-      <span>{name.toUpperCase()}<small>Seller Intelligence Platform</small></span>
+      <span>{name.toUpperCase()}<small>{tagline}</small></span>
     </Link>
   );
 }

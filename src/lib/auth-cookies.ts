@@ -8,6 +8,7 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import type { NextResponse } from "next/server";
 import type { TokenPair } from "@/contract/api";
+import { TOOLS, TOOL_COOKIE, toolOf, type Tool } from "../components/tool.ts";
 
 /** Refresh this long before the access token expires. */
 export const REFRESH_EARLY_MS = 120_000;
@@ -73,6 +74,18 @@ export function setEmailCookie(res: CookieSink, email: string, secure = secureCo
 export function clearEmailCookie(res: CookieSink, secure = secureCookies()) {
   res.cookies.set(emailCookieName(secure), "", { ...attrs(secure), maxAge: 0 });
 }
+/**
+ * The tool page a sign-in started from (Amazon or FSSAI), so the visitor returns to that tool. Set or cleared at every
+ * sign-in start. A display preference, not a secret: readable by the page so "All tools" can clear it.
+ */
+export function setToolCookie(res: CookieSink, tool: Tool | undefined, secure = secureCookies()) {
+  res.cookies.set(TOOL_COOKIE, tool ?? "", { httpOnly: false, sameSite: "lax", secure, path: "/", maxAge: tool ? 90 * 86_400 : 0 });
+}
+/** Where to go after sign-in: the tool's own page in the app, else the home page. Only fixed paths, never a URL from the request. */
+export const afterSignIn = (cookieHeader: string | null) => {
+  const tool = toolOf(readCookie(cookieHeader, TOOL_COOKIE));
+  return tool ? TOOLS[tool].home : "/";
+};
 /** Same-origin check for sign-in form posts (a cross-site form can't start or finish a sign-in). */
 export function sameOriginPost(headers: { get(name: string): string | null }): boolean {
   const origin = headers.get("origin");

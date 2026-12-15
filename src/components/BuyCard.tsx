@@ -104,7 +104,7 @@ export default function PackCart({ packs, max, mode, live = true, appName = "", 
       <div className="card cart-sum" aria-live="polite">
         <div>
           <b>{sum.lines.length ? `Total ${inr(sum.total)}` : "Choose quantities above"}</b>
-          <div className="muted small">{sum.lines.length ? `${sum.lines.map((l) => `${l.p.name} × ${l.n}`).join(" · ")} = ${sum.gives}` : "Mix any packs, e.g. 3 ASIN reports and 2 label checks, and pay once."}</div>
+          <div className="muted small">{sum.lines.length ? `${sum.lines.map((l) => `${l.p.name} × ${l.n}`).join(" · ")} = ${sum.gives}` : packs.some((p) => p.credits) && packs.some((p) => p.labelCredits) ? "Mix any packs, e.g. 3 ASIN reports and 2 label checks, and pay once." : "Pay once for everything you pick."}</div>
         </div>
         {live
           ? <button type="button" className="cta" onClick={buy} disabled={busy || !sum.lines.length} data-busy={busy || undefined}>{busy ? "Opening…" : mode === "link" ? "Continue to checkout" : "Buy now"}</button>

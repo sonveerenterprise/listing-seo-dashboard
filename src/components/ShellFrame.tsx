@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import Icon from "./Icon";
 import SiteFooter from "./SiteFooter";
+import AllToolsButton from "./AllToolsButton";
+import { TOOLS, type Tool } from "./tool";
 import { Mark } from "./Brand";
 
 export interface FrameProps {
@@ -17,6 +19,8 @@ export interface FrameProps {
   email: string | null;
   /** Pre-fill the ASIN box (e.g. from a downloaded report's "Check ASIN" link). */
   prefill?: { asin?: string; marketplace?: string };
+  /** Signed in from one tool's page: the menu shows only that tool, with "All tools" to see everything. */
+  tool?: Tool;
   children: React.ReactNode;
 }
 
@@ -31,7 +35,7 @@ export default function ShellFrame(p: FrameProps) {
   useEffect(() => setOpen(false), [path]);
   const toggle = () => setCollapsed((c) => (localStorage.setItem("lx-side", c ? "0" : "1"), !c));
 
-  const groups: [string, Item[]][] = [
+  const all: [string, Item[]][] = [
     ["WORKSPACE", [
       { id: "dashboard", href: "/app", icon: "grid", label: "Overview" },
       { id: "new", href: "/app/new", icon: "find", label: "Listing Analyzer" },
@@ -50,15 +54,20 @@ export default function ShellFrame(p: FrameProps) {
       { id: "help", href: "/app/help", icon: "help", label: "Help & Support" },
     ]],
   ];
+  const hidden = p.tool === "amazon" ? ["labels"] : p.tool === "fssai" ? ["dashboard", "new", "audit", "keywords", "competitors", "reports", "history", "help"] : [];
+  const groups = all.map(([g, items]): [string, Item[]] => [g, items.filter((it) => !hidden.includes(it.id))]).filter(([, items]) => items.length > 0);
+  const home = p.tool ? TOOLS[p.tool].home : "/app";
+  const label = typeof p.labelCredits === "number" ? p.labelCredits : null;
+  const left = p.tool === "fssai" ? label : p.credits;
   const who = p.email ?? "Signed in";
-  const status = !p.billing ? "" : p.credits === null ? "" : p.credits >= 9999 ? "Unlimited credits" : `${p.credits} credit${p.credits === 1 ? "" : "s"} left`;
+  const status = !p.billing || left === null ? "" : left >= 9999 ? "Unlimited credits" : `${left} ${p.tool === "fssai" ? "label check" : "credit"}${left === 1 ? "" : "s"} left`;
 
   return (
     <div className={`lx lx-frame${collapsed ? " collapsed" : ""}${open ? " open" : ""}`}>
       <aside className="lx-side" aria-label="Main">
-        <Link href="/app" className="lx-logo">
+        <Link href={home} className="lx-logo">
           <Mark />
-          <span><b>LISTNX</b><small>Seller Intelligence Platform</small></span>
+          <span><b>LISTNX</b><small>{p.tool ? TOOLS[p.tool].name : "Seller Intelligence Platform"}</small></span>
         </Link>
         {groups.map(([g, items]) => (
           <div key={g}>
@@ -70,6 +79,7 @@ export default function ShellFrame(p: FrameProps) {
             ))}
           </div>
         ))}
+        {p.tool && <AllToolsButton />}
         <button type="button" className="lx-collapse" onClick={toggle} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>
           <Icon name="chevl" className={collapsed ? "flip" : ""} /><span>Collapse</span>
         </button>
@@ -83,20 +93,20 @@ export default function ShellFrame(p: FrameProps) {
         <header className="lx-top">
           <button type="button" className="lx-burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}><Icon name="menu" /></button>
           <div className="hello">Welcome back<small>{p.appName} workspace</small></div>
-          {p.page === "labels" ? <div className="lx-search-gap" /> : (
+          {p.page === "labels" || p.tool === "fssai" ? <div className="lx-search-gap" /> : (
             <form className="lx-search" action="/app/reports" role="search">
               <Icon name="find" />
               <input type="search" name="q" placeholder="Search reports by ASIN or product name" aria-label="Search reports" />
             </form>
           )}
           <div className="lx-topr">
-            {p.billing && p.credits !== null && <Link href="/app/billing" className="creditpill" title="Analysis credits">{p.credits >= 9999 ? "Unlimited" : <><b>{p.credits}</b> credits</>}</Link>}
-            {p.billing && typeof p.labelCredits === "number" && p.labelCredits < 9999 && <Link href="/app/billing" className="creditpill" title="FSSAI label check credits"><b>{p.labelCredits}</b> label</Link>}
+            {p.billing && p.tool !== "fssai" && p.credits !== null && <Link href="/app/billing" className="creditpill" title="Analysis credits">{p.credits >= 9999 ? "Unlimited" : <><b>{p.credits}</b> credits</>}</Link>}
+            {p.billing && p.tool !== "amazon" && label !== null && label < 9999 && <Link href="/app/billing" className="creditpill" title="FSSAI label check credits"><b>{label}</b> label</Link>}
             <Link href="/app/account" className="avatar" aria-label="Settings" title={who}>{who.slice(0, 1).toUpperCase()}</Link>
           </div>
         </header>
         <main className="lx-body">{p.children}</main>
-        <SiteFooter appName={p.appName} />
+        <SiteFooter appName={p.appName} tool={p.tool} />
       </div>
     </div>
   );

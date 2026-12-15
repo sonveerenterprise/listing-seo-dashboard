@@ -1,28 +1,19 @@
-import Link from "next/link";
+import { cookies } from "next/headers";
 import { publicConfig as config } from "@/lib/public-config";
 import { currentUserId } from "@/lib/session";
-import Brand from "@/components/Brand";
+import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import { TOOL_COOKIE, toolOf } from "@/components/tool";
 
-// Public pages (home, pricing, legal, check, login): header with the main links, and the footer.
+// Public pages (home, pricing, legal, check, login): header and footer. Each tool's own pages show only that tool.
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const userId = await currentUserId().catch(() => null);
+  const cookieTool = toolOf((await cookies()).get(TOOL_COOKIE)?.value);
   return (
     <>
-      <header className="pubtop">
-        <Brand name={config.appName} href="/" />
-        <nav>
-          <Link href="/">Home</Link>
-          <Link href="/#products">Products</Link>
-          <Link href={userId ? "/app" : "/login"}>Dashboard</Link>
-          <Link href="/sample">Sample reports</Link>
-          <Link href="/guides">Guides</Link>
-          <Link href="/pricing">Pricing</Link>
-          <Link className="topcta" href={userId ? "/app" : "/login"}>{userId ? "Open app ↗" : "Sign in"}</Link>
-        </nav>
-      </header>
+      <SiteHeader appName={config.appName} signedIn={Boolean(userId)} cookieTool={cookieTool} />
       {children}
-      <SiteFooter appName={config.appName} disclaimer />
+      <SiteFooter appName={config.appName} disclaimer cookieTool={cookieTool} />
     </>
   );
 }
