@@ -48,7 +48,7 @@ export default async function AmazonListingOptimization() {
             <h1>Amazon listing optimization that helps you <span>rank and convert.</span></h1>
             <p className="lead">Enter your ASIN to get a free listing score. The full Amazon SEO report checks your title, bullet points, keywords and category rules, and gives you paste-ready fixes.</p>
             <div className="h5-check"><PublicSearch signedIn={Boolean(userId)} asinLookup={data.asinLookup} login="/login?tool=amazon" /></div>
-            <div className="h5-actions"><Link className="btn2" href="/sample?tool=amazon">See a sample report</Link><Link className="btn2" href="/amazon-listing-checker#pricing">Pricing</Link></div>
+            <div className="h5-actions"><Link className="btn2" href="/sample">See a sample report</Link><Link className="btn2" href="/amazon-listing-checker#pricing">Pricing</Link></div>
             <p className="fine"><Link href="/amazon-listing-checker">Free score</Link> for any ASIN. Full report {price} per ASIN, including GST.</p>
           </div>
           <figure className="h5-preview card">

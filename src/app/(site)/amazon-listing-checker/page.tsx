@@ -5,6 +5,9 @@ import { currentUserId } from "@/lib/session";
 import { showcase } from "@/components/showcase-data";
 import PublicSearch from "@/components/PublicSearch";
 import FaqJsonLd from "@/components/FaqJsonLd";
+import LiveStrip from "@/components/LiveStrip";
+import AutoRefresh from "@/components/AutoRefresh";
+import ToolPrices from "@/components/ToolPrices";
 
 export const dynamic = "force-dynamic";
 
@@ -17,8 +20,6 @@ export const metadata: Metadata = {
 };
 
 const price = rupees(CREDIT_PACKS.find((p) => p.id === "single")?.pricePaise ?? 0);
-
-const pack5 = CREDIT_PACKS.find((p) => p.id === "pack5");
 
 /** The five free meters. Keep in step with the core's quick score: only what it really checks. */
 const meters: [string, string][] = [
@@ -51,6 +52,8 @@ const faqs: [string, string][] = [
   ["Where do I find the ASIN?", "It is the 10-character code after /dp/ in the product page address. It also appears under Product details on the page and beside the product in Seller Central."],
   ["Why is the full report score different from the free score?", "They measure different things. The free score uses quick rule checks on the basics. The full report also reviews keywords, what the images show, claims, A+ content and conflicting facts, so it often finds problems the free check can't see, and its score can be lower."],
   ["Does a high score mean a high Amazon ranking?", "No. The score measures how well the listing follows the checks. Amazon ranking also depends on sales, price, reviews, stock and advertising."],
+  ["Do you change my Amazon listing?", "No. You get the analysis and the suggested text. You decide what to change in Seller Central."],
+  [`Is ${config.appName} part of Amazon?`, `No. ${config.appName} is an independent service and is not affiliated with Amazon.`],
   ["Which Amazon marketplaces can I check?", "amazon.in, amazon.com, amazon.co.uk, amazon.ae and amazon.de. The rules for amazon.in are checked in the most depth."],
 ];
 
@@ -59,6 +62,7 @@ export default async function AmazonListingChecker() {
   return (
     <main>
       <FaqJsonLd items={faqs} />
+      <AutoRefresh seconds={60} />
       <div className="h5">
         <section className="h5-hero">
           <div>
@@ -78,6 +82,11 @@ export default async function AmazonListingChecker() {
             </ul>
           </figure>
         </section>
+      </div>
+
+      <LiveStrip data={data} />
+
+      <div className="h5">
 
         <section className="h5-content" id="checks">
           <div className="h5-sh"><div><div className="eyebrow">What it checks</div><h2>What the free listing score checks</h2></div><p>The same rules for every listing, so two scores can be compared.</p></div>
@@ -105,14 +114,18 @@ export default async function AmazonListingChecker() {
           </div>
         </section>
 
-        <section className="h5-content" id="pricing">
+        <section className="h5-content">
           <div className="h5-sh"><div><div className="eyebrow">Free or full</div><h2>Free score and full report compared</h2></div><p>The free score shows where a listing is weak. The full report shows what to change.</p></div>
           <div className="card tw"><table className="simple">
             <thead><tr><th></th><th>Free score</th><th>Full report, {price} per ASIN</th></tr></thead>
             <tbody>{compare.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody>
           </table></div>
-          <p className="muted small" style={{ marginTop: 10 }}>{pack5 && `${pack5.name}: ${rupees(pack5.pricePaise)}. `}Prices include 18% GST. No subscription, and credits don&apos;t expire.</p>
-          <div className="h5-actions" style={{ marginTop: 14 }}><Link className="btn2" href="/sample?tool=amazon">See a sample full report</Link><Link className="btn2" href="/amazon-listing-optimization">How to optimize a listing</Link></div>
+          <div className="h5-actions" style={{ marginTop: 14 }}><Link className="btn2" href="/sample">See a sample full report</Link><Link className="btn2" href="/amazon-listing-optimization">How to optimize a listing</Link></div>
+        </section>
+
+        <section id="pricing">
+          <div className="h5-sh"><div><div className="eyebrow">Pricing</div><h2>Full report prices</h2></div><p>The score is free. Prices include 18% GST. No subscription, and credits don&apos;t expire.</p></div>
+          <ToolPrices tool="amazon" signedIn={Boolean(userId)} />
         </section>
 
         <section className="h5-content h5-faq">

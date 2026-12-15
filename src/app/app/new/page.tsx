@@ -22,7 +22,7 @@ export default async function NewAnalysis({ searchParams }: { searchParams: Prom
       <div className="lx-head"><div><h1>Listing Analyzer</h1><p>Score any Amazon listing by ASIN{me.billing ? `. The score is free; the full report costs ${me.cost.unlock} credit.` : "."}</p></div></div>
       <div className="card lx-analyzer" style={{ marginBottom: 16 }}>
         <h2>Analyze a listing</h2>
-        <p>Takes about 30 seconds. <Link href="/sample?tool=amazon">See a sample report</Link> first.</p>
+        <p>Takes about 30 seconds. <Link href="/sample">See a sample report</Link> first.</p>
         {me.asinEnabled ? <Analyzer defaultAsin={asin} /> : <p>ASIN checks are being set up. Please try again shortly.</p>}
       </div>
       <div className="lx-grid c3">

@@ -12,8 +12,8 @@ export default function NotFound() {
       <h1 style={{ marginTop: 32 }}>Page not found</h1>
       <p className="lead">This page doesn&apos;t exist or has moved.</p>
       <ul className="seo-ticks">
-        <li><Link href="/">Check an Amazon listing free</Link></li>
-        <li><Link href="/fssai-label-checker">FSSAI label checker</Link></li>
+        <li><Link href="/amazon-listing-checker">Check an Amazon listing free</Link></li>
+        <li><Link href="/fssai-label-checker">FSSAI Label Checker</Link></li>
         <li><Link href="/guides">Guides</Link></li>
         <li><Link href="/pricing">Pricing</Link></li>
       </ul>
