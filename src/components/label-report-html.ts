@@ -30,6 +30,22 @@ export function labelFilename(c: Pick<LabelCheckView, "title" | "createdAt">) {
   return `FSSAI_label_check_${slug}_${c.createdAt.slice(0, 10)}.html`;
 }
 
+/**
+ * "Missing from the label" often repeats a failed or to-check finding of the same regulation. Those go into that
+ * finding's fix (only the text it doesn't already have); the rest stay in their own table.
+ */
+export function foldMissing(r: LabelResult) {
+  const key = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const findings = r.findings.map((f) => ({ ...f }));
+  const missing = r.missing.filter((m) => {
+    const same = findings.filter((f) => f.reg === m.reg && (f.status === "fail" || f.status === "warn"));
+    if (same.length !== 1) return true;
+    if (!key(same[0].fix).includes(key(m.fix))) same[0].fix = `${same[0].fix} ${m.item}: ${m.fix}`.trim();
+    return false;
+  });
+  return { findings, missing };
+}
+
 const pill = (label: string, color: string, soft: string) =>
   `<span class="pill" style="color:${color};background:${soft};border-color:${color}33">${esc(label)}</span>`;
 
@@ -39,11 +55,12 @@ export function labelReportSections(c: LabelCheckView, appName: string): string 
   if (!r) return `<section class="card"><h2>${c.status === "failed" ? "This check didn't complete" : "Still checking"}</h2><p>${esc(c.error ?? "The check is still running. Refresh this page in a minute.")}</p></section>`;
   const v = LABEL_VERDICT[r.verdict];
   const s = labelStats(r);
+  const { findings, missing } = foldMissing(r);
   const ring = `<div class="ring" style="background:conic-gradient(${v.color} 0 ${s.passPct}%,#E8EEF5 ${s.passPct}% 100%)"><b>${s.passPct}%</b></div>`;
   const sec = (title: string, sub: string, color: string, body: string) =>
     `<section class="card"><div class="sh"><span class="bar" style="background:${color}"></span><div><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ""}</div></div>${body}</section>`;
   const out: string[] = [];
-  out.push(`<section class="hero" style="--v:${v.color};--vs:${v.soft}"><div class="hl"><div class="eyebrow">FSSAI label compliance</div><h1>${esc(r.product || c.title)}</h1><p class="sum">${esc(r.summary)}</p><div class="tags">${pill(v.label, v.color, v.soft)}${r.category ? `<span class="tag">Audited as: ${esc(r.category)}</span>` : ""}${c.images ? `<span class="tag">Photos: ${c.images}</span>` : ""}</div></div><div class="hr">${ring}<div><small>Verdict</small><h3 style="color:${v.color}">${esc(v.label)}</h3><p>${esc(v.note)}</p><p class="muted">${s.passPct}% of checked items passed</p></div></div></section>`);
+  out.push(`<section class="hero" style="--v:${v.color};--vs:${v.soft}"><div class="hl"><div class="eyebrow">FSSAI label compliance</div><h1>${esc(r.product || c.title)}</h1><p class="sum">${esc(r.summary)}</p><div class="tags">${r.category ? `<span class="tag">Audited as: ${esc(r.category)}</span>` : ""}${c.images ? `<span class="tag">Photos: ${c.images}</span>` : ""}</div></div><div class="hr">${ring}<div><small>Verdict</small><h3 style="color:${v.color}">${esc(v.label)}</h3><p>${esc(v.note)}</p><p class="muted">Ring: share of checked items that passed</p></div></div></section>`);
   out.push(`<div class="kpis">${[
     ["Checks run", s.total, "#146EB4", "#EAF3FB"],
     ["Fail", s.fail, LABEL_STATUS.fail.color, LABEL_STATUS.fail.soft],
@@ -52,14 +69,14 @@ export function labelReportSections(c: LabelCheckView, appName: string): string 
   ].map(([l, n, col, soft]) => `<div class="kpi" style="border-top-color:${col};background:linear-gradient(180deg,${soft},#fff 70%)"><small>${l}</small><strong style="color:${col}">${n}</strong></div>`).join("")}</div>`);
   if (r.fixes.length) out.push(sec("Fix list", "Most important first. Give this to your label designer.", "#FF9900", `<ol class="fixes">${r.fixes.map((f, i) => `<li><span class="n">${i + 1}</span><span>${esc(f)}</span></li>`).join("")}</ol>`));
   out.push(sec("Findings", "Every mandatory element and triggered declaration, with the regulation", "#146EB4",
-    `<div class="tw"><table><thead><tr><th>Element</th><th>Regulation</th><th>Status</th><th>What we found</th><th>Fix</th></tr></thead><tbody>${r.findings.map((f) => {
+    `<div class="tw"><table><thead><tr><th>Element</th><th>Regulation</th><th>Status</th><th>What we found</th><th>Fix</th></tr></thead><tbody>${findings.map((f) => {
       const st = LABEL_STATUS[f.status];
       return `<tr style="box-shadow:inset 4px 0 0 ${st.color}"><td><b>${esc(f.item)}</b></td><td class="nw">${esc(f.reg)}</td><td>${pill(st.label, st.color, st.soft)}</td><td>${esc(f.detail)}</td><td>${f.status === "pass" || f.status === "na" ? "–" : esc(f.fix)}</td></tr>`;
     }).join("")}</tbody></table></div>`));
   if (r.ingredientErrors.length) out.push(sec("Ingredient errors", "Quoted from the label, with the corrected text", "#C83232",
     `<div class="tw"><table><thead><tr><th>On the label</th><th>Should read</th><th>Regulation</th></tr></thead><tbody>${r.ingredientErrors.map((e) => `<tr><td class="wrong">${esc(e.wrong)}</td><td class="right">${esc(e.correct)}</td><td class="nw">${esc(e.reg)}</td></tr>`).join("")}</tbody></table></div>`));
-  if (r.missing.length) out.push(sec("Missing from the label", "Required but not found on the panels supplied", "#C27700",
-    `<div class="tw"><table><thead><tr><th>Missing</th><th>Regulation</th><th>What to add</th></tr></thead><tbody>${r.missing.map((m) => `<tr style="box-shadow:inset 4px 0 0 #C27700"><td><b>${esc(m.item)}</b></td><td class="nw">${esc(m.reg)}</td><td>${esc(m.fix)}</td></tr>`).join("")}</tbody></table></div>`));
+  if (missing.length) out.push(sec("Missing from the label", "Required but not found on the panels supplied", "#C27700",
+    `<div class="tw"><table><thead><tr><th>Missing</th><th>Regulation</th><th>What to add</th></tr></thead><tbody>${missing.map((m) => `<tr style="box-shadow:inset 4px 0 0 #C27700"><td><b>${esc(m.item)}</b></td><td class="nw">${esc(m.reg)}</td><td>${esc(m.fix)}</td></tr>`).join("")}</tbody></table></div>`));
   if (r.claims.length) out.push(sec("Claims check", "Every claim, badge and icon against the Advertising and Claims Regulations", "#7C3AED",
     `<div class="tw"><table><thead><tr><th>Claim</th><th>Result</th><th>Regulation</th><th>Note</th></tr></thead><tbody>${r.claims.map((x) => {
       const st = x.ok ? LABEL_STATUS.pass : LABEL_STATUS.fail;

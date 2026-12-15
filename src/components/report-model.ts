@@ -2,7 +2,20 @@
 // findings or numbers are made up here.
 import type { Block, SectionView, Severity } from "@/contract";
 
-export interface Issue { key: string; section: string; label: string; severity: Severity; problem: string; solution: string }
+export interface Issue { key: string; section: string; label: string; severity: Severity; problem: string; solution: string; /** This finding caps the score. */ blocker?: boolean }
+/** One keyword with everything the report knows about it. */
+export interface KeywordRow { word: string; fields: string; count: number | null; cls: string; after: string | null }
+
+/** "164 characters" → "164": two findings about the same measured length are the same finding. */
+const lengthIn = (s: string) => /\b(\d[\d,]*) (?:characters|bytes)\b/i.exec(s)?.[1].replace(/,/g, "") ?? null;
+
+const STOP = new Set("a an and are as at be but by for from has have in into is it its no not of on or so that the their them then they this to too use was with your".split(" "));
+const wordsOf = (s: string) => new Set((s.toLowerCase().match(/[\p{L}\p{N}.]+/gu) ?? []).map((w) => w.replace(/^\.+|\.+$/g, "").replace(/(?<=\p{L}{3})s$/u, "")).filter((w) => w.length > 1 && !STOP.has(w)));
+/** True when most of what `text` says is already said in `other`. */
+export function saidIn(text: string, other: string): boolean {
+  const a = wordsOf(text), b = wordsOf(other);
+  return a.size > 1 && [...a].filter((w) => b.has(w)).length / a.size >= 0.6;
+}
 export type Pillar = { name: string; earned: number; available: number; percent: number | null };
 
 const blocks = <K extends Block["kind"]>(s: SectionView | undefined, kind: K) => (s?.blocks ?? []).filter((b): b is Extract<Block, { kind: K }> => b.kind === kind);
@@ -16,8 +29,15 @@ export function model(sections: SectionView[]) {
     if (s.id === "overview" || s.id === "actions") continue; // these repeat findings from the other sections
     blocks(s, "issues").forEach((b, bi) => b.items.forEach((it, i) => issues.push({ key: `${s.id}-${bi}-${i}`, section: s.id, label: s.label, severity: it.severity, problem: it.problem, solution: it.solution })));
   }
-  const rank = { P0: 0, P1: 1, P2: 2 } as const;
-  issues.sort((a, b) => rank[a.severity] - rank[b.severity]);
+  // Blockers (why the score is capped) come first. One that a section also reports is marked there, not listed twice.
+  const blockers = blocks(by.get("overview"), "issues").flatMap((b) => b.items);
+  blockers.forEach((b, i) => {
+    const len = lengthIn(b.problem), same = len ? issues.filter((x) => lengthIn(x.problem) === len) : [];
+    if (same.length === 1) { same[0].blocker = true; same[0].severity = "P0"; }
+    else issues.push({ key: `blocker-${i}`, section: "overview", label: "Score blocker", severity: "P0", problem: b.problem, solution: b.solution, blocker: true });
+  });
+  const rank = (x: Issue) => (x.blocker ? -1 : { P0: 0, P1: 1, P2: 2 }[x.severity]);
+  issues.sort((a, b) => rank(a) - rank(b));
   const hidden = sections.flatMap((s) => blocks(s, "issues")).reduce((n, b) => n + b.hidden, 0);
 
   /** Sections that were checked and have no problems. */
@@ -51,21 +71,29 @@ export function model(sections: SectionView[]) {
   const current = (id: string) => (textOf(id, true)?.items ?? []).map((t) => t.text).join("\n\n");
   const rewrite = (id: string) => (textOf(id, false)?.items ?? []).map((t) => t.text).join("\n\n");
 
-  /** Why the score is capped (from the core's overview section). */
-  const blockers = blocks(by.get("overview"), "issues").flatMap((b) => b.items);
+  // One row per keyword: the Words/Phrases counts and the before → after coverage are the same keywords.
+  const tables = blocks(kw, "table");
+  const counts = new Map(tables.filter((b) => COUNTS.test(b.title)).flatMap((b) => b.rows.map((r) => [r[0], b.head.slice(1, -1).flatMap((h, i) => (/^\d+$/.test(r[i + 1] ?? "") && r[i + 1] !== "0" ? [`${h} ×${r[i + 1]}`] : [])).join(", ")] as const)));
+  const cover = tables.find((b) => COVERAGE.test(b.title));
+  const afterOf = new Map((cover?.rows ?? []).map((r) => [r[0], r[2].replace(/^✅\s*/, "")]));
+  const seenWords = new Set<string>();
+  const rows: KeywordRow[] = chips.filter((c) => !seenWords.has(c.word) && seenWords.add(c.word)).map((c) => ({ word: c.word, fields: counts.get(c.word) ?? "", count: c.count, cls: c.cls, after: afterOf.get(c.word) ?? null }));
+  // Only when every count is in the table may the separate tables go.
+  const merged = rows.length > 0 && [...counts.keys(), ...afterOf.keys()].every((w) => seenWords.has(w));
 
-  return { score, blockers, pillars: (score?.pillars ?? null) as Pillar[] | null, issues, hidden, clean, recs, chips, keywords: kw, competitors: by.get("competitors"), current, rewrite };
+  return { score, blockers, rows, merged, coverage: cover?.title ?? null, pillars: (score?.pillars ?? null) as Pillar[] | null, issues, hidden, clean, recs, chips, keywords: kw, competitors: by.get("competitors"), current, rewrite };
 }
 
-/** "Words (22 / 30 used · 73%)" → "words". */
-export const blockName = (title: string) => title.replace(/\s*\(.*$/, "").toLowerCase();
+/** Titles of the keyword tables that the Keywords table replaces. */
+const COUNTS = /^(words|phrases) \(/i;
+const COVERAGE = /^coverage:/i;
 
 /**
  * The sections with everything the page already shows elsewhere taken out, so each fact appears once:
  * findings live in "Priority findings" and "SEO audit", rewrites in "AI recommendations", the score in "Overview"
  * and keywords in "Keywords". Locked blocks and "n more in the full report" notes always stay.
  */
-export function withoutRepeats(sections: SectionView[], m: Pick<ReturnType<typeof model>, "recs" | "chips">) {
+export function withoutRepeats(sections: SectionView[], m: Pick<ReturnType<typeof model>, "recs" | "chips" | "issues" | "merged">) {
   const recs = new Set(m.recs.map((r) => r.id));
   const hasActions = sections.some((s) => s.id === "actions" && s.blocks.some((b) => b.kind === "table"));
   // Shown elsewhere: gone, or only its "n more" note when part of it is locked.
@@ -81,7 +109,13 @@ export function withoutRepeats(sections: SectionView[], m: Pick<ReturnType<typeo
       if (b.tone !== "current" && /ready to paste|optimi[sz]ed/i.test(b.title)) return shown(b);
     }
     if (s.id === "keywords" && m.chips.length > 0) {
-      if (b.kind === "chips" || (b.kind === "text" && /^not used yet/i.test(b.title))) return [];
+      if (b.kind === "chips") return [];
+      if (b.kind === "table" && m.merged && (COUNTS.test(b.title) || COVERAGE.test(b.title))) return [];
+    }
+    // The action plan sums up the findings: keep only the actions no finding covers.
+    if (s.id === "actions" && b.kind === "table" && b.title === "Full action list") {
+      const rows = b.rows.filter((r) => !m.issues.some((x) => saidIn(r[1], `${x.label} ${x.problem}`)));
+      return rows.length || b.hidden ? [{ ...b, title: rows.length < b.rows.length ? "More actions" : b.title, rows }] : [];
     }
     return [b];
   });
@@ -90,7 +124,8 @@ export function withoutRepeats(sections: SectionView[], m: Pick<ReturnType<typeo
     const blocks = strip(s);
     // The badge counted findings; without them here it would point at nothing.
     const lostIssues = s.blocks.some((b) => b.kind === "issues") && !blocks.some((b) => b.kind === "issues");
-    return { ...s, blocks, count: lostIssues ? 0 : s.count };
+    const plan = s.id === "actions" ? blocks.find((b) => b.kind === "table" && /action/i.test(b.title)) : null;
+    return { ...s, blocks, count: lostIssues ? 0 : s.id === "actions" && !s.locked && !s.blocks.some((b) => b.kind === "locked") ? (plan?.kind === "table" ? plan.rows.length : 0) : s.count };
   }).filter((s) => s.blocks.length > 0);
   return { keywords: left.find((s) => s.id === "keywords"), detail: left.filter((s) => s.id !== "keywords") };
 }
