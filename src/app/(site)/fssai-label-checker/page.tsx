@@ -5,6 +5,7 @@ import { currentUserId } from "@/lib/session";
 import FaqJsonLd from "@/components/FaqJsonLd";
 import { ToolJsonLd } from "@/components/SiteJsonLd";
 import ToolPrices from "@/components/ToolPrices";
+import ReportShots from "@/components/ReportShots";
 
 export const metadata: Metadata = {
   title: `FSSAI Label Checker: Check Before You Print | ${config.appName}`,
@@ -74,6 +75,12 @@ export default async function FssaiLabelChecker() {
               <li>A prioritised fix list for your designer</li>
             </ul>
           </figure>
+        </section>
+
+        <section className="h5-content">
+          <div className="h5-sh"><div><div className="eyebrow">Sample report</div><h2>What the label report looks like</h2></div><p>Two sections from our example report for a fictional product. Your report follows the same layout.</p></div>
+          <ReportShots tool="fssai" />
+          <div className="h5-actions" style={{ marginTop: 14 }}><Link className="btn2" href="/sample/label">Open the full sample report</Link></div>
         </section>
 
         <section className="h5-content" id="checks">
