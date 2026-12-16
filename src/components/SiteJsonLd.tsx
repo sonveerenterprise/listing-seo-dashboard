@@ -18,6 +18,21 @@ export function OrganizationJsonLd() {
   ] }} />;
 }
 
+/** A guide and its place in the site. No author: none is shown on the page. `updated` is the date shown, e.g. "16 December 2026". */
+export function GuideJsonLd({ path, title, description, updated, image }: { path: string; title: string; description: string; updated: string; image?: string }) {
+  const url = site();
+  const page = url + path;
+  const crumb = (position: number, name: string, item: string) => ({ "@type": "ListItem", position, name, item });
+  return <JsonLd data={{ "@graph": [
+    {
+      "@type": "Article", "@id": `${page}#article`, headline: title, description, mainEntityOfPage: page, inLanguage: "en",
+      dateModified: new Date(`${updated} UTC`).toISOString().slice(0, 10), image: [...(image ? [url + image] : []), `${url}/opengraph-image`],
+      publisher: { "@type": "Organization", "@id": `${url}/#organization`, name: config.appName, url: `${url}/`, logo: `${url}/icon.png` },
+    },
+    { "@type": "BreadcrumbList", itemListElement: [crumb(1, "Home", `${url}/`), crumb(2, "Guides", `${url}/guides`), crumb(3, title, page)] },
+  ] }} />;
+}
+
 /** One tool with its real prices (that tool's own page). */
 export function ToolJsonLd({ tool, description }: { tool: Tool; description: string }) {
   const url = site();

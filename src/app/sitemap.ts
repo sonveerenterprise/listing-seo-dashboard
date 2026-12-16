@@ -1,16 +1,16 @@
 import type { MetadataRoute } from "next";
 import { appBase } from "@/lib/auth-cookies";
-import { BIZ } from "@/components/Legal";
+import { BIZ, POLICY_UPDATED } from "@/components/Legal";
 import { GUIDES } from "./(site)/guides/data";
 
 export const dynamic = "force-dynamic";
 
 // When each page's content last changed. Update the date with the page; never use the build date, or Google stops trusting it.
 const PAGES: [string, string][] = [
-  ["/", "2026-12-16"], ["/amazon-listing-checker", "2026-12-15"], ["/amazon-listing-optimization", "2026-12-13"], ["/fssai-label-checker", "2026-12-16"],
+  ["/", "2026-12-16"], ["/amazon-listing-checker", "2026-12-16"], ["/amazon-listing-optimization", "2026-12-13"], ["/fssai-label-checker", "2026-12-16"],
   ["/pricing", "2026-12-15"], ["/sample", "2026-12-16"], ["/sample/label", "2026-12-16"],
   ["/guides", "2026-12-16"], ...GUIDES.map((g): [string, string] => [`/guides/${g.slug}`, isoDay(g.updated)]),
-  ["/about", "2026-12-13"], ["/terms", isoDay(BIZ.updated)], ["/privacy", isoDay(BIZ.updated)], ["/refund", isoDay(BIZ.updated)], ["/contact", "2026-12-13"],
+  ["/about", "2026-12-13"], ["/terms", isoDay(POLICY_UPDATED)], ["/privacy", isoDay(POLICY_UPDATED)], ["/refund", isoDay(BIZ.updated)], ["/contact", "2026-12-13"],
 ];
 
 /** "13 December 2026" (as shown on the page) to "2026-12-13". */

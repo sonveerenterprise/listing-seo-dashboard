@@ -7,11 +7,13 @@ export const BIZ = {
   hours: "Monday to Saturday, 10:00 AM – 6:00 PM IST",
   updated: "18 November 2026",
 };
-export function LegalPage({ title, children, short = false }: { title: string; children: React.ReactNode; short?: boolean }) {
+/** Privacy and Terms changed later than the other legal pages. */
+export const POLICY_UPDATED = "16 December 2026";
+export function LegalPage({ title, children, short = false, updated = BIZ.updated }: { title: string; children: React.ReactNode; short?: boolean; updated?: string }) {
   return (
     <main className="wrap section legal" style={{ maxWidth: 780 }}>
       <h1>{title}</h1>
-      <p className="muted">Last updated {BIZ.updated}. Operated by {BIZ.name}{short ? "" : `, ${BIZ.address}`}.</p>
+      <p className="muted">Last updated {updated}. Operated by {BIZ.name}{short ? "" : `, ${BIZ.address}`}.</p>
       {children}
     </main>
   );

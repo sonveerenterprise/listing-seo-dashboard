@@ -1,7 +1,8 @@
 // Public guides. Facts come from the rule notes the checks use (references/amazon_in_rules, fssai-skill references).
 // Keep each guide to what ListNX actually checks; no search volumes or statistics that aren't sourced.
 
-export type Section = { h: string; p?: string[]; list?: string[]; table?: { head: string[]; rows: string[][] } };
+export type Figure = { src: string; width: number; height: number; alt: string; caption: string };
+export type Section = { h: string; p?: string[]; figure?: Figure; list?: string[]; table?: { head: string[]; rows: string[][] } };
 export type Guide = {
   slug: string;
   group: "amazon" | "fssai";
@@ -237,6 +238,7 @@ export const GUIDES: Guide[] = [
       ["Do I need an allergen statement if allergens are in the ingredients?", "Yes. Reg 5(14) requires a separate \"Contains:\" declaration for the listed allergens, in addition to the ingredients list."],
       ["Is this checklist legal advice?", "No. It summarises the regulations to help you review a label. The Gazette notifications prevail, and a regulatory consultant should confirm final labels."],
     ],
+    sources: [FSSAI_LABELLING],
   },
   {
     slug: "fssai-labelling-for-ecommerce",
@@ -276,6 +278,7 @@ export const GUIDES: Guide[] = [
       ["Do I need to show the expiry date on my Amazon listing?", "No. Batch number, best before, use by or expiry and date of manufacture are exempt from display before sale. All other mandatory label details must be shown."],
       ["Are Amazon listing claims covered by FSSAI rules?", "Yes. A product listing is advertising, and FSSAI rules require advertising claims to match the label and meet the claims regulations."],
     ],
+    sources: [FSSAI_LABELLING],
   },
   {
     slug: "fssai-food-label-claims",
@@ -348,6 +351,11 @@ export const GUIDES: Guide[] = [
       {
         h: "Step 1: work out the display panel area",
         p: ["Reg 6(2) sets the minimum PDP area by pack shape. Measure in centimetres."],
+        figure: {
+          src: "/diagrams/fssai-principal-display-panel.svg", width: 600, height: 380,
+          alt: "Front of a 20 by 15 cm pouch with 40% of its area shaded: the principal display panel is 120 square centimetres",
+          caption: "A rectangular pack: the display panel area is 40% of height × width of the largest panel.",
+        },
         table: {
           head: ["Pack shape", "PDP area"],
           rows: [
@@ -374,6 +382,11 @@ export const GUIDES: Guide[] = [
       {
         h: "Step 3: minimum veg and non-veg logo size",
         p: ["Reg 5(4)(c). The area bands are different from the font table, so look up each one separately. The symbol goes on the PDP, on a contrasting background, close to the product or brand name on the front of pack."],
+        figure: {
+          src: "/diagrams/fssai-veg-logo-and-font-size-chart.svg", width: 600, height: 480,
+          alt: "Minimum veg logo side of 6, 8, 12 and 16 mm and minimum letter height of 1, 2, 3 and 6 mm, by display panel area",
+          caption: "Minimum sizes by display panel area in cm². Each row is drawn to its own scale, not actual size.",
+        },
         table: {
           head: ["PDP area", "Square side (both logos)", "Green circle diameter (veg)", "Brown triangle side (non-veg)"],
           rows: [
@@ -467,6 +480,11 @@ export const GUIDES: Guide[] = [
       {
         h: "Worked example",
         p: ["Example figures for a 150 g pack with a 30 g serve, to show the layout and arithmetic. They are not from a real product: use your own lab report or recipe calculation. %RDA is rounded to the nearest whole number."],
+        figure: {
+          src: "/diagrams/fssai-nutrition-label-example.svg", width: 600, height: 524,
+          alt: "Example nutrition table with serving size, values per 100 g, values per 30 g serve and %RDA per serve",
+          caption: "The same example laid out as a label panel. Example figures only.",
+        },
         table: {
           head: ["Nutrient", "Per 100 g", "Per 30 g serve", "%RDA per serve"],
           rows: [

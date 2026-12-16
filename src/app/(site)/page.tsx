@@ -113,7 +113,7 @@ export default async function Home() {
         <section className="h5-content">
           <div className="h5-sh"><div><h2>Separate credits and reports</h2></div><p>Buy only what you use. Prices include 18% GST, and credits don&apos;t expire.</p></div>
           <div className="card tw"><table className="simple">
-            <thead><tr><th></th><th>{TOOLS.amazon.name}</th><th>{TOOLS.fssai.name}</th></tr></thead>
+            <thead><tr><th>Compare</th><th>{TOOLS.amazon.name}</th><th>{TOOLS.fssai.name}</th></tr></thead>
             <tbody>
               <tr><td><b>You provide</b></td><td>An ASIN</td><td>Up to 5 label photos</td></tr>
               <tr><td><b>Credit type</b></td><td>ASIN credit: 1 per full report</td><td>Label check credit: 1 per label</td></tr>
