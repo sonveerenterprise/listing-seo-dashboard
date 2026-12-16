@@ -3,13 +3,15 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { MARKETPLACES } from "@/contract";
 import AnalyzeProgress from "./AnalyzeProgress";
+import { useSignedIn } from "./signed-in";
 
 /**
  * Header search on public pages. Signed out: the ASIN is kept in this browser tab and the visitor signs in first (the
  * Guide then offers to check it). Signed in: checks it at once, or opens the paste form when ASIN lookup is off.
  */
-export default function PublicSearch({ signedIn, asinLookup, login = "/login" }: { signedIn: boolean; asinLookup: boolean; login?: string }) {
+export default function PublicSearch({ asinLookup, login = "/login" }: { asinLookup: boolean; login?: string }) {
   const router = useRouter();
+  const signedIn = useSignedIn();
   const [asin, setAsin] = useState("");
   const [mk, setMk] = useState("amazon.in");
   const [busy, setBusy] = useState(false);

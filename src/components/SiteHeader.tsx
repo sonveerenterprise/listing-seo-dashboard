@@ -2,20 +2,23 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import Brand from "./Brand";
-import { TOOLS, toolForPage, toolOf, type Tool } from "./tool";
+import { useCookie, useSignedIn } from "./signed-in";
+import { TOOLS, TOOL_COOKIE, toolForPage, toolOf, type Tool } from "./tool";
 
 /** The tool this public page is about. After a sign-in step or error /login has no ?tool=, so the cookie says it. */
-export function usePageTool(cookieTool?: Tool): Tool | undefined {
+export function usePageTool(): Tool | undefined {
   const path = usePathname();
   const q = useSearchParams();
+  const cookieTool = useCookie(TOOL_COOKIE);
   const tool = toolForPage(path, q.get("tool"));
   return tool ?? (path === "/login" && (q.has("step") || q.has("e") || q.has("error")) ? toolOf(cookieTool) : undefined);
 }
 
 /** Public header, the same on every page: Home and the two tools. A tool's pages add a second row with its own links. */
-export default function SiteHeader({ appName, signedIn, cookieTool }: { appName: string; signedIn: boolean; cookieTool?: Tool }) {
+export default function SiteHeader({ appName }: { appName: string }) {
   const path = usePathname();
-  const tool = usePageTool(cookieTool);
+  const tool = usePageTool();
+  const signedIn = useSignedIn();
   const t = tool && TOOLS[tool];
   return (
     <>

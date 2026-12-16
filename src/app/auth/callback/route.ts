@@ -3,7 +3,7 @@
 // state it was issued to) and stores the tokens in httpOnly cookies.
 import { NextResponse } from "next/server";
 import { coreAuth } from "@/core";
-import { afterSignIn, appBase, clearStateCookie, names, readCookie, sameState, setTokenCookies } from "@/lib/auth-cookies";
+import { afterSignIn, appBase, clearStateCookie, names, readCookie, sameState, setSignedInHint, setTokenCookies } from "@/lib/auth-cookies";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +23,7 @@ export async function GET(req: Request) {
   if (!pair) return fail();
   const res = NextResponse.redirect(new URL(afterSignIn(req.headers.get("cookie")), base), 303); // the tool they came for, else home; a pending ASIN is offered on both
   setTokenCookies(res, pair);
+  setSignedInHint(res, pair.refreshExpiresAt);
   clearStateCookie(res);
   res.headers.set("cache-control", "no-store");
   res.headers.set("referrer-policy", "no-referrer");

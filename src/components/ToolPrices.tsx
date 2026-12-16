@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { CREDIT_PACKS, publicConfig as config, rupees } from "@/lib/public-config";
+import { AuthLink } from "./signed-in";
 import { packsFor, type Tool } from "./tool";
 
 const FEATURES: Record<Tool, string[]> = {
@@ -8,7 +8,7 @@ const FEATURES: Record<Tool, string[]> = {
 };
 
 /** One tool's packs on its own page. Buying starts on the billing page; signed-out visitors sign in for that tool first. */
-export default function ToolPrices({ tool, signedIn }: { tool: Tool; signedIn: boolean }) {
+export default function ToolPrices({ tool }: { tool: Tool }) {
   return (
     <div className="plans">
       {packsFor(CREDIT_PACKS, tool).map((p) => (
@@ -18,7 +18,7 @@ export default function ToolPrices({ tool, signedIn }: { tool: Tool; signedIn: b
           <p className="muted small">{p.note}</p>
           <ul className="seo-ticks">{FEATURES[tool].map((f) => <li key={f}>{f}</li>)}</ul>
           {config.billingEnabled
-            ? <Link className="cta wide" href={signedIn ? `/app/billing?cart=${p.id}:1#buy` : `/login?tool=${tool}`}>{signedIn ? "Buy" : "Sign in to buy"}</Link>
+            ? <AuthLink className="cta wide" out={`/login?tool=${tool}`} in={`/app/billing?cart=${p.id}:1#buy`} inText="Buy">Sign in to buy</AuthLink>
             : <button type="button" className="btn2 wide" disabled>Payments opening soon</button>}
         </div>
       ))}

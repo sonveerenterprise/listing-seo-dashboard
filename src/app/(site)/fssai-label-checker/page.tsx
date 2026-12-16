@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { publicConfig as config, CREDIT_PACKS, rupees } from "@/lib/public-config";
-import { currentUserId } from "@/lib/session";
+import { AuthLink } from "@/components/signed-in";
 import FaqJsonLd from "@/components/FaqJsonLd";
 import { ToolJsonLd } from "@/components/SiteJsonLd";
 import ToolPrices from "@/components/ToolPrices";
@@ -44,9 +44,7 @@ const faqs: [string, string][] = [
   ["Does it check labels for food sold online?", "Yes. Online sellers must show all mandatory label information to the buyer before sale, except batch number and dates, so the same label photos are what your listing images need to show."],
 ];
 
-export default async function FssaiLabelChecker() {
-  const userId = await currentUserId();
-  const start = userId ? "/app/labels" : "/login?tool=fssai";
+export default function FssaiLabelChecker() {
   return (
     <main>
       <ToolJsonLd tool="fssai" description="Checks food label photos against the FSSAI labelling rules and returns a fix list." />
@@ -58,7 +56,7 @@ export default async function FssaiLabelChecker() {
             <h1>FSSAI Label Checker: check your food label <span>before you print.</span></h1>
             <p className="lead">Upload photos of your food label and check it against the FSSAI Labelling and Display Regulations 2020. Get a rule-wise report with every missing declaration, wrong format, risky claim and the exact fix.</p>
             <div className="h5-actions" style={{ marginTop: 22 }}>
-              <Link className="cta" href={start}>Check a label →</Link>
+              <AuthLink className="cta" out="/login?tool=fssai" in="/app/labels">Check a label →</AuthLink>
               <Link className="btn2" href="/sample/label">See a sample report</Link>
             </div>
             <p className="fine">{price} per label check, including GST. Credit refunded automatically if a check fails.</p>
@@ -85,6 +83,7 @@ export default async function FssaiLabelChecker() {
 
         <section className="h5-content" id="checks">
           <div className="h5-sh"><div><div className="eyebrow">FSSAI labelling regulations</div><h2>What the FSSAI Labelling and Display Regulations 2020 require</h2></div><p>The mandatory declarations on retail pre-packaged food, with the regulation for each.</p></div>
+          <h3>FSSAI label requirements</h3>
           <div className="card tw"><table className="simple">
             <thead><tr><th>Label element</th><th>Regulation</th><th>What the label needs</th></tr></thead>
             <tbody>{mandatory.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td className="nowrap">{b}</td><td>{c}</td></tr>)}</tbody>
@@ -93,13 +92,32 @@ export default async function FssaiLabelChecker() {
         </section>
 
         <section className="h5-content">
+          <div className="h5-sh"><div><div className="eyebrow">Nutrition panel</div><h2>FSSAI guidelines for nutritional labelling</h2></div><p>The nutrition table is set out in Reg 5(3).</p></div>
+          <div className="h5-copy">
+            <h3>Nutritional information as per FSSAI</h3>
+            <p>The table needs two sets of numbers, plus the serving size and the number of servings in the pack.</p>
+            <h4>The two sets of numbers</h4>
+            <h5>Amount per 100 g or 100 ml</h5>
+            <p>Energy, protein, carbohydrate, total sugars, added sugars, total fat and sodium. Saturated fat, trans fat and cholesterol are added when the food&apos;s fat content requires them.</p>
+            <h5>%RDA per serve</h5>
+            <p>The share of the recommended dietary allowance in one serve.</p>
+            <h6>Daily values to use</h6>
+            <p>Energy 2,000 kcal, total fat 67 g, saturated fat 22 g, trans fat 2 g, added sugars 50 g and sodium 2,000 mg.</p>
+            <h6>Example</h6>
+            <p>5.4 g of added sugars in a serve ÷ 50 g × 100 = 10.8%, shown as 11%.</p>
+            <h4>Tolerance</h4>
+            <p>The food may test at most 10% below the declared value, at any point in its shelf life.</p>
+          </div>
+        </section>
+
+        <section className="h5-content">
           <div className="h5-sh"><div><div className="eyebrow">FSSAI label format</div><h2>FSSAI label format: minimum font and logo sizes</h2></div><p>Sizes depend on the area of the principal display panel (PDP).</p></div>
           <div className="seo-two">
-            <div className="card tw"><table className="simple">
+            <div className="card tw"><h3>Minimum font size</h3><table className="simple">
               <thead><tr><th>PDP area</th><th>Minimum letter height</th></tr></thead>
               <tbody><tr><td>Up to 200 cm²</td><td>1 mm</td></tr><tr><td>200 to 500 cm²</td><td>2 mm</td></tr><tr><td>500 to 2,500 cm²</td><td>3 mm</td></tr><tr><td>Over 2,500 cm²</td><td>6 mm</td></tr></tbody>
             </table><p className="muted small">Reg 6(3). Schedule-II declarations: at least 3 mm.</p></div>
-            <div className="card tw"><table className="simple">
+            <div className="card tw"><h3>Veg and non-veg logo size</h3><table className="simple">
               <thead><tr><th>PDP area</th><th>Veg logo square side</th></tr></thead>
               <tbody><tr><td>Up to 100 cm²</td><td>6 mm</td></tr><tr><td>100 to 500 cm²</td><td>8 mm</td></tr><tr><td>500 to 2,500 cm²</td><td>12 mm</td></tr><tr><td>Over 2,500 cm²</td><td>16 mm</td></tr></tbody>
             </table><p className="muted small">Reg 5(4)(c). Same sizes for the non-veg logo.</p></div>
@@ -118,8 +136,10 @@ export default async function FssaiLabelChecker() {
         <section className="h5-content">
           <div className="h5-sh"><div><div className="eyebrow">FSSAI sticker</div><h2>FSSAI sticker format for imported food</h2></div></div>
           <div className="h5-copy">
+            <h3>What the FSSAI sticker may show</h3>
             <p>Imported food may correct a few label gaps in the customs-bonded warehouse with <strong>one non-detachable sticker placed next to the principal display panel</strong>. Under the Food Import Regulations it may carry only:</p>
             <ul className="seo-ticks"><li>The importer&apos;s name and address</li><li>The FSSAI logo and licence number</li><li>The veg or non-veg logo</li><li>The category, generic name and composition for proprietary food</li></ul>
+            <h3>What the sticker can&apos;t fix</h3>
             <p>The sticker must not cover or change the original label. Any other gap means the consignment can be rejected at inspection, so check the full label before shipping.</p>
           </div>
         </section>
@@ -135,7 +155,7 @@ export default async function FssaiLabelChecker() {
 
         <section id="pricing">
           <div className="h5-sh"><div><div className="eyebrow">Pricing</div><h2>Label check price</h2></div><p>Price includes 18% GST. No subscription, and credits don&apos;t expire.</p></div>
-          <ToolPrices tool="fssai" signedIn={Boolean(userId)} />
+          <ToolPrices tool="fssai" />
         </section>
 
         <section className="h5-content h5-faq">
@@ -146,7 +166,7 @@ export default async function FssaiLabelChecker() {
         <section className="h5-content">
           <div className="card h5-cta">
             <div><div className="eyebrow">Before your next print run</div><h2>Check your food label against the FSSAI rules.</h2><p>{price} per check, including GST.</p></div>
-            <Link className="cta" href={start}>Check a label →</Link>
+            <AuthLink className="cta" out="/login?tool=fssai" in="/app/labels">Check a label →</AuthLink>
           </div>
         </section>
       </div>

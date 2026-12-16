@@ -2,7 +2,7 @@
 // returns a one-time sign-in code, which is exchanged for tokens exactly like the Google callback does.
 import { NextResponse } from "next/server";
 import { coreAuth } from "@/core";
-import { afterSignIn, appBase, clearEmailCookie, clearStateCookie, emailCookieName, names, readCookie, sameOriginPost, setTokenCookies } from "@/lib/auth-cookies";
+import { afterSignIn, appBase, clearEmailCookie, clearStateCookie, emailCookieName, names, readCookie, sameOriginPost, setSignedInHint, setTokenCookies } from "@/lib/auth-cookies";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +29,7 @@ export async function POST(req: Request) {
 
   const res = NextResponse.redirect(new URL(afterSignIn(cookies), base), 303);
   setTokenCookies(res, pair);
+  setSignedInHint(res, pair.refreshExpiresAt);
   clearStateCookie(res);
   clearEmailCookie(res);
   res.headers.set("cache-control", "no-store");

@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { CREDIT_PACKS, rupees, publicConfig as config } from "@/lib/public-config";
-import { currentUserId } from "@/lib/session";
 import ToolPrices from "@/components/ToolPrices";
 
 export const metadata = {
@@ -9,8 +8,7 @@ export const metadata = {
   alternates: { canonical: "/pricing" },
 };
 
-export default async function Pricing() {
-  const signedIn = Boolean(await currentUserId());
+export default function Pricing() {
   const combo = CREDIT_PACKS.find((p) => p.id === "combo");
   return (
     <main>
@@ -19,12 +17,12 @@ export default async function Pricing() {
         <section>
           <div className="h5-sh"><div><h2>Amazon listing reports</h2></div><Link className="btn2" href="/amazon-listing-checker">About the listing checker</Link></div>
           <p className="muted">The listing score is free. 1 ASIN credit unlocks 1 full report.</p>
-          <ToolPrices tool="amazon" signedIn={signedIn} />
+          <ToolPrices tool="amazon" />
         </section>
         <section>
           <div className="h5-sh"><div><h2>FSSAI label checks</h2></div><Link className="btn2" href="/fssai-label-checker">About the label checker</Link></div>
           <p className="muted">1 label check credit runs 1 label check.</p>
-          <ToolPrices tool="fssai" signedIn={signedIn} />
+          <ToolPrices tool="fssai" />
         </section>
         {combo && config.billingEnabled && <p className="muted small">Need both? One ASIN report and one label check together cost {rupees(combo.pricePaise)}. <Link href="/app/billing?cart=combo:1#buy">Buy both</Link></p>}
         {!config.billingEnabled && <p className="muted">Online payments are opening soon. Until then, full reports are free after sign-in.</p>}

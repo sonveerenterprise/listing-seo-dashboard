@@ -2,7 +2,7 @@
 // POST only, same-origin only (a cross-site form can't sign the user out).
 import { NextResponse } from "next/server";
 import { coreAuth } from "@/core";
-import { appBase, clearTokenCookies, names, readCookie } from "@/lib/auth-cookies";
+import { appBase, clearTokenCookies, names, readCookie, setSignedInHint } from "@/lib/auth-cookies";
 
 export const dynamic = "force-dynamic";
 
@@ -15,5 +15,6 @@ export async function POST(req: Request) {
   if (rt && process.env.CORE_URL) await coreAuth.logout(rt).catch(() => {});
   const res = NextResponse.redirect(new URL("/", base), 303);
   clearTokenCookies(res);
+  setSignedInHint(res, null);
   return res;
 }
