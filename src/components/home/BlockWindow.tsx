@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import type { StaticImageData } from "next/image";
-import { canDraw, STAGE } from "./can-draw";
+import { canDraw, quiet, STAGE } from "./can-draw";
 import type { Stage } from "./kit";
 
 /** A dark window with one tool's named blocks: a picture first, then 3D on computers with a mouse (live). */
@@ -16,13 +16,15 @@ export default function BlockWindow({ tool, still, alt, live = false }: { tool: 
     async function start() {
       if (started || !wide.matches || stop.signal.aborted) return;
       started = true;
-      if (!canDraw()) return;
+      await quiet(stop.signal);
+      if (stop.signal.aborted || !canDraw()) return;
       try {
         const { startHero } = await import("./hero");
         await document.fonts.ready;
         if (stop.signal.aborted) return;
-        const s = await startHero(el!, canvas!, stop.signal, tool);
-        if (stop.signal.aborted) return s.dispose();
+        const picture = () => { cancelAnimationFrame(frame); stage?.dispose(); stage = undefined; el!.classList.remove("on"); };
+        const s = await startHero(el!, canvas!, stop.signal, picture, tool);
+        if (!s || stop.signal.aborted) return s?.dispose();
         stage = s;
         const loop = (now: number) => { frame = requestAnimationFrame(loop); s.tick(now, scrollY); };
         frame = requestAnimationFrame(loop);
@@ -36,7 +38,7 @@ export default function BlockWindow({ tool, still, alt, live = false }: { tool: 
   }, [live, tool]);
 
   return (
-    <div className="hs-win" ref={win}>
+    <div className="hs-win" ref={win} style={{ backgroundImage: `url("${still.blurDataURL}")` }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed */}
       <img src={still.src} width={still.width} height={still.height} alt={alt} fetchPriority="high" />
       {live && <><canvas aria-hidden="true" /><span className="hint" aria-hidden="true">Click to scatter</span></>}

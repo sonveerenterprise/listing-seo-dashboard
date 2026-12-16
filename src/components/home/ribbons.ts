@@ -1,17 +1,18 @@
 // The two paper ribbons that run across the home page as it scrolls. The first one carries a report card.
 import * as THREE from "three";
-import { clamp, C, disposeScene, lerp, roomLight, smooth, type Stage } from "./kit";
+import { quiet } from "./can-draw";
+import { clamp, C, disposeScene, lerp, makeRenderer, roomLight, smooth, warmUp, type Stage } from "./kit";
 
 type Path = { w: number; flips: [number, number]; cols: [number, number]; d: number[][]; m: number[][] };
 
-export function startRibbons(canvas: HTMLCanvasElement, rider: HTMLElement, sections: { a: HTMLElement; b: HTMLElement }, signal: AbortSignal): Stage {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
+export async function startRibbons(canvas: HTMLCanvasElement, rider: HTMLElement, sections: { a: HTMLElement; b: HTMLElement }, signal: AbortSignal): Promise<Stage | null> {
+  const env = await roomLight();
+  await quiet(signal);
+  if (signal.aborted) return null;
+  const renderer = makeRenderer(canvas, 1.5, true);
   renderer.toneMapping = THREE.NeutralToneMapping;
   const scene = new THREE.Scene();
   const cam = new THREE.OrthographicCamera(0, innerWidth, 0, -innerHeight, -3000, 3000);
-  const env = roomLight(renderer, .04);
   const light = new THREE.DirectionalLight(0xffffff, 2.2); light.position.set(-.3, .7, 1);
   scene.add(light, new THREE.AmbientLight(0xffffff, .55));
 
@@ -66,13 +67,15 @@ export function startRibbons(canvas: HTMLCanvasElement, rider: HTMLElement, sect
     return r;
   });
   let VW = innerWidth, VH = innerHeight;
-  function resize() {
+  function size() {
     VW = innerWidth; VH = innerHeight;
     renderer.setSize(VW, VH, false);
     cam.left = 0; cam.right = VW; cam.top = 0; cam.bottom = -VH; cam.updateProjectionMatrix();
-    for (const r of list) r.rebuild();
   }
-  resize(); addEventListener('resize', resize, { signal });
+  size(); addEventListener('resize', () => { size(); for (const r of list) r.rebuild(); }, { signal });
+  const dispose = () => { env.dispose(); disposeScene(scene, renderer); };
+  await warmUp(renderer, scene, cam, null, signal);
+  if (signal.aborted) { dispose(); return null; }
   let wasVisible = true;
   return {
   tick(_now, sy) {
@@ -106,6 +109,6 @@ export function startRibbons(canvas: HTMLCanvasElement, rider: HTMLElement, sect
     if (any || wasVisible) renderer.render(scene, cam);
     wasVisible = any;
   },
-  dispose() { env.dispose(); disposeScene(scene, renderer); },
+  dispose,
   };
 }
