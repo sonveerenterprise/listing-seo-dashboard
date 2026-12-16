@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { publicConfig as config } from "@/lib/public-config";
 import { GUIDES, GROUPS } from "./data";
+import BlockWindow from "@/components/home/BlockWindow";
+import still from "@/components/shots/home-hero-wide.webp";
 
 export const metadata: Metadata = {
   title: `Guides: Amazon Listing SEO and FSSAI Labelling | ${config.appName}`,
@@ -14,22 +16,25 @@ export default function Guides() {
   return (
     <main>
       <div className="h5">
-        <section>
+        <section className="hs-head">
+          <div>
           <div className="eyebrow">Guides</div>
           <h1>Guides for Amazon sellers and food brands</h1>
           <p className="lead">Short, practical guides based on the same Amazon.in and FSSAI rules our checks use.</p>
+          </div>
+          <BlockWindow tool="amazon" still={still} alt="Blocks named after parts of an Amazon listing and an FSSAI food label" />
         </section>
         {(Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((g) => (
           <section key={g} className="h5-content">
             <div className="h5-sh"><div><h2>{GROUPS[g].name}</h2></div><Link className="btn2" href={GROUPS[g].tool.href}>{GROUPS[g].tool.label} →</Link></div>
-            <div className="h5-g3">
+            <ul className="hs-list">
               {GUIDES.filter((x) => x.group === g).map((x) => (
-                <Link key={x.slug} href={`/guides/${x.slug}`} className="card" style={{ padding: 18, display: "block", textDecoration: "none", color: "inherit" }}>
+                <li key={x.slug}><Link href={`/guides/${x.slug}`} className={x.group === "fssai" ? "f" : undefined}>
                   <h3>{x.title}</h3>
-                  <p className="muted small">{x.description}</p>
-                </Link>
+                  <p>{x.description}</p>
+                </Link></li>
               ))}
-            </div>
+            </ul>
           </section>
         ))}
       </div>

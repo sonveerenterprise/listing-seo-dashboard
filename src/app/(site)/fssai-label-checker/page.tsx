@@ -6,6 +6,9 @@ import FaqJsonLd from "@/components/FaqJsonLd";
 import { ToolJsonLd } from "@/components/SiteJsonLd";
 import ToolPrices from "@/components/ToolPrices";
 import ReportShots from "@/components/ReportShots";
+import BlockWindow from "@/components/home/BlockWindow";
+import EndCard from "@/components/home/EndCard";
+import still from "@/components/shots/blocks-fssai.webp";
 
 export const metadata: Metadata = {
   title: `FSSAI Label Checker: Check Before You Print | ${config.appName}`,
@@ -55,30 +58,31 @@ export default function FssaiLabelChecker() {
             <div className="eyebrow">FSSAI label compliance</div>
             <h1>FSSAI Label Checker: check your food label <span>before you print.</span></h1>
             <p className="lead">Upload photos of your food label and check it against the FSSAI Labelling and Display Regulations 2020. Get a rule-wise report with every missing declaration, wrong format, risky claim and the exact fix.</p>
-            <div className="h5-actions" style={{ marginTop: 22 }}>
+            <div className="h5-actions">
               <AuthLink className="cta" out="/login?tool=fssai" in="/app/labels">Check a label →</AuthLink>
               <Link className="btn2" href="/sample/label">See a sample report</Link>
             </div>
             <p className="fine">{price} per label check, including GST. Credit refunded automatically if a check fails.</p>
           </div>
-          <figure className="h5-preview card">
-            <div className="hd"><b>What every check covers</b><span className="pill">Rule-wise</span></div>
-            <ul className="seo-ticks">
-              <li>All mandatory declarations, Reg 5(1) to 5(14)</li>
-              <li>Label format: font heights and logo sizes</li>
-              <li>Ingredient order, QUID and additive names</li>
-              <li>Allergen &quot;Contains&quot; statement</li>
-              <li>Schedule-II warning boxes</li>
-              <li>Claims such as &quot;natural&quot;, &quot;sugar free&quot;, &quot;healthy&quot;</li>
-              <li>A prioritised fix list for your designer</li>
-            </ul>
-          </figure>
+          <BlockWindow tool="fssai" still={still} alt="White and light blue blocks named after parts of a food label, such as ingredients, allergens and net quantity" live />
+        </section>
+        <section className="hs-gets">
+          <h2>What every check covers</h2>
+          <ul className="seo-ticks">
+            <li>All mandatory declarations, Reg 5(1) to 5(14)</li>
+            <li>Label format: font heights and logo sizes</li>
+            <li>Ingredient order, QUID and additive names</li>
+            <li>Allergen &quot;Contains&quot; statement</li>
+            <li>Schedule-II warning boxes</li>
+            <li>Claims such as &quot;natural&quot;, &quot;sugar free&quot;, &quot;healthy&quot;</li>
+            <li>A prioritised fix list for your designer</li>
+          </ul>
         </section>
 
         <section className="h5-content">
           <div className="h5-sh"><div><div className="eyebrow">Sample report</div><h2>What the label report looks like</h2></div><p>Two sections from our example report for a fictional product. Your report follows the same layout.</p></div>
           <ReportShots tool="fssai" />
-          <div className="h5-actions" style={{ marginTop: 14 }}><Link className="btn2" href="/sample/label">Open the full sample report</Link></div>
+          <div className="h5-actions"><Link className="btn2" href="/sample/label">Open the full sample report</Link></div>
         </section>
 
         <section className="h5-content" id="checks">
@@ -88,7 +92,7 @@ export default function FssaiLabelChecker() {
             <thead><tr><th>Label element</th><th>Regulation</th><th>What the label needs</th></tr></thead>
             <tbody>{mandatory.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td className="nowrap">{b}</td><td>{c}</td></tr>)}</tbody>
           </table></div>
-          <p className="muted small" style={{ marginTop: 10 }}>Small packs (100 cm² or less) are exempt from some declarations, which must then appear on the outer pack. Amendments to the regulations apply from 1 July 2027 and the milk products logo from 1 July 2028; the checker tells you which text it applied. See the <Link href="/guides/fssai-nutrition-label-format">nutrition label format with an example</Link> and <Link href="/guides/fssai-labelling-changes-2027">what changes on 1 July 2027</Link>.</p>
+          <p className="muted small">Small packs (100 cm² or less) are exempt from some declarations, which must then appear on the outer pack. Amendments to the regulations apply from 1 July 2027 and the milk products logo from 1 July 2028; the checker tells you which text it applied. See the <Link href="/guides/fssai-nutrition-label-format">nutrition label format with an example</Link> and <Link href="/guides/fssai-labelling-changes-2027">what changes on 1 July 2027</Link>.</p>
         </section>
 
         <section className="h5-content">
@@ -122,7 +126,7 @@ export default function FssaiLabelChecker() {
               <tbody><tr><td>Up to 100 cm²</td><td>6 mm</td></tr><tr><td>100 to 500 cm²</td><td>8 mm</td></tr><tr><td>500 to 2,500 cm²</td><td>12 mm</td></tr><tr><td>Over 2,500 cm²</td><td>16 mm</td></tr></tbody>
             </table><p className="muted small">Reg 5(4)(c). Same sizes for the non-veg logo.</p></div>
           </div>
-          <p className="muted small" style={{ marginTop: 10 }}>To work out your PDP area, see <Link href="/guides/fssai-label-font-size">FSSAI font size and veg logo size, with worked examples</Link>.</p>
+          <p className="muted small">To work out your PDP area, see <Link href="/guides/fssai-label-font-size">FSSAI font size and veg logo size, with worked examples</Link>.</p>
         </section>
 
         <section className="h5-content">
@@ -163,12 +167,7 @@ export default function FssaiLabelChecker() {
           {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
         </section>
 
-        <section className="h5-content">
-          <div className="card h5-cta">
-            <div><div className="eyebrow">Before your next print run</div><h2>Check your food label against the FSSAI rules.</h2><p>{price} per check, including GST.</p></div>
-            <AuthLink className="cta" out="/login?tool=fssai" in="/app/labels">Check a label →</AuthLink>
-          </div>
-        </section>
+        <EndCard small="Before your next print run" title="Check your food label against the FSSAI rules." text={`${price} per check, including GST.`}><AuthLink className="cta" out="/login?tool=fssai" in="/app/labels">Check a label →</AuthLink></EndCard>
       </div>
     </main>
   );

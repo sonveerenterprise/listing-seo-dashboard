@@ -11,10 +11,9 @@ export const BIZ = {
 export const POLICY_UPDATED = "16 December 2026";
 export function LegalPage({ title, children, short = false, updated = BIZ.updated }: { title: string; children: React.ReactNode; short?: boolean; updated?: string }) {
   return (
-    <main className="wrap section legal" style={{ maxWidth: 780 }}>
-      <h1>{title}</h1>
-      <p className="muted">Last updated {updated}. Operated by {BIZ.name}{short ? "" : `, ${BIZ.address}`}.</p>
-      {children}
+    <main className="h5">
+      <section className="hs-head"><div><h1>{title}</h1><p className="lead">Last updated {updated}. Operated by {BIZ.name}{short ? "" : `, ${BIZ.address}`}.</p></div></section>
+      <div className="hs-text">{children}</div>
     </main>
   );
 }

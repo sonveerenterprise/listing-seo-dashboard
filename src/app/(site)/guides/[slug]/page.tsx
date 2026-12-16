@@ -5,6 +5,7 @@ import { publicConfig as config } from "@/lib/public-config";
 import FaqJsonLd from "@/components/FaqJsonLd";
 import { GuideJsonLd } from "@/components/SiteJsonLd";
 import { GUIDES, GROUPS, guideBySlug } from "../data";
+import EndCard from "@/components/home/EndCard";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -33,14 +34,16 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       <GuideJsonLd path={`/guides/${g.slug}`} title={g.title} description={g.description} updated={g.updated} image={g.sections.find((s) => s.figure)?.figure?.src} />
       {g.faqs.length > 0 && <FaqJsonLd items={g.faqs} />}
       <div className="h5">
-        <article className="h5-copy">
-          <p className="small muted"><Link href="/">Home</Link> · <Link href="/guides">Guides</Link> · {group.name}</p>
+        <article className="hs-rows">
+          <header>
+          <p className="crumb"><Link href="/">Home</Link> · <Link href="/guides">Guides</Link> · {group.name}</p>
           <h1>{g.title}</h1>
           <p className="small muted">Updated {g.updated}</p>
           <p className="lead">{g.intro}</p>
+          </header>
           {g.sections.map((s) => (
             <section key={s.h}>
-              <h2 style={{ marginTop: 28 }}>{s.h}</h2>
+              <h2>{s.h}</h2>
               {s.p?.map((t) => <p key={t}>{t}</p>)}
               {s.figure && (
                 <figure className="h5-fig">
@@ -60,30 +63,25 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           ))}
           {g.faqs.length > 0 && (
             <section className="h5-faq">
-              <h2 style={{ marginTop: 28 }}>Questions</h2>
+              <h2>Questions</h2>
               {g.faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
             </section>
           )}
           {g.sources && (
             <section>
-              <h2 style={{ marginTop: 28 }}>Official sources</h2>
+              <h2>Official sources</h2>
               <ul className="seo-ticks">{g.sources.map((x) => <li key={x.href}><a href={x.href} target="_blank" rel="noopener noreferrer">{x.label}</a></li>)}</ul>
             </section>
           )}
-          <p className="small muted" style={{ marginTop: 24 }}>Summary for guidance only, not legal advice. Amazon policies and FSSAI notifications prevail.</p>
+          <p className="note">Summary for guidance only, not legal advice. Amazon policies and FSSAI notifications prevail.</p>
         </article>
-        <section className="h5-content">
-          <div className="card h5-cta">
-            <div><h2>{g.group === "amazon" ? "See how your listing scores." : "Check your label against these rules."}</h2></div>
-            <Link className="cta" href={group.tool.href}>{group.tool.label} →</Link>
-          </div>
-        </section>
         {more.length > 0 && (
           <section className="h5-content">
-            <h2>More {group.name.toLowerCase()} guides</h2>
-            <ul className="seo-ticks">{more.map((x) => <li key={x.slug}><Link href={`/guides/${x.slug}`}>{x.title}</Link></li>)}</ul>
+            <div className="h5-sh"><h2>More {group.name} guides</h2></div>
+            <ul className="hs-list">{more.map((x) => <li key={x.slug}><Link href={`/guides/${x.slug}`} className={x.group === "fssai" ? "f" : undefined}>{x.title}</Link></li>)}</ul>
           </section>
         )}
+        <EndCard title={g.group === "amazon" ? "See how your listing scores." : "Check your label against these rules."}><Link className="cta" href={group.tool.href}>{group.tool.label} →</Link></EndCard>
       </div>
     </main>
   );

@@ -4,6 +4,9 @@ import { publicConfig as config, CREDIT_PACKS, rupees } from "@/lib/public-confi
 import { showcase } from "@/components/showcase-data";
 import PublicSearch from "@/components/PublicSearch";
 import FaqJsonLd from "@/components/FaqJsonLd";
+import BlockWindow from "@/components/home/BlockWindow";
+import EndCard from "@/components/home/EndCard";
+import still from "@/components/shots/blocks-amazon.webp";
 
 export const metadata: Metadata = {
   title: `Amazon Listing Optimization Tool for India | ${config.appName}`,
@@ -48,16 +51,17 @@ export default async function AmazonListingOptimization() {
             <div className="h5-actions"><Link className="btn2" href="/sample">See a sample report</Link><Link className="btn2" href="/amazon-listing-checker#pricing">Pricing</Link></div>
             <p className="fine"><Link href="/amazon-listing-checker">Free score</Link> for any ASIN. Full report {price} per ASIN, including GST.</p>
           </div>
-          <figure className="h5-preview card">
-            <div className="hd"><b>What the report gives you</b><span className="pill">Per ASIN</span></div>
-            <ul className="seo-ticks">
-              <li>A listing score with a breakdown</li>
-              <li>Priority findings, most important first</li>
-              <li>Keyword coverage and missing search terms</li>
-              <li>Category style guide and formatting checks</li>
-              <li>Paste-ready title, bullets and description</li>
-            </ul>
-          </figure>
+          <BlockWindow tool="amazon" still={still} alt="Orange and dark blocks named after parts of an Amazon listing, such as product title, bullet points and keywords" live />
+        </section>
+        <section className="hs-gets">
+          <h2>What the report gives you</h2>
+          <ul className="seo-ticks">
+            <li>A listing score with a breakdown</li>
+            <li>Priority findings, most important first</li>
+            <li>Keyword coverage and missing search terms</li>
+            <li>Category style guide and formatting checks</li>
+            <li>Paste-ready title, bullets and description</li>
+          </ul>
         </section>
 
         <section className="h5-content">
@@ -66,7 +70,7 @@ export default async function AmazonListingOptimization() {
             <thead><tr><th>Listing factor</th><th>What a well-optimized listing does</th></tr></thead>
             <tbody>{factors.map(([a, b]) => <tr key={a}><td className="nowrap"><b>{a}</b></td><td>{b}</td></tr>)}</tbody>
           </table></div>
-          <p className="muted small" style={{ marginTop: 10 }}>Sales history, price, reviews, stock and advertising also influence ranking. A clear, compliant listing helps every one of them convert better.</p>
+          <p className="muted small">Sales history, price, reviews, stock and advertising also influence ranking. A clear, compliant listing helps every one of them convert better.</p>
         </section>
 
         <section className="h5-content">
@@ -91,12 +95,7 @@ export default async function AmazonListingOptimization() {
           {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
         </section>
 
-        <section className="h5-content">
-          <div className="card h5-cta">
-            <div><div className="eyebrow">Start with the free score</div><h2>See how your listing scores today.</h2><p>Enter an ASIN and get a score for each part of the listing.</p></div>
-            <Link className="cta" href="/amazon-listing-checker">Free listing checker →</Link>
-          </div>
-        </section>
+        <EndCard small="Start with the free score" title="See how your listing scores today." text="Enter an ASIN and get a score for each part of the listing."><Link className="cta" href="/amazon-listing-checker">Free listing checker →</Link></EndCard>
       </div>
     </main>
   );
