@@ -98,7 +98,7 @@ export const LABEL_REPORT_CSS = `.lr,.lr *{box-sizing:border-box}.lr{margin:0;ba
 .lr .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.lr .brand{font-weight:900;color:#12345A;display:flex;gap:9px;align-items:center;font-size:17px}
 .lr .mark{width:30px;height:30px;border-radius:9px;background:#FF9900;display:grid;place-items:center;color:#182B3D}.lr .meta{font-size:12px;color:#64748B}
 .lr .hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0;border-radius:16px;overflow:hidden;background:#fff;border:1px solid #E3EAF2;margin-bottom:14px}
-.lr .hl{padding:24px;background:linear-gradient(120deg,#12345A,#1C5D91);color:#fff}.lr .hl h1{font-size:23px;line-height:1.25;margin:6px 0 10px}.lr .hl .sum{color:#D5E5F2;margin:0 0 12px}
+.lr .hl{padding:24px;background:linear-gradient(120deg,#12345A,#1C5D91);color:#fff}.lr .hl h1,.lr .hl h2{font-size:23px;line-height:1.25;margin:6px 0 10px}.lr .hl .sum{color:#D5E5F2;margin:0 0 12px}
 .lr .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;font-weight:800;color:#9ED1FB}
 .lr .tags{display:flex;gap:8px;flex-wrap:wrap}.lr .tag{font-family:inherit;font-size:11px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:4px 10px;color:#E6F0F8}
 .lr .hl .pill{background:#fff!important}

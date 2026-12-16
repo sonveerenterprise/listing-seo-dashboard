@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 import { publicConfig as config, CREDIT_PACKS, rupees } from "@/lib/public-config";
 import { currentUserId } from "@/lib/session";
 import FaqJsonLd from "@/components/FaqJsonLd";
+import { ToolJsonLd } from "@/components/SiteJsonLd";
 import ToolPrices from "@/components/ToolPrices";
 
 export const metadata: Metadata = {
-  title: `FSSAI Label Checker: Labelling and Display Regulations 2020 | ${config.appName}`,
-  description: "Check your food label against the FSSAI Labelling and Display Regulations 2020. Upload label photos and get a rule-wise report: mandatory declarations, label format, allergens, claims and a fix list.",
+  title: `FSSAI Label Checker: Check Before You Print | ${config.appName}`,
+  description: "Upload label photos and check them against the FSSAI Labelling and Display Regulations 2020. Get missing declarations, risky claims and a fix list.",
   alternates: { canonical: "/fssai-label-checker" },
   robots: { index: true, follow: true },
   openGraph: { type: "website", images: ["/opengraph-image"], title: `FSSAI Label Checker | ${config.appName}`, description: "Rule-wise FSSAI label compliance check from your label photos, with a fix list for your designer." },
@@ -47,6 +48,7 @@ export default async function FssaiLabelChecker() {
   const start = userId ? "/app/labels" : "/login?tool=fssai";
   return (
     <main>
+      <ToolJsonLd tool="fssai" description="Checks food label photos against the FSSAI labelling rules and returns a fix list." />
       <FaqJsonLd items={faqs} />
       <div className="h5">
         <section className="h5-hero">

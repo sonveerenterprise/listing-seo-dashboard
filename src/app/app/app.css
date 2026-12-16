@@ -219,7 +219,7 @@ svg.i.flip{transform:rotate(180deg)}
 .lx .rp-wrap{margin:0 auto;max-width:1180px;padding:28px 26px 72px}
 .lx .rp{min-width:0}
 .lx .rp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:17px;flex-wrap:wrap}
-.lx .rp-top h2{font-size:23px;letter-spacing:-.45px;margin:5px 0 0;color:#15283B}
+.lx .rp-top h1,.lx .rp-top h2{font-size:23px;letter-spacing:-.45px;margin:5px 0 0;color:#15283B}
 .lx .rp-top p{margin:8px 0 0;color:var(--mut);font-size:13px}
 .lx .rp-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .lx .rp-acts .btn2,.lx .rp-acts .btn{padding:7px 11px;font-size:12px;display:inline-flex;gap:6px;align-items:center}

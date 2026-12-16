@@ -27,7 +27,7 @@ export default async function Sample({ searchParams }: { searchParams: Promise<{
       <div className="lx-body rp-wrap">
         <ReportWorkspace
           reportId="sample" sections={r.sections} initialTab={tab as Tab} downloadable={false} appName={config.appName}
-          title="Sample listing report" desc="A real full report: exactly what you get for 1 credit."
+          title="Sample Amazon listing report" desc="A real full report: exactly what you get for 1 credit."
           product={{ image: r.product?.image, title: r.product?.title || r.label, asin: r.asin, brand: r.product?.brand, marketplace: r.marketplace, date: dateIST(r.createdAt) }}
           action={<Link className="btn" href="/login?tool=amazon">Analyze your ASIN</Link>}
         />
