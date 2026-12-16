@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { publicConfig as config } from "@/lib/public-config";
 import FaqJsonLd from "@/components/FaqJsonLd";
+import { GuideJsonLd } from "@/components/SiteJsonLd";
 import { GUIDES, GROUPS, guideBySlug } from "../data";
 
 export const dynamicParams = false;
@@ -29,10 +30,11 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const more = GUIDES.filter((x) => x.group === g.group && x.slug !== g.slug);
   return (
     <main>
+      <GuideJsonLd path={`/guides/${g.slug}`} title={g.title} description={g.description} updated={g.updated} image={g.sections.find((s) => s.figure)?.figure?.src} />
       {g.faqs.length > 0 && <FaqJsonLd items={g.faqs} />}
       <div className="h5">
         <article className="h5-copy">
-          <p className="small muted"><Link href="/guides">Guides</Link> · {group.name}</p>
+          <p className="small muted"><Link href="/">Home</Link> · <Link href="/guides">Guides</Link> · {group.name}</p>
           <h1>{g.title}</h1>
           <p className="small muted">Updated {g.updated}</p>
           <p className="lead">{g.intro}</p>
@@ -40,6 +42,13 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
             <section key={s.h}>
               <h2 style={{ marginTop: 28 }}>{s.h}</h2>
               {s.p?.map((t) => <p key={t}>{t}</p>)}
+              {s.figure && (
+                <figure className="h5-fig">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- small static SVG, nothing to optimise */}
+                  <img src={s.figure.src} width={s.figure.width} height={s.figure.height} alt={s.figure.alt} loading="lazy" />
+                  <figcaption>{s.figure.caption}</figcaption>
+                </figure>
+              )}
               {s.list && <ul className="seo-ticks">{s.list.map((t) => <li key={t}>{t}</li>)}</ul>}
               {s.table && (
                 <div className="card tw"><table className="simple">

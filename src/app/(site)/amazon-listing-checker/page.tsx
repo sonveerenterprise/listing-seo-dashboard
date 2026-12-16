@@ -5,6 +5,7 @@ import { currentUserId } from "@/lib/session";
 import { showcase } from "@/components/showcase-data";
 import PublicSearch from "@/components/PublicSearch";
 import FaqJsonLd from "@/components/FaqJsonLd";
+import { TOOLS } from "@/components/tool";
 import { ToolJsonLd } from "@/components/SiteJsonLd";
 import LiveStrip from "@/components/LiveStrip";
 import AutoRefresh from "@/components/AutoRefresh";
@@ -48,7 +49,7 @@ const bands: [string, string, string, string][] = [
 ];
 
 const faqs: [string, string][] = [
-  ["Is the Amazon listing checker really free?", "Yes. The listing score and its meters are free, and no card is needed. You sign in with Google or an email code so your checks are saved. A daily limit applies, and checking the same ASIN again within 24 hours shows the saved result."],
+  ["Is the Amazon Listing Analyzer really free?", "Yes. The listing score and its meters are free, and no card is needed. You sign in with Google or an email code so your checks are saved. A daily limit applies, and checking the same ASIN again within 24 hours shows the saved result."],
   ["Can I check a competitor's listing?", "Yes. Enter any ASIN that has a public product page on a supported marketplace. The checker only reads what Amazon shows publicly and never changes a listing."],
   ["Where do I find the ASIN?", "It is the 10-character code after /dp/ in the product page address. It also appears under Product details on the page and beside the product in Seller Central."],
   ["Why is the full report score different from the free score?", "They measure different things. The free score uses quick rule checks on the basics. The full report also reviews keywords, what the images show, claims, A+ content and conflicting facts, so it often finds problems the free check can't see, and its score can be lower."],
@@ -68,7 +69,7 @@ export default async function AmazonListingChecker() {
       <div className="h5">
         <section className="h5-hero">
           <div>
-            <div className="eyebrow">Free Amazon listing checker</div>
+            <div className="eyebrow">{TOOLS.amazon.name}</div>
             <h1>Check any Amazon listing <span>free.</span></h1>
             <p className="lead">Enter an ASIN to get a listing score out of 100, with a separate meter for the title, bullets, description, images and risky claims.</p>
             <div className="h5-check" id="check"><PublicSearch signedIn={Boolean(userId)} asinLookup={data.asinLookup} login="/login?tool=amazon" /></div>
@@ -119,7 +120,7 @@ export default async function AmazonListingChecker() {
         <section className="h5-content">
           <div className="h5-sh"><div><div className="eyebrow">Free or full</div><h2>Free score and full report compared</h2></div><p>The free score shows where a listing is weak. The full report shows what to change.</p></div>
           <div className="card tw"><table className="simple">
-            <thead><tr><th></th><th>Free score</th><th>Full report, {price} per ASIN</th></tr></thead>
+            <thead><tr><th>Area</th><th>Free score</th><th>Full report, {price} per ASIN</th></tr></thead>
             <tbody>{compare.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody>
           </table></div>
           <div className="h5-actions" style={{ marginTop: 14 }}><Link className="btn2" href="/sample">See a sample full report</Link><Link className="btn2" href="/amazon-listing-optimization">How to optimize a listing</Link></div>
@@ -131,7 +132,7 @@ export default async function AmazonListingChecker() {
         </section>
 
         <section className="h5-content h5-faq">
-          <div className="h5-sh"><div><div className="eyebrow">Questions</div><h2>Amazon listing checker questions</h2></div></div>
+          <div className="h5-sh"><div><div className="eyebrow">Questions</div><h2>Amazon Listing Analyzer questions</h2></div></div>
           {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
         </section>
 
