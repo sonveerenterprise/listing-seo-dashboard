@@ -562,17 +562,18 @@ export const GUIDES: Guide[] = [
     group: "fssai",
     title: "Upcoming FSSAI labelling changes: what to update before 1 July 2027",
     metaTitle: "FSSAI Labelling Changes from 1 July 2027",
-    description: "FSSAI labelling rules that start on 1 July 2027: nutrition exemptions, sweetener warnings, coffee-chicory, small packs and bulk packs.",
+    description: "FSSAI labelling rules that start on 1 July 2027: vegan logo, sweetener warnings, coffee-chicory, nutrition exemptions, small and bulk packs.",
     updated: "16 December 2026",
-    intro: "Amendments to the FSSAI labelling rules apply from 1 July 2027. Most retail labels need only small changes or none. The brands most affected sell coffee-chicory mixes, foods with aspartame or acesulfame potassium, supplements, or food in bulk packs. A new logo for milk products follows on 1 July 2028.",
+    intro: "Amendments to the FSSAI labelling rules apply from 1 July 2027. Most retail labels need only small changes or none. The brands most affected sell vegan foods, coffee-chicory mixes, foods with aspartame or acesulfame potassium, supplements, or food in bulk packs. A new logo for milk products follows on 1 July 2028.",
     sections: [
       {
         h: "Who needs to act",
-        p: ["Find your product or pack type. Sch. means a Schedule of the regulations."],
+        p: ["Find your product or pack type. Rules are from the Labelling and Display Regulations, 2020 unless another regulation is named. Sch. means a Schedule."],
         table: {
           head: ["If you sell", "What changes on 1 July 2027", "Rule"],
           rows: [
             ["Coffee-chicory mixture", "The coffee and chicory percentages must be on the front of pack, in the new wording", "Sch. II, 2.2"],
+            ["Approved vegan food", "The vegan logo must follow a new specification with set dimensions and colour", "Vegan Foods Regulations, 2022, Reg 4(2)"],
             ["Foods or table-top sweeteners with acesulfame potassium", "The warning says \"pregnant or lactating mothers\" instead of \"pregnant and lactating mothers\"", "Sch. II, 1(3) and 1(4)"],
             ["Foods or table-top sweeteners with aspartame and acesulfame potassium together", "One combined warning covers the salt, admixture or combination", "Sch. II, 1(3) and 1(4)"],
             ["Foods with a mixture of sweeteners", "The same information doesn't have to be repeated for each sweetener", "Sch. II, 1(4)"],
@@ -591,6 +592,18 @@ export const GUIDES: Guide[] = [
         p: [
           "The front of pack must carry: \"COFFEE BLENDED WITH CHICORY. THIS MIXTURE CONTAINS COFFEE … PERCENT, CHICORY … PERCENT\".",
           "Instant mixes use: \"INSTANT COFFEE-CHICORY MIXTURE MADE FROM BLENDS OF COFFEE AND CHICORY\", followed by the two percentages. Both can use the short form \"COFFEE …%, CHICORY …%\" on one line.",
+        ],
+      },
+      {
+        h: "Vegan foods: new logo specification",
+        p: ["This change is in the Vegan Foods Regulations, 2022, not the labelling regulations. From 1 July 2027, the logo on every approved vegan pack must follow the new specification in Reg 4(2)."],
+        list: [
+          "The logo is a green square with a \"V\", a small plant and the word \"VEGAN\".",
+          "The outer square is 15 × 15 mm. The V is 10 mm wide and 7 mm high. The word \"VEGAN\" is 7 mm wide and 2 mm high.",
+          "The green is C60 M0 Y89 K0.",
+          "The regulation gives one set of dimensions, not a table by pack size. If 15 mm doesn't fit your pack, ask FSSAI before you scale the logo.",
+          "Use the logo only after FSSAI approves the product as vegan.",
+          "Imported vegan food has an earlier date: from 1 April 2027, the exporting country's certificate must be in Form-I (Reg 5(3)).",
         ],
       },
       {
@@ -653,11 +666,13 @@ export const GUIDES: Guide[] = [
     ],
     faqs: [
       ["When do the new FSSAI labelling rules start?", "The current amendments apply from 1 July 2027. The logo for milk and milk products applies from 1 July 2028."],
-      ["Do all food brands need new labels by July 2027?", "No. The amendments cover specific products and pack types, such as coffee-chicory mixes, certain sweeteners, supplements and non-retail containers. Other labels that already meet the 2020 regulations aren't affected by them."],
-      ["Can I sell stock with the old label after 1 July 2027?", "The compendium gives the start date but doesn't set out a rule for old stock. Check FSSAI's directions, or ask your regulatory consultant, before you rely on selling it."],
+      ["Do all food brands need new labels by July 2027?", "No. The amendments cover specific products and pack types, such as vegan foods, coffee-chicory mixes, certain sweeteners, supplements and non-retail containers. Other labels that already meet the 2020 regulations aren't affected by them."],
+      ["Does a vegan product need the green veg logo too?", "The Vegan Foods Regulations, 2022 exempt vegan foods from the clause that requires the green vegetarian symbol (Reg 4(3)). An approved vegan pack carries the vegan logo, and the other labelling rules still apply."],
+      ["Can I sell stock with the old label after 1 July 2027?", "The labelling compendium gives the start date but doesn't set out a rule for old stock. Check FSSAI's directions, or ask your regulatory consultant, before you rely on selling it."],
     ],
     sources: [
       FSSAI_LABELLING,
+      { label: "FSSAI compendium: Vegan Foods Regulations, 2022, Version I, 26 October 2026 (PDF)", href: "https://www.fssai.gov.in/docs/food-law/regulations/Compendium-Vegan%20Foods(I).pdf" },
       { label: "FSSAI compendium of 4 January 2022, with the 1 July 2022 compliance date (PDF)", href: "https://www.fssai.gov.in/upload/uploadfiles/files/Compendium_Labelling_Display_04_01_2022.pdf" },
     ],
   },
