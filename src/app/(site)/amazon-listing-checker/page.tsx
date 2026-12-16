@@ -10,6 +10,7 @@ import { ToolJsonLd } from "@/components/SiteJsonLd";
 import LiveStrip from "@/components/LiveStrip";
 import AutoRefresh from "@/components/AutoRefresh";
 import ToolPrices from "@/components/ToolPrices";
+import ReportShots from "@/components/ReportShots";
 
 export const dynamic = "force-dynamic";
 
@@ -123,7 +124,13 @@ export default async function AmazonListingChecker() {
             <thead><tr><th>Area</th><th>Free score</th><th>Full report, {price} per ASIN</th></tr></thead>
             <tbody>{compare.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody>
           </table></div>
-          <div className="h5-actions" style={{ marginTop: 14 }}><Link className="btn2" href="/sample">See a sample full report</Link><Link className="btn2" href="/amazon-listing-optimization">How to optimize a listing</Link></div>
+          <div className="h5-actions" style={{ marginTop: 14 }}><Link className="btn2" href="/amazon-listing-optimization">How to optimize a listing</Link></div>
+        </section>
+
+        <section className="h5-content">
+          <div className="h5-sh"><div><div className="eyebrow">Sample report</div><h2>What the full report looks like</h2></div><p>Two sections from a real full report. These are in the paid report, not the free score.</p></div>
+          <ReportShots tool="amazon" />
+          <div className="h5-actions" style={{ marginTop: 14 }}><Link className="btn2" href="/sample">Open the full sample report</Link></div>
         </section>
 
         <section id="pricing">
