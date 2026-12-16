@@ -16,12 +16,12 @@ export default function SampleLabel() {
   return (
     <div className="lx lx-public">
       <div className="lx-body rp-wrap">
-        <ReportTop eyebrow={`${config.appName} · FSSAI label check`} title="Sample FSSAI label report" desc="An example report for a fictional product. Your report follows this layout, based on the label photos you upload.">
+        <ReportTop eyebrow={`${config.appName} · FSSAI label check`} h1 title="Sample FSSAI label report" desc="An example report for a fictional product. Your report follows this layout, based on the label photos you upload.">
           <Link className="btn" href="/login?tool=fssai">Check your label</Link>
         </ReportTop>
         <style>{LABEL_REPORT_CSS}</style>
-        {/* Every value in the sections is HTML-escaped by labelReportSections. */}
-        <div className="lr lr-app" dangerouslySetInnerHTML={{ __html: labelReportSections(SAMPLE_LABEL, config.appName) }} />
+        {/* Every value in the sections is HTML-escaped by labelReportSections. The product name is an h2 here: the page title is the h1. */}
+        <div className="lr lr-app" dangerouslySetInnerHTML={{ __html: labelReportSections(SAMPLE_LABEL, config.appName).replace(/<(\/?)h1>/g, "<$1h2>") }} />
       </div>
     </div>
   );

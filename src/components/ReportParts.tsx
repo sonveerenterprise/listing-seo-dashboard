@@ -2,10 +2,12 @@ import { Thumb } from "./LxUi";
 
 /** Shared pieces of the report layout (sample report, full report and the score preview). Server-safe. */
 
-export function ReportTop({ eyebrow, title, desc, children }: { eyebrow: string; title: string; desc: string; children?: React.ReactNode }) {
+/** Report heading. h1 = the page has no other main heading (public samples). */
+export function ReportTop({ eyebrow, title, desc, h1 = false, children }: { eyebrow: string; title: string; desc: string; h1?: boolean; children?: React.ReactNode }) {
+  const H = h1 ? "h1" : "h2";
   return (
     <div className="rp-top">
-      <div><div className="eyebrow">{eyebrow}</div><h2>{title}</h2><p>{desc}</p></div>
+      <div><div className="eyebrow">{eyebrow}</div><H>{title}</H><p>{desc}</p></div>
       {children && <div className="rp-acts">{children}</div>}
     </div>
   );

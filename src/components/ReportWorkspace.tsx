@@ -58,7 +58,7 @@ export default function ReportWorkspace({ reportId, sections, initialTab = "over
 
   return (
     <div className="rp">
-      <ReportTop eyebrow={`${appName} · Listing analysis`} title={title} desc={desc}>
+      <ReportTop eyebrow={`${appName} · Listing analysis`} title={title} desc={desc} h1={reportId === "sample"}>
         <button className="btn2" onClick={print}>↓ Download PDF</button>
         {downloadable && <a className="btn2" href={`/api/reports/${reportId}/download`}>↓ Download HTML</a>}
         {action}

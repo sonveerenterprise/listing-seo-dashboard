@@ -5,7 +5,7 @@ import { GUIDES, GROUPS } from "./data";
 
 export const metadata: Metadata = {
   title: `Guides: Amazon Listing SEO and FSSAI Labelling | ${config.appName}`,
-  description: "Practical guides for Indian sellers: amazon.in listing limits, keyword indexing, competitor comparison, FSSAI label mistakes, e-commerce labelling rules and food label claims.",
+  description: "Practical guides for Indian sellers: Amazon.in listing limits, keyword indexing, FSSAI label mistakes, online selling rules and food claims.",
   alternates: { canonical: "/guides" },
   robots: { index: true, follow: true },
 };

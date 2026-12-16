@@ -27,6 +27,9 @@ export const securityRules = [
 const nextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  // Send the title, description and canonical inside <head> to every visitor. By default Next streams them into <body>
+  // on dynamic pages, where Google ignores a canonical.
+  htmlLimitedBots: /.*/,
   async headers() {
     return securityRules;
   },

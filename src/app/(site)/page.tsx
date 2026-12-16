@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { publicConfig as config, CREDIT_PACKS, rupees } from "@/lib/public-config";
 import { currentUserId } from "@/lib/session";
 import FaqJsonLd from "@/components/FaqJsonLd";
+import { OrganizationJsonLd } from "@/components/SiteJsonLd";
 import Icon from "@/components/Icon";
 import { TOOLS, type Tool } from "@/components/tool";
 import { GUIDES } from "./guides/data";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: `Amazon Listing Analyzer & FSSAI Label Checker | ${config.appName}`,
-  description: "Check an Amazon listing by ASIN and get a free score, or check a food label against the FSSAI labelling rules. Separate reports, separate credits, no subscription.",
+  description: "Get a free score for an Amazon listing by ASIN, or check a food label against the FSSAI labelling rules. Pay per report, no subscription.",
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
   openGraph: { type: "website", images: ["/opengraph-image"], title: `Amazon Listing Analyzer & FSSAI Label Checker | ${config.appName}`, description: "Check an Amazon listing by ASIN, or check a food label against the FSSAI rules." },
@@ -64,6 +65,7 @@ export default async function Home() {
   );
   return (
     <main>
+      <OrganizationJsonLd />
       <FaqJsonLd items={faqs} />
       <div className="h5">
         <section>

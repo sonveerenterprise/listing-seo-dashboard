@@ -9,8 +9,8 @@ import FaqJsonLd from "@/components/FaqJsonLd";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: `Amazon Listing Optimization and Amazon SEO Tool for India | ${config.appName}`,
-  description: "Optimize your Amazon listing for search and conversion. Enter an ASIN to audit the title, bullet points, keywords and listing rules, and get paste-ready fixes to help your product rank on Amazon.",
+  title: `Amazon Listing Optimization Tool for India | ${config.appName}`,
+  description: "Enter an ASIN to audit your title, bullets, keywords and listing rules, and get paste-ready fixes for your Amazon product page.",
   alternates: { canonical: "/amazon-listing-optimization" },
   robots: { index: true, follow: true },
   openGraph: { type: "website", images: ["/opengraph-image"], title: `Amazon Listing Optimization Tool | ${config.appName}`, description: "ASIN-based Amazon SEO audit with keyword gaps, rule checks and paste-ready fixes." },

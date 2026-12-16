@@ -5,6 +5,7 @@ import { currentUserId } from "@/lib/session";
 import { showcase } from "@/components/showcase-data";
 import PublicSearch from "@/components/PublicSearch";
 import FaqJsonLd from "@/components/FaqJsonLd";
+import { ToolJsonLd } from "@/components/SiteJsonLd";
 import LiveStrip from "@/components/LiveStrip";
 import AutoRefresh from "@/components/AutoRefresh";
 import ToolPrices from "@/components/ToolPrices";
@@ -61,6 +62,7 @@ export default async function AmazonListingChecker() {
   const [data, userId] = await Promise.all([showcase(), currentUserId()]);
   return (
     <main>
+      <ToolJsonLd tool="amazon" description="Scores an Amazon listing by ASIN, with a paid full report covering keyword gaps, competitors and paste-ready text." />
       <FaqJsonLd items={faqs} />
       <AutoRefresh seconds={60} />
       <div className="h5">

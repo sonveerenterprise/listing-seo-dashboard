@@ -4,7 +4,7 @@ import { currentUserId } from "@/lib/session";
 import ToolPrices from "@/components/ToolPrices";
 
 export const metadata = {
-  title: `Pricing: Amazon Listing Audits and FSSAI Label Checks | ${config.appName}`,
+  title: `Pricing: Amazon Listing and FSSAI Label Checks | ${config.appName}`,
   description: "Prices for full Amazon listing SEO audits and FSSAI label checks, paid per report in rupees including GST. No subscription.",
   alternates: { canonical: "/pricing" },
 };
