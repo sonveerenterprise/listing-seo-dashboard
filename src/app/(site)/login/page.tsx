@@ -3,6 +3,10 @@ import { cookies } from "next/headers";
 import { validUser } from "@/lib/session";
 import { emailCookieName } from "@/lib/auth-cookies";
 import { TOOLS, TOOL_COOKIE, toolOf } from "@/components/tool";
+import BlockWindow from "@/components/home/BlockWindow";
+import amazonStill from "@/components/shots/blocks-amazon.webp";
+import fssaiStill from "@/components/shots/blocks-fssai.webp";
+import bothStill from "@/components/shots/home-hero-wide.webp";
 export const metadata = {
   title: "Sign in | ListNX",
   description: "Sign in to ListNX to run Amazon listing audits and FSSAI label checks.",
@@ -35,7 +39,8 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const pending = jar.get(emailCookieName())?.value ?? ""; // already decoded by Next
   const codeStep = q.step === "code" && pending !== "";
   return (
-    <main className="wrap section login-box">
+    <main className="hs-login">
+      <div className="login-box">
       <h1>{tool ? TOOLS[tool].signIn : "Sign in or sign up"}</h1>
       <p className="muted">{tool ? TOOLS[tool].signInNote : "Save reports and run full analyses. New here? An account is created on first sign-in."}</p>
       {msg && <p className="error" role="alert">{msg}</p>}
@@ -71,6 +76,8 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <p className="muted small">No password needed. We&apos;ll email you a one-time code.</p>
         </>
       )}
+      </div>
+      <BlockWindow tool="amazon" still={tool ? { amazon: amazonStill, fssai: fssaiStill }[tool] : bothStill} alt="" />
     </main>
   );
 }

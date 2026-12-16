@@ -16,7 +16,7 @@ const walk = (dir: string): string[] =>
   });
 const files = walk(src);
 
-const PACKAGES = /^(react|react-dom|next|next\/[a-z/-]+|zod|node:[a-z]+)$/;
+const PACKAGES = /^(react|react-dom|next|next\/[a-z/-]+|zod|three|three\/addons\/[A-Za-z/]+\.js|node:[a-z]+)$/;
 const NON_LITERAL = "<non-literal dynamic import/require>";
 function importsOf(source: string): string[] {
   const out: string[] = [];

@@ -11,6 +11,9 @@ import LiveStrip from "@/components/LiveStrip";
 import AutoRefresh from "@/components/AutoRefresh";
 import ToolPrices from "@/components/ToolPrices";
 import ReportShots from "@/components/ReportShots";
+import BlockWindow from "@/components/home/BlockWindow";
+import EndCard from "@/components/home/EndCard";
+import still from "@/components/shots/blocks-amazon.webp";
 
 export const metadata: Metadata = {
   title: `Free Amazon Listing Checker: Score Any ASIN | ${config.appName}`,
@@ -74,15 +77,16 @@ export default async function AmazonListingChecker() {
             <div className="h5-check" id="check"><PublicSearch asinLookup={data.asinLookup} login="/login?tool=amazon" /></div>
             <p className="fine"><AuthText out="Free, no card needed. You'll sign in with Google or an email code to see the score." in="Free. No credit is used." /></p>
           </div>
-          <figure className="h5-preview card">
-            <div className="hd"><b>What you get free</b><span className="pill">Per ASIN</span></div>
-            <ul className="seo-ticks">
-              <li>An overall score out of 100</li>
-              <li>A meter for each part of the listing</li>
-              <li>Your own listing or a competitor&apos;s</li>
-              <li>Every check saved in your history</li>
-            </ul>
-          </figure>
+          <BlockWindow tool="amazon" still={still} alt="Orange and dark blocks named after parts of an Amazon listing, such as product title, bullet points and keywords" live />
+        </section>
+        <section className="hs-gets">
+          <h2>What you get free</h2>
+          <ul className="seo-ticks">
+            <li>An overall score out of 100</li>
+            <li>A meter for each part of the listing</li>
+            <li>Your own listing or a competitor&apos;s</li>
+            <li>Every check saved in your history</li>
+          </ul>
         </section>
       </div>
 
@@ -96,7 +100,7 @@ export default async function AmazonListingChecker() {
             <thead><tr><th>Meter</th><th>What is checked</th></tr></thead>
             <tbody>{meters.map(([a, b]) => <tr key={a}><td className="nowrap"><b>{a}</b></td><td>{b}</td></tr>)}</tbody>
           </table></div>
-          <p className="muted small" style={{ marginTop: 10 }}>See the exact limits in <Link href="/guides/amazon-in-listing-character-limits">Amazon.in listing character limits</Link>.</p>
+          <p className="muted small">See the exact limits in <Link href="/guides/amazon-in-listing-character-limits">Amazon.in listing character limits</Link>.</p>
         </section>
 
         <section className="h5-content">
@@ -142,13 +146,13 @@ export default async function AmazonListingChecker() {
             <thead><tr><th>Area</th><th>Free score</th><th>Full report, {price} per ASIN</th></tr></thead>
             <tbody>{compare.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody>
           </table></div>
-          <div className="h5-actions" style={{ marginTop: 14 }}><Link className="btn2" href="/amazon-listing-optimization">How to optimize a listing</Link></div>
+          <div className="h5-actions"><Link className="btn2" href="/amazon-listing-optimization">How to optimize a listing</Link></div>
         </section>
 
         <section className="h5-content">
           <div className="h5-sh"><div><div className="eyebrow">Sample report</div><h2>What the full report looks like</h2></div><p>Two sections from a real full report. These are in the paid report, not the free score.</p></div>
           <ReportShots tool="amazon" />
-          <div className="h5-actions" style={{ marginTop: 14 }}><Link className="btn2" href="/sample">Open the full sample report</Link></div>
+          <div className="h5-actions"><Link className="btn2" href="/sample">Open the full sample report</Link></div>
         </section>
 
         <section id="pricing">
@@ -161,12 +165,7 @@ export default async function AmazonListingChecker() {
           {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
         </section>
 
-        <section className="h5-content">
-          <div className="card h5-cta">
-            <div><h2>Check your first listing now.</h2><p>All you need is the ASIN.</p></div>
-            <a className="cta" href="#check">Check an ASIN →</a>
-          </div>
-        </section>
+        <EndCard title="Check your first listing now." text="All you need is the ASIN."><a className="cta" href="#check">Check an ASIN →</a></EndCard>
       </div>
     </main>
   );
