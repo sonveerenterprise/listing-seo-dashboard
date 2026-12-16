@@ -55,6 +55,12 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               {g.faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
             </section>
           )}
+          {g.sources && (
+            <section>
+              <h2 style={{ marginTop: 28 }}>Official sources</h2>
+              <ul className="seo-ticks">{g.sources.map((x) => <li key={x.href}><a href={x.href} target="_blank" rel="noopener noreferrer">{x.label}</a></li>)}</ul>
+            </section>
+          )}
           <p className="small muted" style={{ marginTop: 24 }}>Summary for guidance only, not legal advice. Amazon policies and FSSAI notifications prevail.</p>
         </article>
         <section className="h5-content">
