@@ -8,7 +8,7 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import type { NextResponse } from "next/server";
 import type { TokenPair } from "@/contract/api";
-import { TOOLS, TOOL_COOKIE, toolOf, type Tool } from "../components/tool.ts";
+import { SIGNED_IN_COOKIE, TOOLS, TOOL_COOKIE, toolOf, type Tool } from "../components/tool.ts";
 
 /** Refresh this long before the access token expires. */
 export const REFRESH_EARLY_MS = 120_000;
@@ -80,6 +80,11 @@ export function clearEmailCookie(res: CookieSink, secure = secureCookies()) {
  */
 export function setToolCookie(res: CookieSink, tool: Tool | undefined, secure = secureCookies()) {
   res.cookies.set(TOOL_COOKIE, tool ?? "", { httpOnly: false, sameSite: "lax", secure, path: "/", maxAge: tool ? 90 * 86_400 : 0 });
+}
+/** Sets or clears the display hint that a session exists (see SIGNED_IN_COOKIE). Goes with every change of the token cookies. */
+export function setSignedInHint(res: CookieSink, expiresAt: number | null, secure = secureCookies()) {
+  const maxAge = expiresAt === null ? 0 : Math.max(1, Math.floor((expiresAt - Date.now()) / 1000));
+  res.cookies.set(SIGNED_IN_COOKIE, expiresAt === null ? "" : "1", { httpOnly: false, sameSite: "lax", secure, path: "/", maxAge });
 }
 /** Where to go after sign-in: the tool's own page in the app, else the home page. Only fixed paths, never a URL from the request. */
 export const afterSignIn = (cookieHeader: string | null) => {

@@ -1,12 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { publicConfig as config, CREDIT_PACKS, rupees } from "@/lib/public-config";
-import { currentUserId } from "@/lib/session";
 import { showcase } from "@/components/showcase-data";
 import PublicSearch from "@/components/PublicSearch";
 import FaqJsonLd from "@/components/FaqJsonLd";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: `Amazon Listing Optimization Tool for India | ${config.appName}`,
@@ -37,7 +34,7 @@ const faqs: [string, string][] = [
 ];
 
 export default async function AmazonListingOptimization() {
-  const [data, userId] = await Promise.all([showcase(), currentUserId()]);
+  const data = await showcase();
   return (
     <main>
       <FaqJsonLd items={faqs} />
@@ -47,7 +44,7 @@ export default async function AmazonListingOptimization() {
             <div className="eyebrow">Amazon SEO tool</div>
             <h1>Amazon listing optimization that helps you <span>rank and convert.</span></h1>
             <p className="lead">Enter your ASIN to get a free listing score. The full Amazon SEO report checks your title, bullet points, keywords and category rules, and gives you paste-ready fixes.</p>
-            <div className="h5-check"><PublicSearch signedIn={Boolean(userId)} asinLookup={data.asinLookup} login="/login?tool=amazon" /></div>
+            <div className="h5-check"><PublicSearch asinLookup={data.asinLookup} login="/login?tool=amazon" /></div>
             <div className="h5-actions"><Link className="btn2" href="/sample">See a sample report</Link><Link className="btn2" href="/amazon-listing-checker#pricing">Pricing</Link></div>
             <p className="fine"><Link href="/amazon-listing-checker">Free score</Link> for any ASIN. Full report {price} per ASIN, including GST.</p>
           </div>

@@ -36,6 +36,12 @@ export function toolForPage(path: string, param?: string | null): Tool | undefin
 /** Remembers the tool last used (or signed in from). A display preference only: never used for access or prices. */
 export const TOOL_COOKIE = "ls_tool";
 
+/**
+ * "1" while signed in. Readable by the page, so public pages can be the same for everyone (and cached) and still show
+ * "Open app". A display hint only: access is decided by the httpOnly tokens, which the core verifies.
+ */
+export const SIGNED_IN_COOKIE = "ls_in";
+
 /** The packs for one tool, or all of them. */
 export function packsFor<P extends { credits: number; labelCredits?: number }>(packs: readonly P[], tool?: Tool): P[] {
   return packs.filter((p) => (tool === "amazon" ? !p.labelCredits : tool === "fssai" ? !p.credits : true));

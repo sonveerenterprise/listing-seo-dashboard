@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { publicConfig as config, CREDIT_PACKS, rupees } from "@/lib/public-config";
-import { currentUserId } from "@/lib/session";
+import { AuthText } from "@/components/signed-in";
 import { showcase } from "@/components/showcase-data";
 import PublicSearch from "@/components/PublicSearch";
 import FaqJsonLd from "@/components/FaqJsonLd";
@@ -11,8 +11,6 @@ import LiveStrip from "@/components/LiveStrip";
 import AutoRefresh from "@/components/AutoRefresh";
 import ToolPrices from "@/components/ToolPrices";
 import ReportShots from "@/components/ReportShots";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: `Free Amazon Listing Checker: Score Any ASIN | ${config.appName}`,
@@ -61,7 +59,7 @@ const faqs: [string, string][] = [
 ];
 
 export default async function AmazonListingChecker() {
-  const [data, userId] = await Promise.all([showcase(), currentUserId()]);
+  const data = await showcase();
   return (
     <main>
       <ToolJsonLd tool="amazon" description="Scores an Amazon listing by ASIN, with a paid full report covering keyword gaps, competitors and paste-ready text." />
@@ -71,10 +69,10 @@ export default async function AmazonListingChecker() {
         <section className="h5-hero">
           <div>
             <div className="eyebrow">{TOOLS.amazon.name}</div>
-            <h1>Check any Amazon listing <span>free.</span></h1>
+            <h1>Amazon Listing Checker: check any Amazon product listing <span>free.</span></h1>
             <p className="lead">Enter an ASIN to get a listing score out of 100, with a separate meter for the title, bullets, description, images and risky claims.</p>
-            <div className="h5-check" id="check"><PublicSearch signedIn={Boolean(userId)} asinLookup={data.asinLookup} login="/login?tool=amazon" /></div>
-            <p className="fine">{userId ? "Free. No credit is used." : "Free, no card needed. You'll sign in with Google or an email code to see the score."}</p>
+            <div className="h5-check" id="check"><PublicSearch asinLookup={data.asinLookup} login="/login?tool=amazon" /></div>
+            <p className="fine"><AuthText out="Free, no card needed. You'll sign in with Google or an email code to see the score." in="Free. No credit is used." /></p>
           </div>
           <figure className="h5-preview card">
             <div className="hd"><b>What you get free</b><span className="pill">Per ASIN</span></div>
@@ -93,12 +91,32 @@ export default async function AmazonListingChecker() {
       <div className="h5">
 
         <section className="h5-content" id="checks">
-          <div className="h5-sh"><div><div className="eyebrow">What it checks</div><h2>What the free listing score checks</h2></div><p>The same rules for every listing, so two scores can be compared.</p></div>
+          <div className="h5-sh"><div><div className="eyebrow">What it checks</div><h2>What the free Amazon listing score checks</h2></div><p>The same rules for every listing, so two scores can be compared.</p></div>
           <div className="card tw"><table className="simple">
             <thead><tr><th>Meter</th><th>What is checked</th></tr></thead>
             <tbody>{meters.map(([a, b]) => <tr key={a}><td className="nowrap"><b>{a}</b></td><td>{b}</td></tr>)}</tbody>
           </table></div>
           <p className="muted small" style={{ marginTop: 10 }}>See the exact limits in <Link href="/guides/amazon-in-listing-character-limits">Amazon.in listing character limits</Link>.</p>
+        </section>
+
+        <section className="h5-content">
+          <div className="h5-sh"><div><div className="eyebrow">Listing rules</div><h2>Amazon product listing rules for amazon.in</h2></div><p>The main title and bullet rules from Seller Central help.</p></div>
+          <div className="h5-copy">
+            <h3>Amazon product title guidelines</h3>
+            <p>A title that breaks a rule can be rewritten by Amazon or suppressed.</p>
+            <h4>What every title needs</h4>
+            <p>At least the brand and the product type. A good order is brand, flavour or style, product type, key attribute, colour, size or pack count.</p>
+            <h4>What to keep out of the title</h4>
+            <h5>Extra length</h5>
+            <p>The limit is 75 characters including spaces, for every product type except media.</p>
+            <h5>Banned characters and words</h5>
+            <h6>Characters</h6>
+            <p>Leave out ! $ ? _ {"{ }"} ^ ¬ and ¦. Symbols such as # or * are allowed only in a real context, like a model number.</p>
+            <h6>Words</h6>
+            <p>Leave out promotional phrases such as &quot;free shipping&quot; and subjective words such as &quot;best seller&quot;. Don&apos;t use any word more than twice, including the brand name.</p>
+            <h3>Amazon bullet point guidelines</h3>
+            <p>Use at least 3 bullets; 5 is the usual practice. Start each with a capital letter and leave out emojis, links, contact details, refund promises and ALL CAPS.</p>
+          </div>
         </section>
 
         <section className="h5-content">
@@ -110,7 +128,7 @@ export default async function AmazonListingChecker() {
         </section>
 
         <section>
-          <div className="h5-sh"><div><div className="eyebrow">How it works</div><h2>Check a listing in three steps</h2></div></div>
+          <div className="h5-sh"><div><div className="eyebrow">How it works</div><h2>Check an Amazon listing in three steps</h2></div></div>
           <div className="h5-steps">
             <div><div className="num">01</div><h3>Enter the ASIN</h3><p>Pick the marketplace and type the 10-character code from the product page.</p></div>
             <div><div className="num">02</div><h3>Sign in</h3><p>Use Google or an email code. There is no password to create.</p></div>
@@ -119,7 +137,7 @@ export default async function AmazonListingChecker() {
         </section>
 
         <section className="h5-content">
-          <div className="h5-sh"><div><div className="eyebrow">Free or full</div><h2>Free score and full report compared</h2></div><p>The free score shows where a listing is weak. The full report shows what to change.</p></div>
+          <div className="h5-sh"><div><div className="eyebrow">Free or full</div><h2>Free listing score and full report compared</h2></div><p>The free score shows where a listing is weak. The full report shows what to change.</p></div>
           <div className="card tw"><table className="simple">
             <thead><tr><th>Area</th><th>Free score</th><th>Full report, {price} per ASIN</th></tr></thead>
             <tbody>{compare.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody>
@@ -135,7 +153,7 @@ export default async function AmazonListingChecker() {
 
         <section id="pricing">
           <div className="h5-sh"><div><div className="eyebrow">Pricing</div><h2>Full report prices</h2></div><p>The score is free. Prices include 18% GST. No subscription, and credits don&apos;t expire.</p></div>
-          <ToolPrices tool="amazon" signedIn={Boolean(userId)} />
+          <ToolPrices tool="amazon" />
         </section>
 
         <section className="h5-content h5-faq">

@@ -1,14 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { publicConfig as config, CREDIT_PACKS, rupees } from "@/lib/public-config";
-import { currentUserId } from "@/lib/session";
+import { AuthLink } from "@/components/signed-in";
 import FaqJsonLd from "@/components/FaqJsonLd";
 import { OrganizationJsonLd } from "@/components/SiteJsonLd";
 import Icon from "@/components/Icon";
 import { TOOLS, type Tool } from "@/components/tool";
 import { GUIDES } from "./guides/data";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: `Amazon Listing Analyzer & FSSAI Label Checker | ${config.appName}`,
@@ -57,9 +55,7 @@ const faqs: [string, string][] = [
 ];
 
 /** Home: explains both tools for search and first-time visitors, then sends each visitor to one tool's own page. */
-export default async function Home() {
-  const signedIn = Boolean(await currentUserId());
-  const go = (t: Tool) => (signedIn ? TOOLS[t].home : TOOLS[t].page);
+export default function Home() {
   const checks = (list: [string, string, string][]) => (
     <div className="h5-checks">{list.map(([icon, t, d]) => <article className="h5-ci" key={t}><span className="fi"><Icon name={icon} /></span><div><b>{t}</b><p>{d}</p></div></article>)}</div>
   );
@@ -81,7 +77,7 @@ export default async function Home() {
                 <h2>{TOOLS[c.tool].name}</h2>
                 <p className="pf-desc">{c.text}</p>
                 <ul className="seo-ticks">{c.points.map((p) => <li key={p}>{p}</li>)}</ul>
-                <div className="pf-actions"><Link className="cta" href={go(c.tool)}>{c.action} →</Link><Link className="btn2" href={c.sample}>Sample report</Link></div>
+                <div className="pf-actions"><AuthLink className="cta" out={TOOLS[c.tool].page} in={TOOLS[c.tool].home}>{c.action} →</AuthLink><Link className="btn2" href={c.sample}>Sample report</Link></div>
                 <p className="pf-price">{c.price}</p>
               </article>
             ))}

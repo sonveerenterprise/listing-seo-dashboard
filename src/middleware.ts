@@ -3,7 +3,8 @@
 // Runs on the Node.js runtime so the environment is read at request time from the server.
 import { NextResponse, type NextRequest } from "next/server";
 import { httpAuthFromEnv } from "@/core/http";
-import { REFRESH_EARLY_MS, accessExpiry, apiWriteAllowed, appBase, clearTokenCookies, cookieNames, secureCookies, setTokenCookies } from "@/lib/auth-cookies";
+import { REFRESH_EARLY_MS, accessExpiry, apiWriteAllowed, appBase, clearTokenCookies, cookieNames, secureCookies, setSignedInHint, setTokenCookies } from "@/lib/auth-cookies";
+import { SIGNED_IN_COOKIE } from "@/components/tool";
 import type { CoreAuthApi } from "@/contract/api";
 
 export const config = { runtime: "nodejs", matcher: "/:path*" };
@@ -25,7 +26,13 @@ export async function middleware(req: NextRequest) {
   const n = cookieNames(secure); // only the name for this mode is read (__Host- when Secure)
   const at = req.cookies.get(n.access)?.value;
   const rt = req.cookies.get(n.refresh)?.value;
-  if (!rt || (at && (accessExpiry(at) ?? 0) - Date.now() > REFRESH_EARLY_MS)) return NextResponse.next();
+  if (!rt) return NextResponse.next();
+  if (at && (accessExpiry(at) ?? 0) - Date.now() > REFRESH_EARLY_MS) {
+    const res = NextResponse.next();
+    // Sessions from before the hint existed. A day is enough: the next token refresh sets its full lifetime.
+    if (!req.cookies.has(SIGNED_IN_COOKIE)) setSignedInHint(res, Date.now() + 86_400_000, secure);
+    return res;
+  }
 
   let r: Awaited<ReturnType<CoreAuthApi["refresh"]>>;
   try {
@@ -40,6 +47,7 @@ export async function middleware(req: NextRequest) {
     req.cookies.set(n.refresh, r.pair.refreshToken);
     const res = NextResponse.next({ request: { headers: req.headers } });
     setTokenCookies(res, r.pair, secure);
+    setSignedInHint(res, r.pair.refreshExpiresAt, secure);
     return res;
   }
   if (r.reason === "invalid") {
@@ -47,6 +55,7 @@ export async function middleware(req: NextRequest) {
     req.cookies.delete(n.refresh);
     const res = NextResponse.next({ request: { headers: req.headers } });
     clearTokenCookies(res, secure);
+    setSignedInHint(res, null, secure);
     return res;
   }
   return NextResponse.next(); // rotated by a parallel request, or core unavailable: keep what we have
