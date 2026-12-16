@@ -82,7 +82,7 @@ export default async function FssaiLabelChecker() {
             <thead><tr><th>Label element</th><th>Regulation</th><th>What the label needs</th></tr></thead>
             <tbody>{mandatory.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td className="nowrap">{b}</td><td>{c}</td></tr>)}</tbody>
           </table></div>
-          <p className="muted small" style={{ marginTop: 10 }}>Small packs (100 cm² or less) are exempt from some declarations, which must then appear on the outer pack. Amendments to the regulations apply from 1 July 2027 and the milk products logo from 1 July 2028; the checker tells you which text it applied.</p>
+          <p className="muted small" style={{ marginTop: 10 }}>Small packs (100 cm² or less) are exempt from some declarations, which must then appear on the outer pack. Amendments to the regulations apply from 1 July 2027 and the milk products logo from 1 July 2028; the checker tells you which text it applied. See the <Link href="/guides/fssai-nutrition-label-format">nutrition label format with an example</Link> and <Link href="/guides/fssai-labelling-changes-2027">what changes on 1 July 2027</Link>.</p>
         </section>
 
         <section className="h5-content">
@@ -97,6 +97,7 @@ export default async function FssaiLabelChecker() {
               <tbody><tr><td>Up to 100 cm²</td><td>6 mm</td></tr><tr><td>100 to 500 cm²</td><td>8 mm</td></tr><tr><td>500 to 2,500 cm²</td><td>12 mm</td></tr><tr><td>Over 2,500 cm²</td><td>16 mm</td></tr></tbody>
             </table><p className="muted small">Reg 5(4)(c). Same sizes for the non-veg logo.</p></div>
           </div>
+          <p className="muted small" style={{ marginTop: 10 }}>To work out your PDP area, see <Link href="/guides/fssai-label-font-size">FSSAI font size and veg logo size, with worked examples</Link>.</p>
         </section>
 
         <section className="h5-content">

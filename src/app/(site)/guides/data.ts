@@ -12,6 +12,7 @@ export type Guide = {
   intro: string;
   sections: Section[];
   faqs: [string, string][];
+  sources?: { label: string; href: string }[];
 };
 
 export const GROUPS = {
@@ -20,6 +21,10 @@ export const GROUPS = {
 } as const;
 
 const UPDATED = "13 December 2026";
+const FSSAI_LABELLING = {
+  label: "FSSAI compendium: Labelling and Display Regulations, 2020, Version IX, 4 December 2026 (PDF)",
+  href: "https://www.fssai.gov.in/docs/food-law/regulations/Comp_Labelling_Display_Version_IX_04_12_2026.pdf",
+};
 
 export const GUIDES: Guide[] = [
   {
@@ -329,6 +334,313 @@ export const GUIDES: Guide[] = [
       ["When can I write sugar free on a food label?", "When the food has 0.5 g of sugars or less per 100 g or 100 ml. \"Zero sugar\" and \"no sugar\" must meet the same condition."],
       ["Can I call my product diabetic friendly?", "Treat it as a disease-related claim, which food labels and listings can't make. Describe the product factually instead, for example the sugar content per serving."],
       ["What is the difference between sugar free and no added sugar?", "Sugar free is about the amount of sugar in the food (0.5 g per 100 g or less). No added sugar is about what was added, and the food may still contain natural sugars, which must then be declared."],
+    ],
+  },
+  {
+    slug: "fssai-label-font-size",
+    group: "fssai",
+    title: "FSSAI font size and veg logo size: the minimum for every pack",
+    metaTitle: "FSSAI Label Font Size and Veg Logo Size Chart",
+    description: "Minimum letter height and veg or non-veg logo size by pack area under FSSAI rules, with the panel formula and three worked examples.",
+    updated: "16 December 2026",
+    intro: "Both sizes depend on one number: the area of your principal display panel (PDP). For a PDP up to 200 cm², letters must be at least 1 mm high. For a PDP up to 100 cm², the veg logo square must be at least 6 mm. Larger panels need larger text and logos.",
+    sections: [
+      {
+        h: "Step 1: work out the display panel area",
+        p: ["Reg 6(2) sets the minimum PDP area by pack shape. Measure in centimetres."],
+        table: {
+          head: ["Pack shape", "PDP area"],
+          rows: [
+            ["Rectangular: cartons, flat pouches", "40% of height × width of the largest panel"],
+            ["Cylindrical, round or oval: jars, bottles, tins", "40% of height × average circumference"],
+            ["Any other shape", "20% of the total surface area"],
+            ["Capacity of 10 cm³ or less", "A card or tape firmly fixed to the pack can be the PDP"],
+          ],
+        },
+      },
+      {
+        h: "Step 2: minimum font size",
+        p: ["Reg 6(3), Table I. The height applies to every letter and numeral the regulations require on the PDP."],
+        table: {
+          head: ["PDP area", "Printed text", "Blown, moulded or perforated text"],
+          rows: [
+            ["Up to 200 cm²", "1 mm", "2 mm"],
+            ["Above 200 to 500 cm²", "2 mm", "4 mm"],
+            ["Above 500 to 2,500 cm²", "3 mm", "5 mm"],
+            ["Above 2,500 cm²", "6 mm", "8 mm"],
+          ],
+        },
+      },
+      {
+        h: "Step 3: minimum veg and non-veg logo size",
+        p: ["Reg 5(4)(c). The area bands are different from the font table, so look up each one separately. The symbol goes on the PDP, on a contrasting background, close to the product or brand name on the front of pack."],
+        table: {
+          head: ["PDP area", "Square side (both logos)", "Green circle diameter (veg)", "Brown triangle side (non-veg)"],
+          rows: [
+            ["Up to 100 cm²", "6 mm", "3 mm", "2.5 mm"],
+            ["Above 100 to 500 cm²", "8 mm", "4 mm", "3.5 mm"],
+            ["Above 500 to 2,500 cm²", "12 mm", "6 mm", "5 mm"],
+            ["Above 2,500 cm²", "16 mm", "8 mm", "7 mm"],
+          ],
+        },
+      },
+      {
+        h: "Three worked examples",
+        p: ["Example packs, to show the arithmetic:"],
+        table: {
+          head: ["Pack", "PDP area", "Minimum text", "Veg logo"],
+          rows: [
+            ["Jar, 10 cm high, 25 cm around", "40% × 10 × 25 = 100 cm²", "1 mm", "6 mm square, 3 mm circle"],
+            ["Pouch, 20 × 15 cm", "40% × 20 × 15 = 120 cm²", "1 mm", "8 mm square, 4 mm circle"],
+            ["Carton, 30 × 20 cm", "40% × 30 × 20 = 240 cm²", "2 mm", "8 mm square, 4 mm circle"],
+          ],
+        },
+      },
+      {
+        h: "Text that follows a different size",
+        list: [
+          "Net quantity, MRP, expiry, best before or use by date, and consumer care details: the sizes in the Legal Metrology Act and rules apply, not the table above.",
+          "Schedule-II declarations, such as sweetener or caffeine statements: at least 3 mm, measured on the letter \"l\" (Reg 7).",
+          "Schedule-II declarations on packs with a surface area up to 30 cm² that contain sweeteners: at least 1 mm.",
+          "Declarations for a mixture of sweeteners on packs with a surface area up to 100 cm²: at least 1.5 mm.",
+          "Crown or closure of a returnable glass bottle: at least 1 mm.",
+          "Letter width: at least one-third of the height, except the numeral 1 and the letters i, I and l.",
+        ],
+      },
+      {
+        h: "Foods that don't need the veg or non-veg logo",
+        p: ["Reg 5(4) exempts mineral water, packaged drinking water, carbonated water, alcoholic beverages, liquid milk, milk powders and honey. Products sold at retail but not meant for eating, such as pooja oil or ghee for diya, carry a black cross in a square instead, using the same square sizes."],
+      },
+      {
+        h: "Common size mistakes",
+        list: [
+          "Using the full front panel area instead of 40% of it, or the pack's surface area instead of the PDP.",
+          "Using the font table's bands for the logo. A 120 cm² panel allows 1 mm text but needs an 8 mm logo.",
+          "Checking the size on screen. Measure a print proof at 100% scale.",
+          "Shrinking the artwork for a smaller pack without checking text and logo again.",
+        ],
+      },
+    ],
+    faqs: [
+      ["What is the minimum font size on a food label in India?", "It depends on the principal display panel: 1 mm up to 200 cm², 2 mm above 200 to 500 cm², 3 mm above 500 to 2,500 cm² and 6 mm above that (Reg 6(3)). This is the height of the printed letter in millimetres, not the point size in your design software."],
+      ["What is the veg logo size for a small pack?", "For a principal display panel up to 100 cm², the green square is at least 6 mm on each side and the circle at least 3 mm in diameter."],
+      ["Is the non-veg logo a circle or a triangle?", "A triangle. The 2020 regulations use a brown filled triangle inside a brown square for non-vegetarian food, and a green filled circle inside a green square for vegetarian food."],
+    ],
+    sources: [FSSAI_LABELLING],
+  },
+  {
+    slug: "fssai-nutrition-label-format",
+    group: "fssai",
+    title: "FSSAI nutrition label format: what to declare, with an example",
+    metaTitle: "FSSAI Nutrition Label Format with Example",
+    description: "The nutrition table FSSAI requires: per 100 g values, %RDA per serve, energy calculation, tolerance and exempt foods, with a worked example.",
+    updated: "16 December 2026",
+    intro: "An FSSAI nutrition table needs two sets of numbers: the amount per 100 g or 100 ml (or per single-serve pack), and the percentage of the recommended dietary allowance (%RDA) in one serve. It must also state the serving size and the number of servings in the pack. The rules are in Reg 5(3).",
+    sections: [
+      {
+        h: "What the table must include",
+        p: ["Each nutrient, its unit, and the daily value the %RDA is based on."],
+        table: {
+          head: ["Nutrient", "Unit", "Daily value for %RDA"],
+          rows: [
+            ["Energy", "kcal", "2,000 kcal"],
+            ["Protein", "g", "Not set in Reg 5(3)"],
+            ["Carbohydrate", "g", "Not set in Reg 5(3)"],
+            ["Total sugars", "g", "Not set in Reg 5(3)"],
+            ["Added sugars", "g", "50 g"],
+            ["Total fat", "g", "67 g"],
+            ["Saturated fat", "g", "22 g"],
+            ["Trans fat, other than naturally occurring", "g", "2 g"],
+            ["Cholesterol", "mg", "Not set in Reg 5(3)"],
+            ["Sodium", "mg", "2,000 mg (5 g salt)"],
+          ],
+        },
+      },
+      {
+        h: "When fat details can be left out",
+        list: [
+          "Saturated and trans fat are needed only if total fat is more than 0.5% of the food. They can be declared as \"not more than\".",
+          "Cholesterol is needed only if the food contains animal fat and total fat is more than 0.5%.",
+          "Edible oils, fats, margarine and fat spreads must also declare monounsaturated, polyunsaturated, omega-3 and omega-6 fatty acids.",
+        ],
+      },
+      {
+        h: "Worked example",
+        p: ["Example figures for a 150 g pack with a 30 g serve, to show the layout and arithmetic. They are not from a real product: use your own lab report or recipe calculation. %RDA is rounded to the nearest whole number."],
+        table: {
+          head: ["Nutrient", "Per 100 g", "Per 30 g serve", "%RDA per serve"],
+          rows: [
+            ["Energy (kcal)", "470", "141", "7%"],
+            ["Protein (g)", "7", "2.1", ""],
+            ["Carbohydrate (g)", "70", "21", ""],
+            ["Total sugars (g)", "20", "6", ""],
+            ["Added sugars (g)", "18", "5.4", "11%"],
+            ["Total fat (g)", "18", "5.4", "8%"],
+            ["Saturated fat (g)", "8", "2.4", "11%"],
+            ["Trans fat (g)", "0", "0", "0%"],
+            ["Sodium (mg)", "300", "90", "5%"],
+          ],
+        },
+      },
+      {
+        h: "How the %RDA is calculated",
+        p: [
+          "%RDA per serve = amount in one serve ÷ daily value × 100. In the example, 5.4 g of added sugars ÷ 50 g × 100 = 10.8%, shown as 11%.",
+          "Above or below the table, add the serving details: \"Serving size: 30 g. Servings per pack: 5\". A household measure such as \"2 tablespoons\" can be added, but the grams or millilitres are required.",
+        ],
+      },
+      {
+        h: "How to calculate energy",
+        p: ["Multiply each nutrient by its factor in Reg 5(3)(e) and add them up. In the example: protein 7 × 4 + carbohydrate 70 × 4 + fat 18 × 9 = 470 kcal. Protein is total Kjeldahl nitrogen × 6.25, or × 6.38 for milk."],
+        table: {
+          head: ["Nutrient", "kcal per gram"],
+          rows: [
+            ["Carbohydrate", "4"],
+            ["Protein", "4"],
+            ["Fat", "9"],
+            ["Alcohol (ethanol)", "7"],
+            ["Organic acid", "3"],
+            ["Dietary fibre", "2"],
+            ["Polyols, except erythritol", "2"],
+            ["Erythritol", "0"],
+          ],
+        },
+      },
+      {
+        h: "Tolerance",
+        p: ["The tolerance is a maximum of minus 10% of the declared value, at any point in the shelf life (Reg 5(3)(d)). If you declare 10 g of protein, 9 g is the lowest the food can test at before it expires."],
+      },
+      {
+        h: "Foods that don't need a nutrition table",
+        p: ["Reg 5(3)(c) exempts the foods below. The exemption is lost if the label makes a nutrition or health claim."],
+        list: [
+          "Unprocessed single-ingredient products",
+          "Water for drinking, including with only carbon dioxide added",
+          "Herbs, spices, spice mixes and curry powder, but not sprinkler masala that is eaten directly",
+          "Salt, salt substitutes and table-top sweeteners",
+          "Coffee, coffee-chicory mixture, and tea or infusions with no added ingredients other than flavourings that don't change the nutritional value",
+          "Fermented vinegar, additives, flavourings, enzymes, gelatine and yeast",
+          "Chewing gum, bubble gum and alcoholic beverages",
+          "Foods for special dietary use and special medical purposes that follow the 2016 nutraceutical regulations",
+        ],
+      },
+      {
+        h: "Small packs and 2027 changes",
+        p: [
+          "Packs with a total surface area of 100 cm² or less can leave the nutrition table off, but it must then be on the multi-unit pack (Reg 8(1)).",
+          "The list of exempt foods changes on 1 July 2027. See the guide to the 2027 labelling changes if you sell single-ingredient foods, supplements or foods for special dietary use.",
+        ],
+      },
+    ],
+    faqs: [
+      ["Is %RDA mandatory on Indian food labels?", "Yes. Reg 5(3)(b) requires the per-serve percentage contribution to RDA, based on 2,000 kcal, 67 g fat, 22 g saturated fat, 2 g trans fat, 50 g added sugar and 2,000 mg sodium a day."],
+      ["Do I have to show total sugars and added sugars separately?", "Yes. Both are listed in Reg 5(3)(b), and the %RDA is calculated on added sugars."],
+      ["Can I calculate nutrition values instead of testing?", "Reg 5(3) sets the energy factors and the protein formula. It doesn't say how the other values must be obtained. Whichever method you use, the food must stay within the 10% tolerance through its shelf life, so a lab report is the safer evidence."],
+    ],
+    sources: [FSSAI_LABELLING],
+  },
+  {
+    slug: "fssai-labelling-changes-2027",
+    group: "fssai",
+    title: "Upcoming FSSAI labelling changes: what to update before 1 July 2027",
+    metaTitle: "FSSAI Labelling Changes from 1 July 2027",
+    description: "FSSAI labelling rules that start on 1 July 2027: nutrition exemptions, sweetener warnings, coffee-chicory, small packs and bulk packs.",
+    updated: "16 December 2026",
+    intro: "Amendments to the FSSAI labelling rules apply from 1 July 2027. Most retail labels need only small changes or none. The brands most affected sell coffee-chicory mixes, foods with aspartame or acesulfame potassium, supplements, or food in bulk packs. A new logo for milk products follows on 1 July 2028.",
+    sections: [
+      {
+        h: "Who needs to act",
+        p: ["Find your product or pack type. Sch. means a Schedule of the regulations."],
+        table: {
+          head: ["If you sell", "What changes on 1 July 2027", "Rule"],
+          rows: [
+            ["Coffee-chicory mixture", "The coffee and chicory percentages must be on the front of pack, in the new wording", "Sch. II, 2.2"],
+            ["Foods or table-top sweeteners with acesulfame potassium", "The warning says \"pregnant or lactating mothers\" instead of \"pregnant and lactating mothers\"", "Sch. II, 1(3) and 1(4)"],
+            ["Foods or table-top sweeteners with aspartame and acesulfame potassium together", "One combined warning covers the salt, admixture or combination", "Sch. II, 1(3) and 1(4)"],
+            ["Foods with a mixture of sweeteners", "The same information doesn't have to be repeated for each sweetener", "Sch. II, 1(4)"],
+            ["Supplements, nutraceuticals and special dietary foods", "The nutrition table exemption is narrower", "Reg 5(3)(c)(xiii)"],
+            ["Single-ingredient or minimally processed foods", "The nutrition table exemption is reworded and explained", "Reg 5(3)(c)(i)"],
+            ["Infant nutrition products", "%RDA per serve and number of servings can be left out", "Reg 5(3)(b)"],
+            ["Packs of 100 cm² or less", "FSSAI-notified logos can go on the multi-unit pack instead", "Reg 8(1B)"],
+            ["Food in non-retail containers", "New list of mandatory details and new \"non-retail\" wording", "Reg 10"],
+            ["Fortified food", "The \"fortified with\" wording and logo are tied to the Fortification Regulations, 2018", "Sch. I(1)"],
+            ["Pan masala", "The warning must be clearly legible or audible in advertisements", "Sch. II, 1(3)"],
+          ],
+        },
+      },
+      {
+        h: "Coffee-chicory: new front-of-pack wording",
+        p: [
+          "The front of pack must carry: \"COFFEE BLENDED WITH CHICORY. THIS MIXTURE CONTAINS COFFEE … PERCENT, CHICORY … PERCENT\".",
+          "Instant mixes use: \"INSTANT COFFEE-CHICORY MIXTURE MADE FROM BLENDS OF COFFEE AND CHICORY\", followed by the two percentages. Both can use the short form \"COFFEE …%, CHICORY …%\" on one line.",
+        ],
+      },
+      {
+        h: "Sweetener warnings",
+        p: [
+          "For acesulfame potassium, the amended text is: \"Not recommended for children; pregnant or lactating mothers\".",
+          "For aspartame-acesulfame salt, or any mix of aspartame and acesulfame potassium, it is: \"Not recommended for phenylketonurics; for children; pregnant or lactating women\".",
+          "The warning for aspartame on its own has no 2027 amendment. All of these stay in a rectangular box, and they apply to advertisements too.",
+        ],
+      },
+      {
+        h: "Nutrition table exemptions",
+        list: [
+          "Raw agricultural and minimally processed foods such as wheat, rice, pulses, fruits and vegetables, and single-ingredient products, are exempt.",
+          "\"Minimally processed\" is now explained: cleaning, removing inedible parts, grinding, refrigeration, pasteurisation, fermentation, freezing and vacuum-packing.",
+          "The separate exemption for single-ingredient products that are only matured is removed.",
+          "Health supplements, nutraceuticals and foods for special dietary use are exempt only as tablets, pills or capsules, only for macronutrients, and only when the energy is insignificant. The present text exempts foods for special dietary use and for special medical purposes without that limit, so powders and liquids need a fresh check.",
+          "As now, a nutrition or health claim on the label brings the nutrition table back.",
+        ],
+      },
+      {
+        h: "Non-retail containers",
+        p: ["Reg 10 is largely rewritten for packs sold to other businesses:"],
+        list: [
+          "On the container: name of food, FSSAI logo and licence number, date marking and storage instructions where safety or integrity needs them, lot number, and the manufacturer's or packer's name and address, with country of origin for imports.",
+          "On the label or in the accompanying documents: ingredients, veg or non-veg status, and net quantity. Net quantity moves here, and nutrition information is no longer listed.",
+          "\"NOT FOR RETAIL SALE\" is replaced. If the pack isn't clearly a non-retail one, use a statement such as \"NON-RETAIL CONTAINER\" or \"NON-RETAIL CONTAINER - NOT FOR DIRECT SALE TO CONSUMER\", or another mark that shows it.",
+          "The details must be prominent, easy to reach in normal handling, and applied so that tampering is evident.",
+        ],
+      },
+      {
+        h: "1 July 2028: logo for milk and milk products",
+        p: ["From 1 July 2028, all milk and milk products, including composite milk products, must carry the new milk logo (Schedule-I(3)). Use FSSAI's official artwork. Minimum sizes:"],
+        table: {
+          head: ["PDP area", "Square side", "Drop height", "Drop width"],
+          rows: [
+            ["Up to 100 cm²", "6 mm", "4.56 mm", "3 mm"],
+            ["100 to 500 cm²", "8 mm", "6.08 mm", "4 mm"],
+            ["500 to 2,500 cm²", "12 mm", "9.12 mm", "6 mm"],
+            ["Above 2,500 cm²", "16 mm", "12.16 mm", "8 mm"],
+          ],
+        },
+      },
+      {
+        h: "What isn't changing",
+        p: [
+          "The Labelling and Display Regulations, 2020 already apply: FSSAI's compliance date for them was 1 July 2022. The current compendium also prints 1 July 2027 in its commencement clause, so don't read that as a reason to wait on the existing rules.",
+          "No 2027 amendment is marked for the font size table, the veg and non-veg logo sizes, the ingredients list or the allergen statement.",
+        ],
+      },
+      {
+        h: "What to do now",
+        list: [
+          "List the products that match a row in the first table.",
+          "Check how long your printed packaging stock will last, and put the new text in the next print run.",
+          "Update listing images and advertisements when the pack changes, because the sweetener warnings apply to advertisements too.",
+          "Check FSSAI's site again before you print. Dates and text can still be amended.",
+        ],
+      },
+    ],
+    faqs: [
+      ["When do the new FSSAI labelling rules start?", "The current amendments apply from 1 July 2027. The logo for milk and milk products applies from 1 July 2028."],
+      ["Do all food brands need new labels by July 2027?", "No. The amendments cover specific products and pack types, such as coffee-chicory mixes, certain sweeteners, supplements and non-retail containers. Other labels that already meet the 2020 regulations aren't affected by them."],
+      ["Can I sell stock with the old label after 1 July 2027?", "The compendium gives the start date but doesn't set out a rule for old stock. Check FSSAI's directions, or ask your regulatory consultant, before you rely on selling it."],
+    ],
+    sources: [
+      FSSAI_LABELLING,
+      { label: "FSSAI compendium of 4 January 2022, with the 1 July 2022 compliance date (PDF)", href: "https://www.fssai.gov.in/upload/uploadfiles/files/Compendium_Labelling_Display_04_01_2022.pdf" },
     ],
   },
 ];
