@@ -1,6 +1,6 @@
 // Scroll effects for the home page: text reveals, the header, the progress gauge and the growing sample report.
 // The 3D loads later and only on computers with a mouse, so phones never download it.
-import { canDraw, STAGE } from "./can-draw";
+import { canDraw, quiet, STAGE } from "./can-draw";
 import type { Stage } from "./kit";
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -14,8 +14,10 @@ export function startMotion(root: HTMLElement, signal: AbortSignal) {
   const stages: Stage[] = [];
 
   // ---- reveals
+  // what the visitor already sees stays as it is
+  root.querySelectorAll(".x-rv,.x-fade,.x-pc").forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add("x-in"); });
   root.classList.add("x-anim");
-  const reveal = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("x-in"); reveal.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
+  const reveal = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("x-in"); reveal.unobserve(e.target); } }), { rootMargin: "0px 0px -4% 0px" });
   root.querySelectorAll(".x-rv,.x-fade,.x-pc").forEach((el) => reveal.observe(el));
 
   // ---- links within the page
@@ -88,7 +90,7 @@ export function startMotion(root: HTMLElement, signal: AbortSignal) {
     const sy = scrollY, s = `${innerWidth}x${innerHeight}x${document.documentElement.scrollHeight}`;
     if (sy !== drawn || s !== size) { header(sy); drawn = sy; size = s; }
     if (reelOn) growReel(sy);
-    for (const st of stages) st.tick(now, sy);
+    for (const st of [...stages]) st.tick(now, sy);
   }
   growReel(scrollY);
   frame = requestAnimationFrame(loop);
@@ -96,24 +98,33 @@ export function startMotion(root: HTMLElement, signal: AbortSignal) {
   // ---- 3D, once the page has finished loading
   const wide = matchMedia(STAGE);
   let started = false;
-  const pictures = () => root.classList.add("x-nogl");
+  /** Pictures instead of 3D, also when a scene has shown that this computer is too slow for it. */
+  const pictures = () => {
+    near.disconnect();
+    for (const st of stages.splice(0)) st.dispose();
+    $(".x-win").classList.remove("x-live"); root.classList.add("x-nogl");
+  };
   /** Adds a scene to the loop, or frees it at once if the visitor has already left the page. */
-  const add = (st: Stage) => { if (signal.aborted) st.dispose(); else stages.push(st); };
+  const add = (st: Stage | null) => { if (!st) return; if (signal.aborted || root.classList.contains("x-nogl")) st.dispose(); else stages.push(st); };
   async function stage() {
     if (started || !wide.matches || signal.aborted) return;
     started = true;
+    await quiet(signal);
+    if (signal.aborted) return;
     if (!canDraw()) return pictures();
     try {
       const [{ startHero }, { startRibbons }] = await Promise.all([import("./hero"), import("./ribbons")]);
       await document.fonts.ready;
       if (signal.aborted) return;
       const win = $(".x-win");
-      add(await startHero(win, $<HTMLCanvasElement>("canvas", win), signal));
-      if (signal.aborted) return;
+      const hero = await startHero(win, $<HTMLCanvasElement>("canvas", win), signal, pictures);
+      if (signal.aborted) return hero?.dispose();
+      if (!hero) return pictures();
+      add(hero);
       requestAnimationFrame(() => win.classList.add("x-live"));
-      add(startRibbons($<HTMLCanvasElement>(".x-ribbon"), $(".x-rider"), { a: $(".x-stmt"), b: $(".x-stmt2") }, signal));
+      add(await startRibbons($<HTMLCanvasElement>(".x-ribbon"), $(".x-rider"), { a: $(".x-stmt"), b: $(".x-stmt2") }, signal));
     } catch { return pictures(); }
-    near.observe(fin); // the house is built when the visitor gets near it
+    if (!signal.aborted && !root.classList.contains("x-nogl")) near.observe(fin); // the house is built when the visitor gets near it
   }
   const near = new IntersectionObserver(async (es) => {
     if (!es[0].isIntersecting) return;

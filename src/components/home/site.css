@@ -49,7 +49,7 @@
 .hs .h5-hero,.hs .hs-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:clamp(28px,4vw,64px);align-items:stretch;padding-top:28px}
 .hs :is(.h5-hero,.hs-head)>div:first-child{display:flex;flex-direction:column;justify-content:center;padding:clamp(16px,5vh,56px) 0}
 .hs .hs-head:not(:has(.hs-win)){grid-template-columns:minmax(0,900px)}.hs .hs-head:not(:has(.hs-win)) .lead{max-width:none}
-.hs-win{position:relative;min-height:clamp(440px,64vh,640px);border-radius:var(--r);background:var(--win);overflow:hidden}
+.hs-win{position:relative;min-height:clamp(440px,64vh,640px);border-radius:var(--r);background:var(--win) center/cover no-repeat;overflow:hidden}
 .hs-head .hs-win{min-height:clamp(300px,44vh,420px)}
 .hs-win :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hs-win canvas{opacity:0;transition:opacity .6s;touch-action:pan-y}.hs-win img{transition:opacity .6s}
@@ -209,7 +209,7 @@
 .hs .lx .rp-sec,.hs .lx #r-overview{scroll-margin-top:156px}
 
 /* ---------- sections rise in (set by SiteMotion) ---------- */
-.hs main :is(section,.h5-steps>div,.plans>.card){transition:opacity .9s var(--out),transform 1s var(--out)}
+.hs main :is(section,.h5-steps>div,.plans>.card){transition:opacity .6s var(--out),transform .7s var(--out)}
 .hs main .hs-wait{opacity:0;transform:translateY(28px)}
 #checks,#pricing,#check{scroll-margin-top:110px}
 

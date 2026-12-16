@@ -7,7 +7,7 @@
 .hx .x-gauge.x-dark .x-trk{background:rgba(255,255,255,.18)}
 .hx .x-ribbon{position:fixed;inset:0;width:100vw;height:100vh;z-index:1;pointer-events:none}
 .hx .x-hero{position:relative;height:100vh;min-height:640px;padding:120px var(--g) 0}
-.hx .x-win{position:relative;height:calc(100% - 72px);border-radius:var(--r);background:var(--win);overflow:hidden;transform-origin:50% 40%}
+.hx .x-win{position:relative;height:calc(100% - 72px);border-radius:var(--r);background:var(--win) center/cover no-repeat;overflow:hidden;transform-origin:50% 40%}
 .hx .x-win canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .hx .x-win .x-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hx .x-win.x-live .x-still{opacity:0;transition:opacity .6s}
@@ -91,7 +91,7 @@
 .hx .x-pc h3{margin-top:6px;font-weight:400;font-size:clamp(28px,2.9vw,42px);letter-spacing:-.045em;line-height:1.05;display:flex;align-items:center;gap:0;transition:gap .5s var(--ease)}
 .hx .x-pc h3 .x-ar{display:inline-block;width:0;overflow:hidden;color:var(--orange);transition:width .5s var(--ease)}
 .hx .x-pc:hover h3 .x-ar{width:.9em}
-.hx .x-pc .x-im{clip-path:inset(12% 0 0 0 round var(--r));transition:clip-path 1.3s var(--ease)}
+.hx .x-pc .x-im{clip-path:inset(12% 0 0 0 round var(--r));transition:clip-path .8s var(--ease)}
 .hx .x-pc.x-in .x-im{clip-path:inset(0 0 0 0 round var(--r))}
 .hx .x-index{display:none;border-top:1px solid rgba(19,38,58,.14)}
 .hx .x-work.x-list .x-grid{display:none}
@@ -118,7 +118,7 @@
 .hx .x-minicard .x-mono,.hx .x-rider .x-rl{position:absolute;left:12px;bottom:12px;color:#fff;background:var(--ink);border-radius:30px;padding:6px 12px;text-shadow:none}
 .hx .x-fin{position:relative;height:480vh;background:#0B1622;color:var(--paper)}
 .hx .x-fin .x-stick{position:sticky;top:0;height:100vh;overflow:hidden}
-.hx .x-fin canvas{position:absolute;inset:0;width:100%;height:100%}
+.hx .x-fin canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s}.hx .x-fin.x-ready canvas{opacity:1}
 .hx .x-fin .x-kin{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .hx .x-fin .x-kin .x-blk{text-align:center;font-weight:500;font-size:clamp(22px,2.6vw,38px);letter-spacing:-.02em;line-height:1.12;text-transform:uppercase}
 .hx .x-fin .x-kin .x-kw{display:inline-block;will-change:transform;white-space:pre}
@@ -191,8 +191,8 @@
 /* ---------- text reveal: only hidden once the script runs, so the page reads without it ---------- */
 .hx .x-ln{display:block;overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}
 .hx .x-ln>span{display:inline-block}
-.hx.x-anim .x-rv .x-ln>span{transform:translateY(112%);transition:transform 1.1s var(--ease)}
-.hx.x-anim .x-fade{opacity:0;transform:translateY(24px);transition:opacity 1s var(--ease),transform 1.1s var(--ease)}
+.hx.x-anim .x-rv .x-ln>span{transform:translateY(112%);transition:transform .75s var(--ease)}
+.hx.x-anim .x-fade{opacity:0;transform:translateY(24px);transition:opacity .6s var(--ease),transform .7s var(--ease)}
 .hx.x-anim .x-rv.x-in .x-ln>span,.hx.x-anim .x-in .x-fade,.hx.x-anim .x-fade.x-in{opacity:1;transform:none}
 .hx.x-anim .x-rv.x-in .x-ln:nth-child(2)>span{transition-delay:.08s}
 .hx.x-anim .x-rv.x-in .x-ln:nth-child(3)>span{transition-delay:.16s}
@@ -275,7 +275,7 @@
 .hx .x-fin .x-end h2{font-weight:400;font-size:clamp(40px,5.4vw,80px);letter-spacing:-.05em;line-height:1}
 .hx .x-fin .x-end h2 em{font-style:normal;color:var(--orange)}
 .hx .x-fin .x-end p{max-width:280px;line-height:1.6;color:#C9D6E3}
-.hx .x-fin .x-fstill{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hx .x-fin .x-fstill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 /* Pictures instead of 3D: phones, touch screens, reduced motion, and browsers without WebGL (x-nogl, set by the script). */
 .hx.x-nogl .x-ribbon,.hx.x-nogl .x-rider,.hx.x-nogl .x-fin canvas,.hx.x-nogl .x-fin .x-kin,.hx.x-nogl .x-fin .x-flood,.hx.x-nogl .x-fin .x-grain{display:none}
 .hx.x-nogl .x-stmt .x-stmt-spacer{height:auto}

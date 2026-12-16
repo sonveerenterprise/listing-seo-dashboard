@@ -105,7 +105,7 @@ export default async function Home() {
 
       <main>
         <section className="x-hero">
-          <div className="x-win">
+          <div className="x-win" style={{ backgroundImage: `url("${heroWide.blurDataURL}")` }}>
             <picture>
               <source media="(max-width: 760px)" srcSet={heroPhone.src} width={heroPhone.width} height={heroPhone.height} />
               <img className="x-still" src={heroWide.src} width={heroWide.width} height={heroWide.height} alt="A loose pile of blocks named after parts of an Amazon listing and an FSSAI food label" fetchPriority="high" />

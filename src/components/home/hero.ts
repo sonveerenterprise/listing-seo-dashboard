@@ -1,11 +1,8 @@
 // The pile of named blocks: a small physics toy that the pointer can push around. The home page shows both tools' blocks;
 // a tool's own page shows only that tool's.
 import * as THREE from "three";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
-import { AMAZON_NAMES, C, breathe, warmUp, FSSAI_MATS, FSSAI_NAMES, clamp, disposeScene, lerp, makeGeo, makeMats, nameFaces, nameMesh, roomLight, seeded, smooth, type Mat, type Shape, type Stage } from "./kit";
+import { quiet } from "./can-draw";
+import { AMAZON_NAMES, C, breathe, settled, warmUp, FSSAI_MATS, FSSAI_NAMES, clamp, disposeScene, lerp, makeGeo, makeMats, makeRenderer, nameFaces, nameMesh, roomLight, seeded, smooth, type Mat, type Shape, type Stage } from "./kit";
 
 type Body = {
   mesh: THREE.Mesh; shape: Shape; mat: Mat; p: THREE.Vector3; v: THREE.Vector3; q: THREE.Quaternion; w: THREE.Vector3;
@@ -27,10 +24,15 @@ const SHAPE_MIX: Shape[] = ['cube', 'cube', 'brick', 'ring', 'ring', 'capsule', 
 
 const TOOL_MIX: Record<"amazon" | "fssai", Mat[]> = { amazon: ['orange', 'black', 'orange', 'graphite', 'orange', 'black'], fssai: ['bone', 'lilac', 'bone', 'lilac', 'bone'] };
 
-export async function startHero(win: HTMLElement, canvas: HTMLCanvasElement, signal: AbortSignal, tool?: "amazon" | "fssai"): Promise<Stage> {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
+/** A tool's pile is worked out for one window shape, so its names always match its still picture. */
+const TOOL_ASPECT = 1.11;
+
+/** Gives null when this computer is too slow for it. tooSlow is called if that shows only later. The picture then stays. */
+export async function startHero(win: HTMLElement, canvas: HTMLCanvasElement, signal: AbortSignal, tooSlow: () => void, tool?: "amazon" | "fssai"): Promise<Stage | null> {
+  const env = await roomLight();
+  await quiet(signal);
+  if (signal.aborted) return null;
+  const renderer = makeRenderer(canvas, 1.5);
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = .92;
   renderer.shadowMap.enabled = true;
@@ -38,7 +40,7 @@ export async function startHero(win: HTMLElement, canvas: HTMLCanvasElement, sig
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0f1d2c);
   scene.fog = new THREE.Fog(0x0d1926, 8.5, 17);
-  const env = roomLight(renderer, .035), GEO = makeGeo();
+  const GEO = makeGeo();
   const mats = makeMats(env);
   const cam = new THREE.PerspectiveCamera(30, 2, .1, 80);
   cam.position.set(0, 0, 9.4);
@@ -82,22 +84,23 @@ export async function startHero(win: HTMLElement, canvas: HTMLCanvasElement, sig
   }
   // names are handed out once the pile has settled, the best-known ones to the blocks nearest the visitor
   async function nameBodies() {
+    const shape = tool ? TOOL_ASPECT : aspect;
     const am = [...AMAZON_NAMES], fs = [...FSSAI_NAMES];
     // score each block by how much of its face the visitor can see, and how close it is to the middle
-    const half = Math.tan(cam.fov * Math.PI / 360), P = new THREE.Vector3(), D = new THREE.Vector3(), C0 = cam.position.clone().setX(0).setY(0), score = new Map<Body, number>();
+    const half = Math.tan((tool ? 31 : cam.fov) * Math.PI / 360), P = new THREE.Vector3(), D = new THREE.Vector3(), C0 = cam.position.clone().setX(0).setY(0), score = new Map<Body, number>();
     for (const b of bodies) {
       let seen = 0; const wide = b.shape === 'brick' ? .75 : .45, up = b.shape === 'ring' ? .6 : 0;
       for (const ox of [-wide, -wide / 2, 0, wide / 2, wide]) {
         P.set(b.p.x + ox, b.p.y + up * (1 - Math.abs(ox)), b.p.z + .5); D.subVectors(P, C0); const L = D.length(); D.multiplyScalar(1 / L);
-        const sx = P.x / ((C0.z - P.z) * half * aspect), sy = P.y / ((C0.z - P.z) * half);
-        if (Math.abs(sx) > .95 || Math.abs(sy) > .92 || (!tool && aspect > 1 && sx < -.12 && sy < -.25)) continue;
+        const sx = P.x / ((C0.z - P.z) * half * shape), sy = P.y / ((C0.z - P.z) * half);
+        if (Math.abs(sx) > .95 || Math.abs(sy) > .92 || (!tool && shape > 1 && sx < -.12 && sy < -.25)) continue;
         if (!bodies.some(o => o !== b && o.wc.some((c, k) => { const t = t3.subVectors(c, C0).dot(D); return t > 0 && t < L - .05 && t3.addScaledVector(D, -t).length() < o.cols[k][3] * .92; }))) seen++;
       }
-      score.set(b, seen * 2 - Math.hypot(b.p.x / aspect, b.p.y) * .9 - (b.shape === 'ring' ? 1.5 : 0));
+      score.set(b, seen * 2 - Math.hypot(b.p.x / shape, b.p.y) * .9 - (b.shape === 'ring' ? 1.5 : 0));
     }
     const far = (b: Body) => -score.get(b)!;
     const ranked = [...bodies].sort((a, b) => far(a) - far(b));
-    for (const [i, b] of ranked.entries()) { const text = (FSSAI_MATS.includes(b.mat) ? fs : am).shift(); if (!text) continue; b.mesh.add(nameMesh(renderer, text, b.shape, b.mat, NG[b.shape])); if (i % 4 === 3) await breathe(); }
+    for (const [i, b] of ranked.entries()) { const text = (FSSAI_MATS.includes(b.mat) ? fs : am).shift(); if (!text) continue; b.mesh.add(nameMesh(text, b.shape, b.mat, NG[b.shape])); if (i % 4 === 3) await breathe(); }
   }
   const qe = new THREE.Quaternion();
   function turnHome(b: Body, dt: number) {
@@ -143,7 +146,7 @@ export async function startHero(win: HTMLElement, canvas: HTMLCanvasElement, sig
     va = new THREE.Vector3(), vb = new THREE.Vector3(), rel = new THREE.Vector3(), J = new THREE.Vector3(), t3 = new THREE.Vector3(), dq = new THREE.Quaternion();
   let aspect = 2;
   function step(dt: number) {
-    const kx = .9 / Math.max(1, aspect * .95), ky = 1.6, kz = 3.2;
+    const kx = .9 / Math.max(1, (tool ? TOOL_ASPECT : aspect) * .95), ky = 1.6, kz = 3.2;
     for (const b of bodies) {
       // spring to the pile, anisotropic so the pile fills the window
       b.v.x -= b.p.x * kx * dt * 2.2; b.v.y -= b.p.y * ky * dt * 2.2; b.v.z -= (b.p.z - b.z0) * kz * dt * 2.2; turnHome(b, dt);
@@ -215,33 +218,25 @@ export async function startHero(win: HTMLElement, canvas: HTMLCanvasElement, sig
     const r = win.getBoundingClientRect(); if (!r.width || !r.height) return;
     renderer.setSize(r.width, r.height, false);
     aspect = r.width / r.height; cam.aspect = aspect;
-    cam.fov = tool ? 31 : aspect < 1 ? 50 : 30;
+    // a tool's scene fills a wider window the way its picture does
+    cam.fov = tool ? Math.atan(Math.tan(31 * Math.PI / 360) * Math.min(1, TOOL_ASPECT / aspect)) * 360 / Math.PI : aspect < 1 ? 50 : 30;
     cam.updateProjectionMatrix();
   }
-  let comp: EffectComposer | null = null;
-  {
-    try {
-      const rt = new THREE.WebGLRenderTarget(2, 2, { samples: 4, type: THREE.HalfFloatType });
-      comp = new EffectComposer(renderer, rt);
-      comp.addPass(new RenderPass(scene, cam));
-      const gtao = new GTAOPass(scene, cam, 2, 2);
-      gtao.updateGtaoMaterial({ radius: .55, distanceExponent: 1.6, thickness: .8, scale: 1, samples: 24, distanceFallOff: .6, screenSpaceRadius: false });
-      gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 8, rings: 2, samples: 24 });
-      gtao.blendIntensity = .9;
-      comp.addPass(gtao);
-      comp.addPass(new OutputPass());
-    } catch { comp = null; }
-  }
-  function sizeComp() { if (!comp) return; const r = win.getBoundingClientRect(); comp.setPixelRatio(renderer.getPixelRatio()); comp.setSize(r.width, r.height); }
-  sizeComp();
-  resize(); addEventListener('resize', () => { resize(); sizeComp(); wake(); }, { signal });
+  resize(); addEventListener('resize', () => { resize(); wake(); }, { signal });
   // let the pile settle out of sight, in small slices so the page stays responsive, then start from that pose
   for (let i = 0; i < 420 && !signal.aborted; i++) {
     step(1 / 60);
-    if (i % 12 === 11) await breathe();
+    if (i % 10 === 9) await breathe();
   }
   await nameBodies();
-  if (!signal.aborted) await warmUp(renderer, scene, cam, (comp as EffectComposer | null)?.readBuffer ?? null, signal);
+  const dispose = () => { seen.disconnect(); env.dispose(); disposeScene(scene, renderer); };
+  const place = () => { for (const b of bodies) { b.mesh.position.copy(b.p); b.mesh.quaternion.copy(b.q); } };
+  if (!signal.aborted) await warmUp(renderer, scene, cam, null, signal);
+  // two trial frames behind the picture: the first one fills the graphics card, the second one shows how fast it is
+  place(); cam.lookAt(0, 0, 0);
+  let took = 0;
+  for (let i = 0; i < 2 && !signal.aborted; i++) { await quiet(signal, 150); if (signal.aborted) break; renderer.render(scene, cam); took = await settled(renderer, signal); }
+  if (signal.aborted || took > 60) { dispose(); return null; }
   const orange = mats.orange.color, oc = new THREE.Color(C.orange), lc = new THREE.Color(C.lime);
   // The pile rests when nobody touches it, so an open page does not keep the graphics card busy.
   const REST = 9000;
@@ -252,22 +247,22 @@ export async function startHero(win: HTMLElement, canvas: HTMLCanvasElement, sig
       const left = REST - (now - woke);
       if (!visible || left < 0) { last = now; return; }
       const gap = now - last, dt = Math.min(.05, gap / 1000) * smooth(0, 1800, left); last = now;
-      // a computer that cannot keep up gets a simpler picture
+      // a computer that cannot keep up gets a less sharp scene, and after that the still picture
       if (gap < 400) slow = gap > 34 ? slow + 1 : Math.max(0, slow - 1);
       if (slow > 50) {
         slow = 0;
-        if (comp) { comp.dispose(); comp = null; } else if (renderer.getPixelRatio() > 1) renderer.setPixelRatio(1);
-        resize();
+        if (renderer.getPixelRatio() <= 1) return tooSlow();
+        renderer.setPixelRatio(1); resize();
       }
       cur.v.subVectors(cur.p, cur.prev).multiplyScalar(1 / Math.max(dt, .001)); cur.v.clampLength(0, 40); cur.prev.copy(cur.p);
       const sub = 3; for (let i = 0; i < sub; i++) step(dt / sub);
-      for (const b of bodies) { b.mesh.position.copy(b.p); b.mesh.quaternion.copy(b.q); }
+      place();
       if (flash > 0) { flash = Math.max(0, flash - dt * 1.4); orange.copy(oc).lerp(lc, Math.sin(flash * Math.PI) ); }
       // gentle camera parallax with cursor
       const tx = cur.on ? clamp(cur.p.x / 6, -1, 1) * .45 : 0, ty = cur.on ? clamp(cur.p.y / 4, -1, 1) * .3 : 0;
       cam.position.x = lerp(cam.position.x, tx, .04); cam.position.y = lerp(cam.position.y, ty, .04); cam.lookAt(0, 0, 0);
-      if (comp) comp.render(); else renderer.render(scene, cam);
+      renderer.render(scene, cam);
     },
-    dispose() { seen.disconnect(); comp?.dispose(); env.dispose(); disposeScene(scene, renderer); },
+    dispose,
   };
 }

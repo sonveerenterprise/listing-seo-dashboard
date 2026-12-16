@@ -1,24 +1,26 @@
 // The closing scene: as the page scrolls, the same blocks fall into place and become a small house.
 import * as THREE from "three";
+import { quiet } from "./can-draw";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { AMAZON_NAMES, C, FSSAI_MATS, FSSAI_NAMES, clamp, disposeScene, easeOut, lerp, makeGeo, makeMats, nameFaces, nameMesh, roomLight, seeded, smooth, breathe, warmUp, type Mat, type Shape, type Stage } from "./kit";
+import { AMAZON_NAMES, C, FSSAI_MATS, FSSAI_NAMES, clamp, disposeScene, easeOut, lerp, makeGeo, makeMats, makeRenderer, nameFaces, nameMesh, roomLight, seeded, smooth, breathe, settled, warmUp, type Mat, type Shape, type Stage } from "./kit";
 
 type Target = { shape: Shape; mat: Mat; p: THREE.Vector3; r: THREE.Euler };
 
-export async function startHouse(sec: HTMLElement, canvas: HTMLCanvasElement, signal: AbortSignal): Promise<Stage> {
+export async function startHouse(sec: HTMLElement, canvas: HTMLCanvasElement, signal: AbortSignal): Promise<Stage | null> {
   const el = (s: string) => sec.querySelector<HTMLElement>(s)!;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const env = await roomLight();
+  await quiet(signal, 150);
+  if (signal.aborted) return null;
+  const renderer = makeRenderer(canvas, 1.5);
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0b1622);
   scene.fog = new THREE.Fog(0x0b1622, 22, 48);
-  const env = roomLight(renderer, .04), GEO = makeGeo();
+  const GEO = makeGeo();
   const mats = makeMats(env);
   for (const m of Object.values(mats)) m.envMapIntensity *= .55;
   const cam = new THREE.PerspectiveCamera(34, 1, .1, 120);
@@ -80,7 +82,7 @@ export async function startHouse(sec: HTMLElement, canvas: HTMLCanvasElement, si
     const low = nameFaces('ringlow', [[0, 0]]);
     const windows = ['SEO', 'Rank'];
     T.forEach((t, i) => {
-      if (t.shape === 'ring' && t.r.x === 0 && t.r.y === 0 && t.p.z > 1) { const m = nameMesh(renderer, windows.shift() || 'Listing', 'ringlow', t.mat, low); pieces[i].m.add(m); return; }
+      if (t.shape === 'ring' && t.r.x === 0 && t.r.y === 0 && t.p.z > 1) { const m = nameMesh(windows.shift() || 'Listing', 'ringlow', t.mat, low); pieces[i].m.add(m); return; }
       if (t.shape === 'cube' && t.r.x === 0 && Math.round(t.p.x / U) === 0 && Math.round(t.p.z / U) < 1 && t.p.y < 2.2 * U) { jobs.push([1.5, i, 0]); return; }
       if (t.r.x !== 0 && t.p.z > 0 && t.p.y > 3 * U) { jobs.push([0, i, 0]); return; }
       if (t.shape !== 'cube' || t.r.x !== 0 || t.r.y !== 0) return;
@@ -90,7 +92,7 @@ export async function startHouse(sec: HTMLElement, canvas: HTMLCanvasElement, si
     const roof = ['Bullet points', 'Images', 'A+ content', 'Product title', 'Video', 'Description'], am = AMAZON_NAMES.filter(n => ![...roof, 'Search rank'].includes(n)), fs = [...FSSAI_NAMES];
     for (const [n, [k, i, ry]] of jobs.sort((a, b) => a[0] - b[0]).entries()) {
       const t = T[i], text = (k === 0 ? roof : FSSAI_MATS.includes(t.mat) ? fs : am).shift(); if (!text) continue;
-      const m = nameMesh(renderer, text, t.shape, t.mat, (k === 0 && top[t.shape]) || flat); m.rotation.y = ry; pieces[i].m.add(m);
+      const m = nameMesh(text, t.shape, t.mat, (k === 0 && top[t.shape]) || flat); m.rotation.y = ry; pieces[i].m.add(m);
       if (n % 4 === 3) await breathe();
     }
   }
@@ -116,10 +118,10 @@ export async function startHouse(sec: HTMLElement, canvas: HTMLCanvasElement, si
   halo.add(h1, h2);
   const flood = el('.x-flood');
 
-  const comp = new EffectComposer(renderer);
+  const comp = new EffectComposer(renderer), glow = new UnrealBloomPass(new THREE.Vector2(256, 256), .28, .5, .9);
   {
     comp.addPass(new RenderPass(scene, cam));
-    comp.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), .28, .5, .9));
+    comp.addPass(glow);
     comp.addPass(new OutputPass());
   }
   function resize() {
@@ -144,7 +146,12 @@ export async function startHouse(sec: HTMLElement, canvas: HTMLCanvasElement, si
   let visible = false;
   const seen = new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { rootMargin: '100px' });
   seen.observe(sec);
-  await warmUp(renderer, scene, cam, comp.readBuffer, signal);
+  const dispose = () => { seen.disconnect(); comp.dispose(); env.dispose(); disposeScene(scene, renderer); };
+  await warmUp(renderer, scene, cam, comp.readBuffer, signal, [glow.materialHighPassFilter, ...glow.separableBlurMaterials, glow.compositeMaterial, glow.blendMaterial]);
+  await quiet(signal, 150);
+  if (signal.aborted) { dispose(); return null; }
+  comp.render(); await settled(renderer, signal); // out of sight: fills the graphics card before the visitor arrives
+  let first = true;
   return {
   tick(now, sy) {
     if (!visible) return;
@@ -205,7 +212,8 @@ export async function startHouse(sec: HTMLElement, canvas: HTMLCanvasElement, si
     const sh = cam.aspect > 1.2 ? smooth(.5, .64, p) * (1 - smooth(.72, .78, p)) * .13 : 0;
     if (sh > 0) cam.setViewOffset(innerWidth, innerHeight, -innerWidth * sh, 0, innerWidth, innerHeight); else cam.clearViewOffset();
     comp.render();
+    if (first) { first = false; void settled(renderer, signal).then(() => sec.classList.add('x-ready')); }
   },
-  dispose() { seen.disconnect(); comp.dispose(); env.dispose(); disposeScene(scene, renderer); },
+  dispose,
   };
 }
