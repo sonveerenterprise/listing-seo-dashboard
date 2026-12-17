@@ -26,8 +26,10 @@
 .hx .x-ticker .x-sq{width:7px;height:7px;border-radius:2px;background:var(--orange);flex:none}
 .hx .x-cta{display:flex;align-items:center;gap:10px}
 .hx .x-talk{height:44px;padding:0 20px 0 18px;border-radius:44px;background:var(--ink);color:var(--paper);display:flex;align-items:center;gap:12px;font-size:14px;font-weight:500;letter-spacing:-.005em;transition:transform .5s var(--ease)}
-.hx .x-talk .x-dot{width:8px;height:8px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 0 rgba(255,90,31,.6);animation:hx-pulse 2.2s infinite}
-@keyframes hx-pulse{0%{box-shadow:0 0 0 0 rgba(255,90,31,.55)}70%{box-shadow:0 0 0 9px rgba(255,90,31,0)}100%{box-shadow:0 0 0 0 rgba(255,90,31,0)}}
+.hx .x-talk .x-dot{position:relative;width:8px;height:8px;border-radius:50%}
+.hx .x-talk .x-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--orange)}
+.hx .x-talk .x-dot::before{content:"";position:absolute;inset:-9px;border-radius:50%;background:rgb(255,90,31);opacity:0;animation:hx-pulse 2.2s infinite}
+@keyframes hx-pulse{0%{transform:scale(.308);opacity:.55}70%{transform:none;opacity:0}100%{transform:none;opacity:0}}
 .hx .x-talk .x-ar{display:inline-block;transition:transform .5s var(--ease)}
 .hx .x-talk:hover .x-ar{transform:translate(2px,-2px)}
 .hx .x-mbtn{width:44px;height:44px;border-radius:50%;background:var(--paper);display:grid;place-items:center;transition:background .3s, transform .6s var(--ease)}
@@ -78,7 +80,7 @@
 .hx .x-fnote{max-width:760px;margin-top:56px;font-size:13px;line-height:1.55}
 .hx a:focus-visible,.hx button:focus-visible{outline:3px solid #2F6FA3;outline-offset:3px;border-radius:8px}
 @media (prefers-reduced-motion:reduce){
-  .hx .x-talk .x-dot{animation:none}
+  .hx .x-talk .x-dot::before{animation:none}
 }
 .hx .x-wm{gap:10px;font-size:27px}
 .hx .x-signin{height:44px;display:flex;align-items:center;padding:0 10px;font-size:14px;font-weight:500}
@@ -104,7 +106,7 @@
   .hx .x-signin{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .hx .x-ticker .x-tw span,.hx .x-talk .x-dot{animation:none}
+  .hx .x-ticker .x-tw span,.hx .x-talk .x-dot::before{animation:none}
 }
 
 /* ---------- menu: long names fit a phone, and a short screen can scroll it ---------- */
