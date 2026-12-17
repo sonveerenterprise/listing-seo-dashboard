@@ -2,10 +2,12 @@
 // a tool's own page shows only that tool's.
 import * as THREE from "three";
 import { quiet } from "./can-draw";
-import { AMAZON_NAMES, C, breathe, settled, warmUp, FSSAI_MATS, FSSAI_NAMES, clamp, disposeScene, lerp, makeGeo, makeMats, makeRenderer, nameFaces, nameMesh, roomLight, seeded, smooth, type Mat, type Shape, type Stage } from "./kit";
+import { AMAZON_NAMES, batch, C, FSSAI_MATS, FSSAI_NAMES, clamp, disposeScene, guard, inTurns, lerp, makeGeo, makeMats, makeRenderer, nameFaces, nameSheet, pacer, roomLight, seeded, settled, smallScreen, smooth, warmUp, type Label, type Mat, type Shape } from "./kit";
+import { PHONE_PILE } from "./phone-pile";
+import type { Stage } from "./stage";
 
 type Body = {
-  mesh: THREE.Mesh; shape: Shape; mat: Mat; p: THREE.Vector3; v: THREE.Vector3; q: THREE.Quaternion; w: THREE.Vector3;
+  shape: Shape; mat: Mat; p: THREE.Vector3; v: THREE.Vector3; q: THREE.Quaternion; w: THREE.Vector3;
   im: number; br: number; cols: number[][]; wc: THREE.Vector3[]; z0: number; home: THREE.Quaternion;
 };
 /** Collision spheres for each shape: x, y, z, radius. */
@@ -24,15 +26,18 @@ const SHAPE_MIX: Shape[] = ['cube', 'cube', 'brick', 'ring', 'ring', 'capsule', 
 
 const TOOL_MIX: Record<"amazon" | "fssai", Mat[]> = { amazon: ['orange', 'black', 'orange', 'graphite', 'orange', 'black'], fssai: ['bone', 'lilac', 'bone', 'lilac', 'bone'] };
 
-/** A tool's pile is worked out for one window shape, so its names always match its still picture. */
-const TOOL_ASPECT = 1.11;
+/** On phones and on a tool's page the pile is worked out for one window shape, the one of its still picture, so the two always match. */
+const SHAPE = { phone: { aspect: .73, fov: 42 }, tool: { aspect: 1.11, fov: 31 } };
 
-/** Gives null when this computer is too slow for it. tooSlow is called if that shows only later. The picture then stays. */
-export async function startHero(win: HTMLElement, canvas: HTMLCanvasElement, signal: AbortSignal, tooSlow: () => void, tool?: "amazon" | "fssai"): Promise<Stage | null> {
+/**
+ * The class live shows the scene instead of its picture. Gives null when this device is far too slow for it, and calls
+ * tooSlow if that shows only later. The picture then stays.
+ */
+export async function startHero(win: HTMLElement, canvas: HTMLCanvasElement, signal: AbortSignal, live: string, tooSlow: () => void, tool?: "amazon" | "fssai"): Promise<Stage | null> {
   const env = await roomLight();
   await quiet(signal);
   if (signal.aborted) return null;
-  const renderer = makeRenderer(canvas, 1.5);
+  const sharpest = Math.min(devicePixelRatio, 1.5), renderer = makeRenderer(canvas, sharpest);
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = .92;
   renderer.shadowMap.enabled = true;
@@ -40,7 +45,10 @@ export async function startHero(win: HTMLElement, canvas: HTMLCanvasElement, sig
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0f1d2c);
   scene.fog = new THREE.Fog(0x0d1926, 8.5, 17);
+  const turn = inTurns();
+  await turn();
   const GEO = makeGeo();
+  await turn();
   const mats = makeMats(env);
   const cam = new THREE.PerspectiveCamera(30, 2, .1, 80);
   cam.position.set(0, 0, 9.4);
@@ -48,31 +56,32 @@ export async function startHero(win: HTMLElement, canvas: HTMLCanvasElement, sig
   const key = new THREE.DirectionalLight(0xfff3e6, 2.4);
   key.position.set(-6, 9, 10);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.setScalar(smallScreen() ? 1024 : 2048);
   Object.assign(key.shadow.camera, { left: -13, right: 13, top: 10, bottom: -10, near: 1, far: 40 });
   key.shadow.bias = -0.0004; key.shadow.normalBias = 0.03; key.shadow.radius = 4;
   scene.add(key);
   const rim = new THREE.DirectionalLight(0xffb48a, 1.1); rim.position.set(8, -2, -6); scene.add(rim);
   scene.add(new THREE.HemisphereLight(0xdcd6ff, 0x1a1410, .22));
 
+  const set = tool ? SHAPE.tool : matchMedia('(max-width:760px),(max-aspect-ratio:1/1)').matches ? SHAPE.phone : null; // the same condition as for the phone picture in page.tsx
   const N = tool ? 30 : 62, mix = tool ? TOOL_MIX[tool] : MAT_MIX;
   const bodies: Body[] = [];
   const rnd = seeded(7);
   for (let i = 0; i < N; i++) {
     const shape = SHAPE_MIX[i % SHAPE_MIX.length];
     const matName = mix[Math.floor(rnd() * mix.length)];
-    const mesh = new THREE.Mesh(GEO[shape], mats[matName]);
-    mesh.castShadow = mesh.receiveShadow = true;
     const b: Body = {
-      mesh, shape, mat: matName,
+      shape, mat: matName,
       p: new THREE.Vector3((rnd() - .5) * 10, (rnd() - .5) * 6, (rnd() - .5) * 3),
       v: new THREE.Vector3(), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd() * 6, rnd() * 6, rnd() * 6)),
       w: new THREE.Vector3((rnd() - .5), (rnd() - .5), (rnd() - .5)),
       im: 1 / MASS[shape], br: BR[shape], cols: COL[shape], wc: COL[shape].map(() => new THREE.Vector3()), z0: .55, home: new THREE.Quaternion(),
     };
     b.p.y += 14 + rnd() * 10;
-    scene.add(mesh); bodies.push(b);
+    bodies.push(b);
   }
+  const blocks = batch(scene, bodies, GEO, mats);
+  await turn();
 
   // every block carries one name, and slowly turns back so that the name can be read
   const NG: Record<Shape, THREE.BufferGeometry> = { cube: nameFaces('cube', [[0, 0]]), brick: nameFaces('brick', [[0, 0]]), capsule: nameFaces('capsule', [[0, 0]]), ring: nameFaces('ring', [[0, 0]]), pebble: nameFaces('pebble', [[0, 0]]) };
@@ -83,11 +92,13 @@ export async function startHero(win: HTMLElement, canvas: HTMLCanvasElement, sig
     b.q.copy(b.home);
   }
   // names are handed out once the pile has settled, the best-known ones to the blocks nearest the visitor
+  let names = () => {};
   async function nameBodies() {
-    const shape = tool ? TOOL_ASPECT : aspect;
+    const labels: Label[] = [];
+    const shape = set?.aspect ?? aspect;
     const am = [...AMAZON_NAMES], fs = [...FSSAI_NAMES];
     // score each block by how much of its face the visitor can see, and how close it is to the middle
-    const half = Math.tan((tool ? 31 : cam.fov) * Math.PI / 360), P = new THREE.Vector3(), D = new THREE.Vector3(), C0 = cam.position.clone().setX(0).setY(0), score = new Map<Body, number>();
+    const half = Math.tan((set?.fov ?? cam.fov) * Math.PI / 360), P = new THREE.Vector3(), D = new THREE.Vector3(), C0 = cam.position.clone().setX(0).setY(0), score = new Map<Body, number>();
     for (const b of bodies) {
       let seen = 0; const wide = b.shape === 'brick' ? .75 : .45, up = b.shape === 'ring' ? .6 : 0;
       for (const ox of [-wide, -wide / 2, 0, wide / 2, wide]) {
@@ -100,7 +111,8 @@ export async function startHero(win: HTMLElement, canvas: HTMLCanvasElement, sig
     }
     const far = (b: Body) => -score.get(b)!;
     const ranked = [...bodies].sort((a, b) => far(a) - far(b));
-    for (const [i, b] of ranked.entries()) { const text = (FSSAI_MATS.includes(b.mat) ? fs : am).shift(); if (!text) continue; b.mesh.add(nameMesh(text, b.shape, b.mat, NG[b.shape])); if (i % 4 === 3) await breathe(); }
+    for (const b of ranked) { const text = (FSSAI_MATS.includes(b.mat) ? fs : am).shift(); if (!text) continue; labels.push({ text, shape: b.shape, mat: b.mat, geo: NG[b.shape], on: blocks.spots[bodies.indexOf(b)] }); }
+    names = await nameSheet(scene, labels, turn);
   }
   const qe = new THREE.Quaternion();
   function turnHome(b: Body, dt: number) {
@@ -146,7 +158,7 @@ export async function startHero(win: HTMLElement, canvas: HTMLCanvasElement, sig
     va = new THREE.Vector3(), vb = new THREE.Vector3(), rel = new THREE.Vector3(), J = new THREE.Vector3(), t3 = new THREE.Vector3(), dq = new THREE.Quaternion();
   let aspect = 2;
   function step(dt: number) {
-    const kx = .9 / Math.max(1, (tool ? TOOL_ASPECT : aspect) * .95), ky = 1.6, kz = 3.2;
+    const kx = .9 / Math.max(1, (set?.aspect ?? aspect) * .95), ky = 1.6, kz = 3.2;
     for (const b of bodies) {
       // spring to the pile, anisotropic so the pile fills the window
       b.v.x -= b.p.x * kx * dt * 2.2; b.v.y -= b.p.y * ky * dt * 2.2; b.v.z -= (b.p.z - b.z0) * kz * dt * 2.2; turnHome(b, dt);
@@ -214,53 +226,61 @@ export async function startHero(win: HTMLElement, canvas: HTMLCanvasElement, sig
   let visible = true, last = performance.now();
   const seen = new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { rootMargin: '80px' });
   seen.observe(win);
-  function resize() {
-    const r = win.getBoundingClientRect(); if (!r.width || !r.height) return;
-    renderer.setSize(r.width, r.height, false);
-    aspect = r.width / r.height; cam.aspect = aspect;
-    // a tool's scene fills a wider window the way its picture does
-    cam.fov = tool ? Math.atan(Math.tan(31 * Math.PI / 360) * Math.min(1, TOOL_ASPECT / aspect)) * 360 / Math.PI : aspect < 1 ? 50 : 30;
-    cam.updateProjectionMatrix();
+  let W = 0, H = 0;
+  function measure() {
+    const w = win.clientWidth, h = win.clientHeight; if (!w || !h || (w === W && h === H)) return;
+    W = w; H = h;
+    renderer.setSize(w, h, false);
+    aspect = w / h; cam.aspect = aspect;
+    // fills a wider window the way the picture does
+    cam.fov = set ? Math.atan(Math.tan(set.fov * Math.PI / 360) * Math.min(1, set.aspect / aspect)) * 360 / Math.PI : aspect < 1 ? 50 : 30;
+    cam.updateProjectionMatrix(); wake();
   }
-  resize(); addEventListener('resize', () => { resize(); wake(); }, { signal });
+  // The pile rests when nobody touches it, so an open page does not keep the graphics card busy.
+  const REST = smallScreen() ? 3000 : 9000;
+  let woke = performance.now();
+  function wake() { woke = performance.now(); }
+  measure();
   // let the pile settle out of sight, in small slices so the page stays responsive, then start from that pose
-  for (let i = 0; i < 420 && !signal.aborted; i++) {
+  if (set === SHAPE.phone) {
+    bodies.forEach((b, i) => { const [x, y, z, ...q] = PHONE_PILE[i]; b.p.set(x, y, z); b.q.set(q[0], q[1], q[2], q[3]).normalize(); b.v.set(0, 0, 0); b.w.set(0, 0, 0); });
+    step(1e-4); // places the collision spheres
+  } else for (let i = 0; i < 420 && !signal.aborted; i++) {
     step(1 / 60);
-    if (i % 10 === 9) await breathe();
+    await turn();
   }
   await nameBodies();
   const dispose = () => { seen.disconnect(); env.dispose(); disposeScene(scene, renderer); };
-  const place = () => { for (const b of bodies) { b.mesh.position.copy(b.p); b.mesh.quaternion.copy(b.q); } };
+  const place = () => { bodies.forEach((b, i) => { blocks.spots[i].position.copy(b.p); blocks.spots[i].quaternion.copy(b.q); }); blocks.update(); names(); };
+  place(); cam.lookAt(0, 0, 0);
   if (!signal.aborted) await warmUp(renderer, scene, cam, null, signal);
   // two trial frames behind the picture: the first one fills the graphics card, the second one shows how fast it is
-  place(); cam.lookAt(0, 0, 0);
   let took = 0;
   for (let i = 0; i < 2 && !signal.aborted; i++) { await quiet(signal, 150); if (signal.aborted) break; renderer.render(scene, cam); took = await settled(renderer, signal); }
-  if (signal.aborted || took > 60) { dispose(); return null; }
+  if (signal.aborted || took > 400) { dispose(); return null; }
+  const pace = pacer(sharpest, (k) => renderer.setPixelRatio(k), tooSlow);
+  if (took > 25) pace.start(took > 50 ? 2 : 1);
+  const show = (on: boolean) => { win.classList.toggle(live, on && !signal.aborted); };
+  const card = guard(canvas, signal, () => show(false), async () => {
+    await warmUp(renderer, scene, cam, null, signal); renderer.render(scene, cam); await settled(renderer, signal); wake(); show(true);
+  });
+  requestAnimationFrame(() => show(card.ok));
   const orange = mats.orange.color, oc = new THREE.Color(C.orange), lc = new THREE.Color(C.lime);
-  // The pile rests when nobody touches it, so an open page does not keep the graphics card busy.
-  const REST = 9000;
-  let woke = performance.now(), slow = 0;
-  function wake() { woke = performance.now(); }
+  wake();
   return {
+    measure,
     tick(now) {
       const left = REST - (now - woke);
-      if (!visible || left < 0) { last = now; return; }
+      if (!visible || !card.ok || left < 0) { last = now; return; }
       const gap = now - last, dt = Math.min(.05, gap / 1000) * smooth(0, 1800, left); last = now;
-      // a computer that cannot keep up gets a less sharp scene, and after that the still picture
-      if (gap < 400) slow = gap > 34 ? slow + 1 : Math.max(0, slow - 1);
-      if (slow > 50) {
-        slow = 0;
-        if (renderer.getPixelRatio() <= 1) return tooSlow();
-        renderer.setPixelRatio(1); resize();
-      }
       cur.v.subVectors(cur.p, cur.prev).multiplyScalar(1 / Math.max(dt, .001)); cur.v.clampLength(0, 40); cur.prev.copy(cur.p);
-      const sub = 3; for (let i = 0; i < sub; i++) step(dt / sub);
+      const sub = set === SHAPE.phone ? 2 : 3; for (let i = 0; i < sub; i++) step(dt / sub);
       place();
       if (flash > 0) { flash = Math.max(0, flash - dt * 1.4); orange.copy(oc).lerp(lc, Math.sin(flash * Math.PI) ); }
       // gentle camera parallax with cursor
       const tx = cur.on ? clamp(cur.p.x / 6, -1, 1) * .45 : 0, ty = cur.on ? clamp(cur.p.y / 4, -1, 1) * .3 : 0;
       cam.position.x = lerp(cam.position.x, tx, .04); cam.position.y = lerp(cam.position.y, ty, .04); cam.lookAt(0, 0, 0);
+      pace.frame(gap);
       renderer.render(scene, cam);
     },
     dispose,

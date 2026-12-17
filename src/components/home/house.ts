@@ -1,20 +1,22 @@
 // The closing scene: as the page scrolls, the same blocks fall into place and become a small house.
 import * as THREE from "three";
-import { quiet } from "./can-draw";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { AMAZON_NAMES, C, FSSAI_MATS, FSSAI_NAMES, clamp, disposeScene, easeOut, lerp, makeGeo, makeMats, makeRenderer, nameFaces, nameMesh, roomLight, seeded, smooth, breathe, settled, warmUp, type Mat, type Shape, type Stage } from "./kit";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { quiet } from "./can-draw";
+import { AMAZON_NAMES, batch, C, FSSAI_MATS, FSSAI_NAMES, clamp, disposeScene, easeOut, guard, inTurns, lerp, makeGeo, makeMats, makeRenderer, nameFaces, nameSheet, pacer, roomLight, seeded, settled, smallScreen, smooth, warmUp, type Label, type Mat, type Shape } from "./kit";
+import type { Stage } from "./stage";
 
 type Target = { shape: Shape; mat: Mat; p: THREE.Vector3; r: THREE.Euler };
 
-export async function startHouse(sec: HTMLElement, canvas: HTMLCanvasElement, signal: AbortSignal): Promise<Stage | null> {
-  const el = (s: string) => sec.querySelector<HTMLElement>(s)!;
+/** Only the 3D: the words, the end title and the orange flood over it are in motion.ts, so they run without it too. */
+export async function startHouse(sec: HTMLElement, stick: HTMLElement, canvas: HTMLCanvasElement, signal: AbortSignal, tooSlow: () => void): Promise<Stage | null> {
   const env = await roomLight();
-  await quiet(signal, 150);
+  await quiet(signal, 150, 1500);
   if (signal.aborted) return null;
-  const renderer = makeRenderer(canvas, 1.5);
+  const sharpest = Math.min(devicePixelRatio, 1.5), renderer = makeRenderer(canvas, sharpest), turn = inTurns();
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
@@ -29,7 +31,7 @@ export async function startHouse(sec: HTMLElement, canvas: HTMLCanvasElement, si
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
   const spot = new THREE.SpotLight(0xfff1e2, 560, 60, .55, .6, 2);
   spot.position.set(-8, 18, 10); spot.target.position.set(0, 1.5, 0);
-  spot.castShadow = true; spot.shadow.mapSize.set(2048, 2048); spot.shadow.bias = -.0003; spot.shadow.normalBias = .03;
+  spot.castShadow = true; spot.shadow.mapSize.setScalar(smallScreen() ? 1024 : 2048); spot.shadow.autoUpdate = false; spot.shadow.bias = -.0003; spot.shadow.normalBias = .03;
   scene.add(spot, spot.target);
   const rimL = new THREE.PointLight(C.orange, 170, 30, 2); rimL.position.set(6, 4, -7); scene.add(rimL);
   const fillL = new THREE.PointLight(C.lilac, 120, 30, 2); fillL.position.set(-9, 3, -4); scene.add(fillL);
@@ -68,8 +70,9 @@ export async function startHouse(sec: HTMLElement, canvas: HTMLCanvasElement, si
   const NB = T.length;
   const rnd = seeded(11);
   const order = T.map((t, i) => ({ i, k: t.p.y + rnd() * 1.2 })).sort((a, b) => a.k - b.k);
+  const blocks = batch(scene, T, GEO, mats);
   const pieces = T.map((t, i) => {
-    const m = new THREE.Mesh(GEO[t.shape], mats[t.mat]); m.castShadow = m.receiveShadow = true; scene.add(m);
+    const m = blocks.spots[i];
     const qT = new THREE.Quaternion().setFromEuler(t.r);
     const q0 = new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd() * 7, rnd() * 7, rnd() * 7));
     const p0 = new THREE.Vector3((rnd() - .5) * 26, 16 + rnd() * 14, (rnd() - .5) * 18);
@@ -77,12 +80,13 @@ export async function startHouse(sec: HTMLElement, canvas: HTMLCanvasElement, si
   });
   order.forEach((o, n) => { pieces[o.i].delay = n / NB; });
   // the house: one name per visible block, the front first
+  const labels: Label[] = [];
   { const flat = nameFaces('cube', [[0, 0]]), top: Partial<Record<Shape, THREE.BufferGeometry>> = { cube: nameFaces('cube', [[-Math.PI / 2, 0]]), brick: nameFaces('brick', [[-Math.PI / 2, 0]]) };
     const jobs: [number, number, number][] = [];
     const low = nameFaces('ringlow', [[0, 0]]);
     const windows = ['SEO', 'Rank'];
     T.forEach((t, i) => {
-      if (t.shape === 'ring' && t.r.x === 0 && t.r.y === 0 && t.p.z > 1) { const m = nameMesh(windows.shift() || 'Listing', 'ringlow', t.mat, low); pieces[i].m.add(m); return; }
+      if (t.shape === 'ring' && t.r.x === 0 && t.r.y === 0 && t.p.z > 1) { labels.push({ text: windows.shift() || 'Listing', shape: 'ringlow', mat: t.mat, geo: low, on: pieces[i].m }); return; }
       if (t.shape === 'cube' && t.r.x === 0 && Math.round(t.p.x / U) === 0 && Math.round(t.p.z / U) < 1 && t.p.y < 2.2 * U) { jobs.push([1.5, i, 0]); return; }
       if (t.r.x !== 0 && t.p.z > 0 && t.p.y > 3 * U) { jobs.push([0, i, 0]); return; }
       if (t.shape !== 'cube' || t.r.x !== 0 || t.r.y !== 0) return;
@@ -90,19 +94,21 @@ export async function startHouse(sec: HTMLElement, canvas: HTMLCanvasElement, si
       if (gz === 1) jobs.push([1, i, 0]); else if (gx === 2) jobs.push([2, i, Math.PI / 2]); else if (gx === -2) jobs.push([3, i, -Math.PI / 2]);
     });
     const roof = ['Bullet points', 'Images', 'A+ content', 'Product title', 'Video', 'Description'], am = AMAZON_NAMES.filter(n => ![...roof, 'Search rank'].includes(n)), fs = [...FSSAI_NAMES];
-    for (const [n, [k, i, ry]] of jobs.sort((a, b) => a[0] - b[0]).entries()) {
+    for (const [k, i, ry] of jobs.sort((a, b) => a[0] - b[0])) {
       const t = T[i], text = (k === 0 ? roof : FSSAI_MATS.includes(t.mat) ? fs : am).shift(); if (!text) continue;
-      const m = nameMesh(text, t.shape, t.mat, (k === 0 && top[t.shape]) || flat); m.rotation.y = ry; pieces[i].m.add(m);
-      if (n % 4 === 3) await breathe();
+      labels.push({ text, shape: t.shape, mat: t.mat, geo: (k === 0 && top[t.shape]) || flat, on: pieces[i].m, turned: ry });
     }
   }
+
+  const names = await nameSheet(scene, labels, turn);
 
   // the storm: hundreds of small toys orbiting the haus
   const NS = 420;
   const pal = [C.orange, C.orange, C.bone, C.bone, C.black, C.graphite, C.lilac].map(c => new THREE.Color(c));
   const smat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .35, clearcoat: .8, clearcoatRoughness: .1, envMap: env, envMapIntensity: .5 });
-  const sGeo = [GEO.cube, GEO.ring, GEO.capsule];
-  const storm = sGeo.map(g => { const im = new THREE.InstancedMesh(g, smat, Math.ceil(NS / 3)); im.castShadow = false; scene.add(im); return im; });
+  // small on the screen, so they need far fewer corners than the blocks of the house
+  const sGeo = [new RoundedBoxGeometry(1.15, 1.15, 1.15, 3, .3), new THREE.TorusGeometry(.62, .3, 14, 32), new THREE.CapsuleGeometry(.44, 1.15, 6, 16)];
+  const storm = sGeo.map(g => { const im = new THREE.InstancedMesh(g, smat, Math.ceil(NS / 3)); im.castShadow = false; im.frustumCulled = false; scene.add(im); return im; });
   const sp: { m: number; k: number; r: number; a: number; y: number; w: number; s: number; rx: number; ry: number; rs: number; d: number }[] = [];
   for (let i = 0; i < NS; i++) {
     const r = 6.5 + Math.pow(rnd(), .9) * 9.5;
@@ -116,55 +122,50 @@ export async function startHouse(sec: HTMLElement, canvas: HTMLCanvasElement, si
   const h1 = new THREE.Mesh(new THREE.TorusGeometry(8.2, .075, 16, 200), new THREE.MeshBasicMaterial({ color: new THREE.Color(C.orange).multiplyScalar(2.2), toneMapped: false }));
   const h2 = new THREE.Mesh(new THREE.TorusGeometry(7.4, .035, 12, 200), new THREE.MeshBasicMaterial({ color: new THREE.Color(C.lilac).multiplyScalar(1.6), toneMapped: false }));
   halo.add(h1, h2);
-  const flood = el('.x-flood');
 
-  const comp = new EffectComposer(renderer), glow = new UnrealBloomPass(new THREE.Vector2(256, 256), .28, .5, .9);
+  const comp = new EffectComposer(renderer), glow = new UnrealBloomPass(new THREE.Vector2(256, 256), .28, .5, .9), out = new OutputPass();
+  out.material.defines = { SRGB_TRANSFER: '', ACES_FILMIC_TONE_MAPPING: '' }; // what it would set at the first frame, too late for warmUp
   {
     comp.addPass(new RenderPass(scene, cam));
     comp.addPass(glow);
-    comp.addPass(new OutputPass());
+    comp.addPass(out);
   }
-  function resize() {
-    const w = innerWidth, h = innerHeight; if (!w || !h) return;
-    renderer.setSize(w, h, false); comp.setSize(w, h);
-    cam.aspect = w / h; cam.fov = w / h < 1 ? 52 : 34; cam.updateProjectionMatrix();
-  }
-  resize(); addEventListener('resize', resize, { signal });
-
-  // the words that fly apart
-  const kin = el('.x-kin .x-blk');
-  const kws = [...kin.querySelectorAll<HTMLElement>('.x-kw')];
-  let kwPos: { dx: number; dy: number }[] = [];
+  let W = 0, H = 0, top = 0, run = 1;
   function measure() {
-    const kr = kin.getBoundingClientRect(); const cx = kr.left + kr.width / 2, cy = kr.top + kr.height / 2;
-    kwPos = kws.map(w => { w.style.transform = ''; const r = w.getBoundingClientRect(); return { dx: r.left + r.width / 2 - cx, dy: r.top + r.height / 2 - cy }; });
+    const w = stick.clientWidth, h = stick.clientHeight; if (!w || !h) return;
+    top = sec.offsetTop; run = sec.offsetHeight - h;
+    if (w === W && h === H) return;
+    W = w; H = h;
+    renderer.setSize(w, h, false); comp.setSize(w, h);
+    cam.aspect = w / h; cam.fov = w / h < 1 ? 52 : 34; cam.updateProjectionMatrix(); woke = performance.now();
   }
-  measure(); addEventListener('resize', measure, { signal });
 
-  const fend = el('.x-end');
+  // With no scrolling for a while the scene rests, and the battery with it.
+  const REST = 12000;
+  let woke = performance.now();
+  measure();
   const tq = new THREE.Quaternion();
   let visible = false;
   const seen = new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { rootMargin: '100px' });
   seen.observe(sec);
-  const dispose = () => { seen.disconnect(); comp.dispose(); env.dispose(); disposeScene(scene, renderer); };
-  await warmUp(renderer, scene, cam, comp.readBuffer, signal, [glow.materialHighPassFilter, ...glow.separableBlurMaterials, glow.compositeMaterial, glow.blendMaterial]);
-  await quiet(signal, 150);
+  const dispose = () => { seen.disconnect(); glow.dispose(); out.dispose(); comp.dispose(); env.dispose(); disposeScene(scene, renderer); };
+  const warm = () => warmUp(renderer, scene, cam, comp.readBuffer, signal, [glow.materialHighPassFilter, ...glow.separableBlurMaterials, glow.compositeMaterial, glow.blendMaterial, out.material]);
+  await warm();
+  await quiet(signal, 150, 1500);
   if (signal.aborted) { dispose(); return null; }
-  comp.render(); await settled(renderer, signal); // out of sight: fills the graphics card before the visitor arrives
-  let first = true;
-  return {
-  tick(now, sy) {
-    if (!visible) return;
-    const top = sec.offsetTop, h = sec.offsetHeight - innerHeight;
-    const p = clamp((sy - top) / h);
-    // words: spread outward & scale, then go
-    const q = smooth(0, .3, p);
-    kws.forEach((w, i) => {
-      const k = kwPos[i] || { dx: 0, dy: 0 };
-      const sp = 1 + q * 3.2;
-      w.style.transform = `translate(${k.dx * (sp - 1) * 1.15}px,${k.dy * (sp - 1) * .9}px) scale(${1 + q * 1.9})`;
-      w.style.opacity = String(1 - smooth(.22, .34, p));
-    });
+  let last = performance.now(), clock = last, seenAt = -1, settledAt = -1;
+  // the clock stands still while nobody looks, so nothing jumps when the visitor comes back
+  draw(0);
+  const took = await settled(renderer, signal); // out of sight: fills the graphics card before the visitor arrives
+  if (signal.aborted || took > 1500) { dispose(); return null; }
+  const pace = pacer(sharpest, (k) => { renderer.setPixelRatio(k); comp.setPixelRatio(k); }, tooSlow);
+  const show = (on: boolean) => { sec.classList.toggle('x-ready', on && !signal.aborted); };
+  const card = guard(canvas, signal, () => show(false), async () => {
+    await warm(); settledAt = -1; draw(seenAt); await settled(renderer, signal); woke = performance.now(); show(true);
+  });
+
+  function draw(p: number) {
+    const now = clock;
     // assembly
     const a = smooth(.06, .58, p) * 1.0;
     for (const pc of pieces) {
@@ -177,8 +178,8 @@ export async function startHouse(sec: HTMLElement, canvas: HTMLCanvasElement, si
       pc.m.quaternion.copy(tq);
       pc.m.visible = t > 0;
     }
-    fend.style.opacity = String(smooth(.6, .66, p) * (1 - smooth(.73, .77, p)));
-    fend.style.transform = `translateY(${(1 - smooth(.62, .72, p)) * 30}px)`;
+    blocks.update(); names();
+    if (a !== settledAt) { spot.shadow.needsUpdate = true; settledAt = a; } // only the blocks throw shadows, and only scrolling moves them
     // storm
     const sIn = lerp(.22, 1, smooth(.05, .42, p)), spin = p * 5.5 + now * .00008, rush = smooth(.72, .86, p);
     for (const q of sp) {
@@ -199,9 +200,6 @@ export async function startHouse(sec: HTMLElement, canvas: HTMLCanvasElement, si
     h1.material.color.setRGB(2.2, 1.15, .2).multiplyScalar(lerp(.35, 1, smooth(.1, .4, p)));
     h2.material.color.setRGB(.5, 1.2, 2.1).multiplyScalar(lerp(.25, 1, smooth(.15, .5, p)));
     halo.quaternion.copy(cam.quaternion); h2.rotation.z = now * .0002;
-    // flood: the halo opens into the footer's orange
-    const fl = smooth(.765, .83, p);
-    flood.style.clipPath = `circle(${fl * 120}% at 50% 46%)`;
     // camera orbit
     const ang = lerp(-.95, .62, easeOut(p)) + Math.sin(now * .0002) * .03;
     const rad = lerp(21, 17, p) * (cam.aspect < 1 ? 1.5 : 1);
@@ -210,10 +208,27 @@ export async function startHouse(sec: HTMLElement, canvas: HTMLCanvasElement, si
     cam.lookAt(0, lerp(3.4, 2.4, p) - (cam.aspect < 1 ? 1.6 : 0), 0);
     // make room for the end title: the house moves right on wide screens
     const sh = cam.aspect > 1.2 ? smooth(.5, .64, p) * (1 - smooth(.72, .78, p)) * .13 : 0;
-    if (sh > 0) cam.setViewOffset(innerWidth, innerHeight, -innerWidth * sh, 0, innerWidth, innerHeight); else cam.clearViewOffset();
+    if (sh > 0) cam.setViewOffset(W, H, -W * sh, 0, W, H); else cam.clearViewOffset();
     comp.render();
-    if (first) { first = false; void settled(renderer, signal).then(() => sec.classList.add('x-ready')); }
-  },
-  dispose,
+  }
+
+  // the first real frame at the visitor's place is ready before the scene shows
+  seenAt = clamp((scrollY - top) / run); draw(seenAt);
+  await settled(renderer, signal);
+  if (signal.aborted) { dispose(); return null; }
+  show(card.ok);
+  return {
+    measure,
+    tick(now, sy) {
+      const gap = now - last; last = now;
+      const p = clamp((sy - top) / run);
+      if (p !== seenAt) woke = now;
+      const left = REST - (now - woke);
+      if (!visible || !card.ok || left < 0) return;
+      clock += Math.min(gap, 50) * smooth(0, 1500, left);
+      pace.frame(gap);
+      seenAt = p; draw(p);
+    },
+    dispose,
   };
 }

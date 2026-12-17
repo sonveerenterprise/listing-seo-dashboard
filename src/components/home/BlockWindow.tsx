@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef } from "react";
 import type { StaticImageData } from "next/image";
-import { canDraw, quiet, STAGE } from "./can-draw";
-import type { Stage } from "./kit";
+import { quiet, TOOL_STAGE, whyNoGl } from "./can-draw";
+import type { Stage } from "./stage";
 
 /** A dark window with one tool's named blocks: a picture first, then 3D on computers with a mouse (live). */
 export default function BlockWindow({ tool, still, alt, live = false }: { tool: "amazon" | "fssai"; still: StaticImageData; alt: string; live?: boolean }) {
@@ -11,24 +11,25 @@ export default function BlockWindow({ tool, still, alt, live = false }: { tool: 
   useEffect(() => {
     const el = win.current, canvas = el?.querySelector("canvas");
     if (!live || !el || !canvas) return;
-    const stop = new AbortController(), wide = matchMedia(STAGE);
+    const stop = new AbortController(), wide = matchMedia(TOOL_STAGE);
     let stage: Stage | undefined, frame = 0, started = false;
     async function start() {
       if (started || !wide.matches || stop.signal.aborted) return;
       started = true;
       await quiet(stop.signal);
-      if (stop.signal.aborted || !canDraw()) return;
+      if (stop.signal.aborted || whyNoGl()) return;
       try {
         const { startHero } = await import("./hero");
         await document.fonts.ready;
         if (stop.signal.aborted) return;
         const picture = () => { cancelAnimationFrame(frame); stage?.dispose(); stage = undefined; el!.classList.remove("on"); };
-        const s = await startHero(el!, canvas!, stop.signal, picture, tool);
+        const s = await startHero(el!, canvas!, stop.signal, "on", picture, tool);
         if (!s || stop.signal.aborted) return s?.dispose();
         stage = s;
         const loop = (now: number) => { frame = requestAnimationFrame(loop); s.tick(now, scrollY); };
         frame = requestAnimationFrame(loop);
-        requestAnimationFrame(() => el!.classList.add("on"));
+        const size = new ResizeObserver(() => s.measure()); size.observe(el!);
+        stop.signal.addEventListener("abort", () => size.disconnect());
       } catch { /* the picture stays */ }
     }
     const idle = () => setTimeout(() => void start(), 200);

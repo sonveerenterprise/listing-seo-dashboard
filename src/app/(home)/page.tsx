@@ -107,7 +107,7 @@ export default async function Home() {
         <section className="x-hero">
           <div className="x-win" style={{ backgroundImage: `url("${heroWide.blurDataURL}")` }}>
             <picture>
-              <source media="(max-width: 760px)" srcSet={heroPhone.src} width={heroPhone.width} height={heroPhone.height} />
+              <source media="(max-width: 760px), (max-aspect-ratio: 1/1)" srcSet={heroPhone.src} width={heroPhone.width} height={heroPhone.height} />
               <img className="x-still" src={heroWide.src} width={heroWide.width} height={heroWide.height} alt="A loose pile of blocks named after parts of an Amazon listing and an FSSAI food label" fetchPriority="high" />
             </picture>
             <canvas aria-hidden="true" />
@@ -212,7 +212,7 @@ export default async function Home() {
         <section className="x-fin">
           <div className="x-stick">
             <picture>
-              <source media="(max-width: 760px)" srcSet={housePhone.src} width={housePhone.width} height={housePhone.height} />
+              <source media="(max-width: 760px), (max-aspect-ratio: 1/1)" srcSet={housePhone.src} width={housePhone.width} height={housePhone.height} />
               <img className="x-fstill" src={houseWide.src} width={houseWide.width} height={houseWide.height} alt="The same blocks stacked into a small house" loading="lazy" decoding="async" />
             </picture>
             <canvas aria-hidden="true" />
