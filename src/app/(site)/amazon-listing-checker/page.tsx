@@ -82,7 +82,7 @@ export default async function AmazonListingChecker() {
         <section className="hs-gets">
           <h2>What you get free</h2>
           <ul className="seo-ticks">
-            <li>An overall score out of 100</li>
+            <li>An overall score out of 100 (<Link href="/methodology">how it is worked out</Link>)</li>
             <li>A meter for each part of the listing</li>
             <li>Your own listing or a competitor&apos;s</li>
             <li>Every check saved in your history</li>

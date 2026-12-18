@@ -7,6 +7,7 @@ import FaqJsonLd from "@/components/FaqJsonLd";
 import BlockWindow from "@/components/home/BlockWindow";
 import EndCard from "@/components/home/EndCard";
 import still from "@/components/shots/blocks-amazon.webp";
+import { PageJsonLd } from "@/components/SiteJsonLd";
 
 export const metadata: Metadata = {
   title: `Amazon Listing Optimization Tool for India | ${config.appName}`,
@@ -40,6 +41,7 @@ export default async function AmazonListingOptimization() {
   const data = await showcase();
   return (
     <main>
+      <PageJsonLd path="/amazon-listing-optimization" name="Amazon Listing Optimization Tool for India" description="Enter an ASIN to audit your title, bullets, keywords and listing rules, and get paste-ready fixes for your Amazon product page." />
       <FaqJsonLd items={faqs} />
       <div className="h5">
         <section className="h5-hero">

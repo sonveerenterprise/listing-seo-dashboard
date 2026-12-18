@@ -4,6 +4,7 @@ import ReportWorkspace, { type Tab } from "@/components/ReportWorkspace";
 import { dateIST } from "@/components/format";
 import { publicConfig as config } from "@/lib/public-config";
 import "../../app/app.css";
+import { PageJsonLd } from "@/components/SiteJsonLd";
 
 export const metadata = {
   title: "Sample Amazon Listing SEO Report | ListNX",
@@ -24,6 +25,7 @@ export default async function Sample({ searchParams }: { searchParams: Promise<{
   const r = res.data;
   return (
     <div className="lx lx-public">
+      <PageJsonLd path="/sample" name="Sample Amazon Listing SEO Report" description="A full Amazon listing SEO report: score, priority findings, keyword gaps, competitor comparison and paste-ready corrections." />
       <div className="lx-body rp-wrap">
         <ReportWorkspace
           reportId="sample" sections={r.sections} initialTab={tab as Tab} downloadable={false} appName={config.appName}

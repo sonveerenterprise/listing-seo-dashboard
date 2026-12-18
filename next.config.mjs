@@ -17,7 +17,7 @@ export const securityHeaders = [
  */
 export const PUBLIC_PAGES = [
   "/", "/amazon-listing-checker", "/amazon-listing-optimization", "/fssai-label-checker", "/pricing", "/sample", "/sample/label",
-  "/guides", "/guides/:slug", "/about", "/terms", "/privacy", "/refund", "/contact", "/robots.txt", "/sitemap.xml",
+  "/guides", "/guides/:slug", "/about", "/methodology", "/terms", "/privacy", "/refund", "/contact", "/robots.txt", "/sitemap.xml", "/llms.txt",
 ];
 // Not for requests that carry a session (their response may refresh cookies), nor for the router's own data requests,
 // which use the same address as the page but return a different format.

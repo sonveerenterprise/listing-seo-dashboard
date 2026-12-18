@@ -1,4 +1,5 @@
 import { LegalPage, BIZ } from "@/components/Legal";
+import { PageJsonLd } from "@/components/SiteJsonLd";
 export const metadata = {
   title: "Contact | ListNX",
   description: "Contact ListNX for help with Amazon listing audits, FSSAI label checks, payments or your account.",
@@ -8,6 +9,7 @@ export default function C() {
   const tel = BIZ.phone.replace(/[^\d+]/g, "");
   return (
     <LegalPage title="Contact us" short>
+      <PageJsonLd path="/contact" name="Contact ListNX" description="Contact ListNX for help with Amazon listing audits, FSSAI label checks, payments or your account." kind="ContactPage" />
       <p>Questions about a report, your account, credits or a GST invoice? Reach us directly.</p>
       <dl className="hs-cards">
         <div><dt>Email</dt><dd><a href={`mailto:${BIZ.email}`}>{BIZ.email}</a></dd></div>

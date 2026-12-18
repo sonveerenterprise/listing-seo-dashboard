@@ -134,3 +134,5 @@
 .hx .x-disc h2{font-size:15px;font-weight:600;letter-spacing:-.01em;margin-bottom:8px}
 .hx .x-disc p+p{margin-top:8px}
 @media (max-width:760px){.hx .x-fgrid{grid-template-columns:1fr 1fr;gap:34px 18px}.hx .x-fgrid :is(p,a){font-size:16px}.hx .x-fgrid a{width:auto;background:none}}
+/* footer links on phones: tall enough to tap (24 px or more) */
+@media (max-width:760px){.hx .x-fgrid a{padding:4px 0}}

@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { SectionView } from "@/contract";
 import Icon from "./Icon";
 import SectionBlocks from "./SectionBlocks";
 import { diffWords, model, SEV_LABEL, withoutRepeats, type Issue } from "./report-model";
+import { saveReportHtml } from "./report-html";
 import { ProductCard, ReportTop, ScoreCard, ScoreNote, scoreColor, type ProductInfo } from "./ReportParts";
 
 /** The report's sections, in page order. The sticky bar jumps to each one. */
@@ -54,13 +55,23 @@ export default function ReportWorkspace({ reportId, sections, initialTab = "over
     return () => removeEventListener("scroll", onScroll);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const root = useRef<HTMLDivElement>(null);
   const print = () => { setOpenAll(true); setTimeout(() => window.print(), 300); };
+  // Saves what is on screen, with every section open, so the file has the same look as the report.
+  const saveHtml = () => {
+    setOpenAll(true);
+    setTimeout(() => {
+      if (!root.current) return;
+      const name = (product.asin || reportId).replace(/[^A-Za-z0-9_-]/g, "_");
+      saveReportHtml(root.current, `${appName} listing report${product.asin ? ` · ${product.asin}` : ""}`, `${appName.toLowerCase()}-report-${name}.html`);
+    }, 300);
+  };
 
   return (
-    <div className="rp">
+    <div className="rp" ref={root}>
       <ReportTop eyebrow={`${appName} · Listing analysis`} title={title} desc={desc} h1={reportId === "sample"}>
         <button className="btn2" onClick={print}>↓ Download PDF</button>
-        {downloadable && <a className="btn2" href={`/api/reports/${reportId}/download`}>↓ Download HTML</a>}
+        {downloadable && <button className="btn2" onClick={saveHtml}>↓ Download HTML</button>}
         {action}
       </ReportTop>
       <nav className="rp-nav" aria-label="Report sections">
