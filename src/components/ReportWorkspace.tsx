@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { SectionView } from "@/contract";
 import Icon from "./Icon";
 import SectionBlocks from "./SectionBlocks";
+import Scribble from "./Scribble";
 import { diffWords, model, SEV_LABEL, withoutRepeats, type Issue } from "./report-model";
 import { saveReportHtml } from "./report-html";
 import { ProductCard, ReportTop, ScoreCard, ScoreNote, scoreColor, type ProductInfo } from "./ReportParts";
@@ -201,6 +202,11 @@ function Keywords({ m, section, expand }: { m: M; section?: SectionView; expand:
   return (
     <div className="card">
       <div className="lx-cardh"><div><h2>Keyword intelligence</h2><p>Where each keyword is in your listing now{m.merged && m.coverage ? ", and after the suggested rewrite" : ""}.{m.merged && m.coverage ? ` ${m.coverage}. "–" means the word is counted inside a longer keyword.` : ""}</p></div><span className="pill">Keyword analysis</span></div>
+      {m.keywords.blocks.some((b) => b.kind === "chips") && (
+        <div className="lbl-grid" style={{ marginBottom: 16 }}>
+          {m.keywords.blocks.flatMap((b, i) => (b.kind === "chips" ? [<div className="panel" key={i}><Scribble title={b.title} items={b.items} percent={b.percent} note={b.note ?? "Colour = where it is used now. ×n = times used in your listing."} /></div>] : []))}
+        </div>
+      )}
       {m.rows.length > 0 && (
         <div className="tw"><table className="rp-table">
           <thead><tr><th>KEYWORD</th><th>FOUND IN</th><th>TOTAL USES</th>{m.merged && m.coverage && <th>AFTER THE REWRITE</th>}<th>STATUS</th></tr></thead>
