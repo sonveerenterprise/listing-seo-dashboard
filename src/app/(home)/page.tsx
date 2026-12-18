@@ -111,8 +111,6 @@ export default async function Home() {
               <img className="x-still" src={heroWide.src} width={heroWide.width} height={heroWide.height} alt="A loose pile of blocks named after parts of an Amazon listing and an FSSAI food label" fetchPriority="high" />
             </picture>
             <canvas aria-hidden="true" />
-            <div className="x-corner x-mono">Orange + dark: Amazon · White + sky: FSSAI</div>
-            <div className="x-hint x-mono" aria-hidden="true"><span><b />push</span><span>click to scatter</span></div>
           </div>
           <div className="x-tab">
             <h1><span className="x-k">Amazon Listing Analyzer and FSSAI Label Checker </span><span>Amazon listings and </span><span>food labels, <em>checked.</em></span></h1>

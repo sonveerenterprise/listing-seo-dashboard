@@ -3,6 +3,7 @@ import { CREDIT_PACKS, rupees, publicConfig as config } from "@/lib/public-confi
 import ToolPrices from "@/components/ToolPrices";
 import BlockWindow from "@/components/home/BlockWindow";
 import still from "@/components/shots/home-hero-wide.webp";
+import { PageJsonLd } from "@/components/SiteJsonLd";
 
 export const metadata = {
   title: `Pricing: Amazon Listing and FSSAI Label Checks | ${config.appName}`,
@@ -14,6 +15,7 @@ export default function Pricing() {
   const combo = CREDIT_PACKS.find((p) => p.id === "combo");
   return (
     <main>
+      <PageJsonLd path="/pricing" name="Pricing" description="Prices for full Amazon listing SEO audits and FSSAI label checks, paid per report in rupees including GST." />
       <div className="h5">
         <section className="hs-head"><div><h1>Pay per report</h1><p className="lead">No subscription. Credits don&apos;t expire. Prices include 18% GST, and a GST invoice is provided for every purchase.</p></div><BlockWindow tool="amazon" still={still} alt="Blocks named after parts of an Amazon listing and an FSSAI food label" /></section>
         <section>

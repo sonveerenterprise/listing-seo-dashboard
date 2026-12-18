@@ -19,6 +19,7 @@ export default function SiteFooter({ appName, disclaimer = false }: { appName: s
           {(["amazon", "fssai"] as const).flatMap((t) => TOOLS[t].footer).map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}
           <Link href="/about">About</Link>
           <Link href="/guides">Guides</Link>
+          <Link href="/methodology">How we score</Link>
           <Link href="/pricing">Pricing</Link>
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>

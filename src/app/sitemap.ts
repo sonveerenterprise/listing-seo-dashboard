@@ -10,7 +10,7 @@ const PAGES: [string, string][] = [
   ["/", "2026-12-16"], ["/amazon-listing-checker", "2026-12-16"], ["/amazon-listing-optimization", "2026-12-13"], ["/fssai-label-checker", "2026-12-16"],
   ["/pricing", "2026-12-15"], ["/sample", "2026-12-16"], ["/sample/label", "2026-12-16"],
   ["/guides", "2026-12-16"], ...GUIDES.map((g): [string, string] => [`/guides/${g.slug}`, isoDay(g.updated)]),
-  ["/about", "2026-12-13"], ["/terms", isoDay(POLICY_UPDATED)], ["/privacy", isoDay(POLICY_UPDATED)], ["/refund", isoDay(BIZ.updated)], ["/contact", "2026-12-13"],
+  ["/about", "2026-12-18"], ["/methodology", "2026-12-18"], ["/terms", isoDay(POLICY_UPDATED)], ["/privacy", isoDay(POLICY_UPDATED)], ["/refund", isoDay(BIZ.updated)], ["/contact", "2026-12-13"],
 ];
 
 /** "13 December 2026" (as shown on the page) to "2026-12-13". */

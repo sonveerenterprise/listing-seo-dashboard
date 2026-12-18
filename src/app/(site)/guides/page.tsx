@@ -4,6 +4,7 @@ import { publicConfig as config } from "@/lib/public-config";
 import { GUIDES, GROUPS } from "./data";
 import BlockWindow from "@/components/home/BlockWindow";
 import still from "@/components/shots/home-hero-wide.webp";
+import { PageJsonLd } from "@/components/SiteJsonLd";
 
 export const metadata: Metadata = {
   title: `Guides: Amazon Listing SEO and FSSAI Labelling | ${config.appName}`,
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
 export default function Guides() {
   return (
     <main>
+      <PageJsonLd path="/guides" name="Guides" description="Practical guides for Indian sellers on Amazon listing SEO and FSSAI food labelling." kind="CollectionPage" />
       <div className="h5">
         <section className="hs-head">
           <div>

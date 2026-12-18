@@ -341,3 +341,28 @@ svg.i.flip{transform:rotate(180deg)}
 .lx-search-gap{flex:1}
 /* The tool now open, in the sidebar switch. */
 .lx-nav.on{background:rgba(255,153,0,.16);color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,153,0,.45)}.lx-nav.on::before{display:none}
+/* Printing ("Save as PDF"): A4 with margins, the desktop layout of the report, and its colours. The page is
+   narrower than a desktop screen, so the narrow-screen rules above are undone here. */
+@page{size:A4;margin:12mm 11mm}
+@media print{
+  html,body{background:#fff!important}
+  .lx{background:#fff;min-height:0}
+  .lx,.lx *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .lx .rp-wrap,.lx .lx-body{max-width:none;margin:0;padding:0}
+  .lx .rp-top{flex-direction:row;align-items:flex-start}
+  .lx .rp-hero{grid-template-columns:minmax(0,1fr) 200px}
+  .lx .rp-product,.lx .rp-overall{min-height:0}
+  .lx .rp-product{align-items:center}
+  .lx .rp-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .lx .rp-issues,.lx .rp-break{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lx .rp-arow{grid-template-columns:140px 90px 1fr;gap:10px}
+  .lx .rp-arow .d{grid-column:auto}.lx .rp-arow>span:last-child{display:none}
+  .lx .rp-cmp,.lx .lbl-grid,.lx-grid.c11,.lx .lx-cmp{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lx-grid.c21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+  .lx-grid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lx .card{box-shadow:none;break-inside:auto}
+  .lx .rp-hero>*,.lx .rp-kpis>*,.lx .rp-issues>*,.lx .rp-break>*,.lx .rp-arow,.lx tr{break-inside:avoid}
+  .lx h2,.lx h3,.lx .lx-cardh{break-after:avoid}
+  .lx .rp-sec{margin-top:12px}
+  .lx .rp .btn2,.lx .rp .btn{display:none!important}
+}

@@ -9,13 +9,18 @@ function JsonLd({ data }: { data: object }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", ...data }).replace(/</g, "\\u003c") }} />;
 }
 
+/** One sentence that says what ListNX is, the same wherever it is used (schema, About page, llms.txt). */
+export const BRAND = `${config.appName} is an independent product intelligence, marketplace optimization and compliance platform designed for e-commerce sellers, D2C brands, food manufacturers and agencies.`;
+export const FOUNDER = "Virendrasinh Jethwa";
+
 /** Who runs the site (home page). Only facts that are also shown on the About page. */
-export function OrganizationJsonLd() {
-  const url = site();
-  return <JsonLd data={{ "@graph": [
-    { "@type": "Organization", "@id": `${url}/#organization`, name: config.appName, legalName: BIZ.name, url: `${url}/`, logo: `${url}/icon.png`, email: BIZ.email, address: BIZ.address, description: "Amazon listing audits and FSSAI food label checks for sellers and food brands in India." },
+const orgNodes = (url: string) => [
+    { "@type": "Organization", "@id": `${url}/#organization`, name: config.appName, legalName: BIZ.name, url: `${url}/`, logo: `${url}/icon.png`, email: BIZ.email, address: BIZ.address, founder: { "@id": `${url}/#founder` }, description: BRAND },
+    { "@type": "Person", "@id": `${url}/#founder`, name: FOUNDER, jobTitle: "Founder", url: `${url}/about#founder`, worksFor: { "@id": `${url}/#organization` }, description: `Founder of ${config.appName}. Entrepreneur with e-commerce experience through Saline, an Indian food products brand.` },
     { "@type": "WebSite", "@id": `${url}/#website`, name: config.appName, url: `${url}/`, inLanguage: "en", publisher: { "@id": `${url}/#organization` } },
-  ] }} />;
+];
+export function OrganizationJsonLd() {
+  return <JsonLd data={{ "@graph": orgNodes(site()) }} />;
 }
 
 /** A guide and its place in the site. No author: none is shown on the page. `updated` is the date shown, e.g. "16 December 2026". */
@@ -44,4 +49,23 @@ export function ToolJsonLd({ tool, description }: { tool: Tool; description: str
     provider: { "@type": "Organization", "@id": `${url}/#organization`, name: config.appName, url: `${url}/` },
     offers: [...(tool === "amazon" ? [offer("Free listing score", 0)] : []), ...packsFor(CREDIT_PACKS, tool).map((p) => offer(p.name, p.pricePaise))],
   }} />;
+}
+
+/**
+ * A page that is not a guide or a tool: its kind, and where it sits in the site. kind is a schema.org WebPage type
+ * such as AboutPage or ContactPage.
+ */
+export function PageJsonLd({ path, name, description, kind = "WebPage", trail = [] }: { path: string; name: string; description: string; kind?: string; trail?: [string, string][] }) {
+  const url = site();
+  const page = url + path;
+  const crumbs: [string, string][] = [["Home", "/"], ...trail, [name, path]];
+  return <JsonLd data={{ "@graph": [
+    ...orgNodes(url),
+    {
+      "@type": kind, "@id": `${page}#page`, url: page, name, description, inLanguage: "en",
+      isPartOf: { "@id": `${url}/#website` }, publisher: { "@id": `${url}/#organization` },
+      ...(kind === "AboutPage" ? { mainEntity: { "@id": `${url}/#organization` } } : {}),
+    },
+    { "@type": "BreadcrumbList", itemListElement: crumbs.map(([n, p], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: url + (p === "/" ? "/" : p) })) },
+  ] }} />;
 }
