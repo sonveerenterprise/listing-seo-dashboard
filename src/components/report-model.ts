@@ -73,7 +73,7 @@ export function model(sections: SectionView[]) {
 
   // One row per keyword: the Words/Phrases counts and the before → after coverage are the same keywords.
   const tables = blocks(kw, "table");
-  const counts = new Map(tables.filter((b) => COUNTS.test(b.title)).flatMap((b) => b.rows.map((r) => [r[0], b.head.slice(1, -1).flatMap((h, i) => (/^\d+$/.test(r[i + 1] ?? "") && r[i + 1] !== "0" ? [`${h} ×${r[i + 1]}`] : [])).join(", ")] as const)));
+  const counts = new Map(tables.filter((b) => COUNTS.test(b.title)).flatMap((b) => b.rows.map((r) => [r[0], b.head.slice(1).flatMap((h, i) => (FIELD.test(h) && /^\d+$/.test(r[i + 1] ?? "") && r[i + 1] !== "0" ? [`${h} ×${r[i + 1]}`] : [])).join(", ")] as const)));
   const cover = tables.find((b) => COVERAGE.test(b.title));
   const afterOf = new Map((cover?.rows ?? []).map((r) => [r[0], r[2].replace(/^✅\s*/, "")]));
   const seenWords = new Set<string>();
@@ -86,6 +86,7 @@ export function model(sections: SectionView[]) {
 
 /** Titles of the keyword tables that the Keywords table replaces. */
 const COUNTS = /^(words|phrases) \(/i;
+const FIELD = /^(title|highlights|bullets|description|backend)$/i;
 const COVERAGE = /^coverage:/i;
 
 /**
