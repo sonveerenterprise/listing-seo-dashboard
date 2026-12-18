@@ -76,8 +76,10 @@ export function model(sections: SectionView[]) {
   const counts = new Map(tables.filter((b) => COUNTS.test(b.title)).flatMap((b) => b.rows.map((r) => [r[0], b.head.slice(1).flatMap((h, i) => (FIELD.test(h) && /^\d+$/.test(r[i + 1] ?? "") && r[i + 1] !== "0" ? [`${h} ×${r[i + 1]}`] : [])).join(", ")] as const)));
   const cover = tables.find((b) => COVERAGE.test(b.title));
   const afterOf = new Map((cover?.rows ?? []).map((r) => [r[0], r[2].replace(/^✅\s*/, "")]));
+  // Newer reports count every word and phrase in the rewrite too ("After rewrite" column): that count wins.
+  const afterN = new Map(tables.filter((b) => COUNTS.test(b.title)).flatMap((b) => { const j = b.head.findIndex((h) => /^after rewrite$/i.test(h)); return j < 0 ? [] : b.rows.map((r) => [r[0], Number(r[j]) || 0] as const); }));
   const seenWords = new Set<string>();
-  const rows: KeywordRow[] = chips.filter((c) => !seenWords.has(c.word) && seenWords.add(c.word)).map((c) => ({ word: c.word, fields: counts.get(c.word) ?? "", count: c.count, cls: c.cls, after: afterOf.get(c.word) ?? null }));
+  const rows: KeywordRow[] = chips.filter((c) => !seenWords.has(c.word) && seenWords.add(c.word)).map((c) => ({ word: c.word, fields: counts.get(c.word) ?? "", count: c.count, cls: c.cls, after: afterN.has(c.word) ? (afterN.get(c.word) ? `Used ×${afterN.get(c.word)}` : "❌") : afterOf.get(c.word) ?? null }));
   // Only when every count is in the table may the separate tables go.
   const merged = rows.length > 0 && [...counts.keys(), ...afterOf.keys()].every((w) => seenWords.has(w));
 

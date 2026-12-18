@@ -20,7 +20,7 @@ export default function Scribble({ title, items, percent, note }: { title: strin
       <div className="scrib-h"><b>{name} ({used.length} / {words.length})</b><span className="muted small">{pct}% used</span></div>
       <div className="scrib-bar" aria-hidden="true"><i style={{ left: `${pct}%` }} /></div>
       <p className="scrib-words">
-        {words.map((w, i) => <span key={i}>{i > 0 && " "}<span className={`sw ${w.cls}`} title={`${NAMES[w.cls]}${w.n ? ` · used ${w.n}×` : ""}`}>{w.word}</span><i>•</i></span>)}
+        {words.map((w, i) => <span key={i}>{i > 0 && " "}<span className={`sw ${w.cls}`} title={`${NAMES[w.cls]}${w.n ? ` · used ${w.n}×` : ""}`}>{w.word}{w.n > 0 && <sup className="swn">×{w.n}</sup>}</span><i>•</i></span>)}
       </p>
       <div className="scrib-legend small">{(Object.keys(NAMES) as Chip["cls"][]).filter((k) => words.some((w) => w.cls === k)).map((k) => <span key={k}><i className={`sd ${k}`} />{NAMES[k]}</span>)}</div>
       {note && <p className="muted small" style={{ margin: "6px 0 0" }}>{note}</p>}
