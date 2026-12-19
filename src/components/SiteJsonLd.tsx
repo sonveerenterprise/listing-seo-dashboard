@@ -43,12 +43,17 @@ export function ToolJsonLd({ tool, description }: { tool: Tool; description: str
   const url = site();
   const page = url + TOOLS[tool].page;
   const offer = (name: string, paise: number) => ({ "@type": "Offer", name, price: String(paise / 100), priceCurrency: "INR", url: `${page}#pricing` });
-  return <JsonLd data={{
+  return <JsonLd data={{ "@graph": [{
     "@type": "WebApplication", "@id": `${page}#app`, name: `${config.appName} ${TOOLS[tool].name}`, url: page, description,
     applicationCategory: "BusinessApplication", operatingSystem: "Web",
     provider: { "@type": "Organization", "@id": `${url}/#organization`, name: config.appName, url: `${url}/` },
     offers: [...(tool === "amazon" ? [offer("Free listing score", 0)] : []), ...packsFor(CREDIT_PACKS, tool).map((p) => offer(p.name, p.pricePaise))],
-  }} />;
+  }, {
+    "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${url}/` },
+      { "@type": "ListItem", position: 2, name: TOOLS[tool].name, item: page },
+    ],
+  }] }} />;
 }
 
 /**

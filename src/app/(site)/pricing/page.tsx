@@ -4,6 +4,15 @@ import ToolPrices from "@/components/ToolPrices";
 import BlockWindow from "@/components/home/BlockWindow";
 import still from "@/components/shots/home-hero-wide.webp";
 import { PageJsonLd } from "@/components/SiteJsonLd";
+import FaqJsonLd from "@/components/FaqJsonLd";
+
+const faqs: [string, string][] = [
+  ["Is there a subscription?", "No. You buy credits and use one per report. Credits don't expire."],
+  ["Do prices include GST?", "Yes. Every price includes 18% GST, and a GST invoice is provided for every purchase."],
+  ["What if a check fails?", "If an analysis fails, its credit is returned to your account automatically."],
+  ["Can I get a refund?", "Unused credit packs can be refunded within 7 days of purchase. Partly used packs are refunded pro rata."],
+  ["Is the listing score free?", "Yes. The listing score out of 100 is free after sign-in. A credit is only used for the full report."],
+];
 
 export const metadata = {
   title: `Pricing: Amazon Listing and FSSAI Label Checks | ${config.appName}`,
@@ -28,6 +37,19 @@ export default function Pricing() {
         </section>
         {combo && config.billingEnabled && <p className="muted small">Need both? One ASIN report and one label check together cost {rupees(combo.pricePaise)}. <Link href="/app/billing?cart=combo:1#buy">Buy both</Link></p>}
         {!config.billingEnabled && <p className="muted">Online payments are opening soon. Until then, full reports are free after sign-in.</p>}
+        <section>
+          <div className="h5-sh"><div><h2>What does each report include?</h2><p>One credit runs one report. Both reports download as PDF or HTML.</p></div></div>
+          <dl className="hs-cards">
+            <div><dt>Full Amazon listing report</dt><dd>28 checkpoints, keyword gaps, a comparison with competitor listings, and a paste-ready title, bullets, description and backend terms. <Link href="/sample">See a sample</Link></dd></div>
+            <div><dt>FSSAI label check</dt><dd>Every panel checked against the FSSAI labelling rules, the regulation number for each finding, a check of claims such as “natural” or “healthy”, and a fix list for your designer. <Link href="/sample/label">See a sample</Link></dd></div>
+          </dl>
+        </section>
+        <section className="h5-content h5-faq">
+          <div className="h5-sh"><div><div className="eyebrow">Questions</div><h2>Pricing questions</h2></div></div>
+          {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
+          <p className="small muted">Full details are in the <Link href="/refund">refund policy</Link>.</p>
+        </section>
+        <FaqJsonLd items={faqs} />
       </div>
     </main>
   );

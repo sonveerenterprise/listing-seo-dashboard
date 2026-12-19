@@ -41,14 +41,14 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           <p className="small muted">Updated {g.updated}</p>
           <p className="lead">{g.intro}</p>
           </header>
-          {g.sections.map((s) => (
+          {g.sections.map((s, si) => (
             <section key={s.h}>
               <h2>{s.h}</h2>
               {s.p?.map((t) => <p key={t}>{t}</p>)}
               {s.figure && (
                 <figure className="h5-fig">
                   {/* eslint-disable-next-line @next/next/no-img-element -- small static SVG, nothing to optimise */}
-                  <img src={s.figure.src} width={s.figure.width} height={s.figure.height} alt={s.figure.alt} loading="lazy" />
+                  <img src={s.figure.src} width={s.figure.width} height={s.figure.height} alt={s.figure.alt} loading={g.sections.findIndex((x) => x.figure) === si ? "eager" : "lazy"} />
                   <figcaption>{s.figure.caption}</figcaption>
                 </figure>
               )}
