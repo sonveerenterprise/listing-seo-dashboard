@@ -1,7 +1,7 @@
 import { LegalPage, BIZ } from "@/components/Legal";
 import { PageJsonLd } from "@/components/SiteJsonLd";
 export const metadata = {
-  title: "Contact | ListNX",
+  title: "Contact ListNX: Help with Listing Audits and Label Checks",
   description: "Contact ListNX for help with Amazon listing audits, FSSAI label checks, payments or your account.",
   alternates: { canonical: "/contact" },
 };
@@ -18,6 +18,13 @@ export default function C() {
         <div><dt>Address</dt><dd>{BIZ.name}, {BIZ.address}</dd></div>
       </dl>
       <p>We reply to every message within 24–48 business hours. For report or payment problems, please include the ASIN or your payment reference.</p>
+      <h2>What we can help with</h2>
+      <ul>
+        <li>Amazon listing audits: a report that looks wrong, a keyword question, or an ASIN that would not load.</li>
+        <li>FSSAI label checks: a finding you want explained, or photos that could not be read.</li>
+        <li>Payments and your account: credits, GST invoices, refunds and sign-in problems.</li>
+      </ul>
+      <p>Before you write, the <a href="/refund">refund policy</a>, <a href="/terms">terms</a> and <a href="/methodology">how we score</a> may already answer your question.</p>
     </LegalPage>
   );
 }

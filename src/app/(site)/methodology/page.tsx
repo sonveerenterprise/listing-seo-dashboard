@@ -6,7 +6,7 @@ import still from "@/components/shots/home-hero-wide.webp";
 import { SCORE_BANDS, SCORE_BLOCKERS, SCORE_CAP, SCORE_GROUPS } from "@/components/methodology";
 
 const TITLE = "How the ListNX Listing Score Works";
-const DESC = "How ListNX scores an Amazon listing out of 100: six weighted groups, 28 checkpoints, nine blockers that cap the score, and how FSSAI label checks and our guides are made.";
+const DESC = "How ListNX scores an Amazon listing out of 100: six weighted groups, 28 checkpoints and nine blockers, plus how label checks and guides are made.";
 const UPDATED = "18 December 2026";
 
 export const metadata = {
