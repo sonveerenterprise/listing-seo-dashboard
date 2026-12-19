@@ -115,7 +115,7 @@ export default async function Home() {
           <div className="x-tab">
             <h1><span className="x-k">Amazon Listing Analyzer and FSSAI Label Checker </span><span>Amazon listings and </span><span>food labels, <em>checked.</em></span></h1>
             <PublicSearch asinLookup={asinLookup} login="/login?tool=amazon" />
-            <p className="x-asinn">Free listing score out of 100. Food label? <AuthLink out={TOOLS.fssai.page} in={TOOLS.fssai.home}>Check a label</AuthLink></p>
+            <p className="x-asinn">Free listing score out of 100. Full report {rupees(CREDIT_PACKS.find((p) => p.id === "single")?.pricePaise ?? 0)} per ASIN. Food label? <AuthLink out={TOOLS.fssai.page} in={TOOLS.fssai.home}>Check a label</AuthLink></p>
           </div>
           <div className="x-hrow x-mono">
             <div><span className="x-bk x-o" />{TOOLS.amazon.name}</div>
@@ -130,7 +130,7 @@ export default async function Home() {
           <div className="x-cols">
             <div className="x-stmt-spacer"><img className="x-rider-still" src={fixList.src} width={fixList.width} height={fixList.height} alt="Fix list from the sample FSSAI label report" loading="lazy" /></div>
             <div className="x-txt x-rv">
-              <p className="x-lead x-fade">Two separate tools. One checks your Amazon product page and shows how to improve it. The other checks your food label against the FSSAI rules and lists what to fix.</p>
+              <p className="x-lead x-fade">ListNX checks Amazon listings and FSSAI food labels for sellers and food brands in India. Two separate tools: one checks your Amazon product page and shows how to improve it, and the other checks your food label against the FSSAI rules and lists what to fix.</p>
               <a href="#reports" className="x-pill x-fade"><i />See what is inside</a>
             </div>
           </div>

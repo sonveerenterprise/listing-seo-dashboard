@@ -80,7 +80,7 @@ export default async function AmazonListingChecker() {
           <BlockWindow tool="amazon" still={still} alt="Orange and dark blocks named after parts of an Amazon listing, such as product title, bullet points and keywords" live />
         </section>
         <section className="hs-gets">
-          <h2>What you get free</h2>
+          <h2>What does the free Amazon listing check include?</h2>
           <ul className="seo-ticks">
             <li>An overall score out of 100 (<Link href="/methodology">how it is worked out</Link>)</li>
             <li>A meter for each part of the listing</li>
@@ -95,7 +95,7 @@ export default async function AmazonListingChecker() {
       <div className="h5">
 
         <section className="h5-content" id="checks">
-          <div className="h5-sh"><div><div className="eyebrow">What it checks</div><h2>What the free Amazon listing score checks</h2></div><p>The same rules for every listing, so two scores can be compared.</p></div>
+          <div className="h5-sh"><div><div className="eyebrow">What it checks</div><h2>What does the free Amazon listing score check?</h2></div><p>The same rules for every listing, so two scores can be compared.</p></div>
           <div className="card tw"><table className="simple">
             <thead><tr><th>Meter</th><th>What is checked</th></tr></thead>
             <tbody>{meters.map(([a, b]) => <tr key={a}><td className="nowrap"><b>{a}</b></td><td>{b}</td></tr>)}</tbody>
@@ -104,7 +104,7 @@ export default async function AmazonListingChecker() {
         </section>
 
         <section className="h5-content">
-          <div className="h5-sh"><div><div className="eyebrow">Listing rules</div><h2>Amazon product listing rules for amazon.in</h2></div><p>The main title and bullet rules from Seller Central help.</p></div>
+          <div className="h5-sh"><div><div className="eyebrow">Listing rules</div><h2>What are the Amazon product listing rules for amazon.in?</h2></div><p>The main title and bullet rules from Seller Central help.</p></div>
           <div className="h5-copy">
             <h3>Amazon product title guidelines</h3>
             <p>A title that breaks a rule can be rewritten by Amazon or suppressed.</p>
@@ -124,7 +124,7 @@ export default async function AmazonListingChecker() {
         </section>
 
         <section className="h5-content">
-          <div className="h5-sh"><div><div className="eyebrow">Reading the score</div><h2>What is a good Amazon listing score?</h2></div></div>
+          <div className="h5-sh"><div><div className="eyebrow">Reading the score</div><h2>What is a good Amazon listing score?</h2></div><p>80 or more is good. 60 to 79 needs work. Below 60, fix the listing before you spend on ads.</p></div>
           <div className="card tw"><table className="simple">
             <thead><tr><th>Score</th><th>Meaning</th><th>What to do</th></tr></thead>
             <tbody>{bands.map(([cls, n, t, d]) => <tr key={n}><td className={`${cls} nowrap`}><b>{n}</b></td><td className="nowrap">{t}</td><td>{d}</td></tr>)}</tbody>
@@ -132,7 +132,7 @@ export default async function AmazonListingChecker() {
         </section>
 
         <section>
-          <div className="h5-sh"><div><div className="eyebrow">How it works</div><h2>Check an Amazon listing in three steps</h2></div></div>
+          <div className="h5-sh"><div><div className="eyebrow">How it works</div><h2>How do I check an Amazon listing?</h2></div><p>Enter the ASIN, sign in with Google or an email code, and see the score. It is free.</p></div>
           <div className="h5-steps">
             <div><div className="num">01</div><h3>Enter the ASIN</h3><p>Pick the marketplace and type the 10-character code from the product page.</p></div>
             <div><div className="num">02</div><h3>Sign in</h3><p>Use Google or an email code. There is no password to create.</p></div>
@@ -141,7 +141,7 @@ export default async function AmazonListingChecker() {
         </section>
 
         <section className="h5-content">
-          <div className="h5-sh"><div><div className="eyebrow">Free or full</div><h2>Free listing score and full report compared</h2></div><p>The free score shows where a listing is weak. The full report shows what to change.</p></div>
+          <div className="h5-sh"><div><div className="eyebrow">Free or full</div><h2>How does the free listing score compare with the full report?</h2></div><p>The free score shows where a listing is weak. The full report shows what to change.</p></div>
           <div className="card tw"><table className="simple">
             <thead><tr><th>Area</th><th>Free score</th><th>Full report, {price} per ASIN</th></tr></thead>
             <tbody>{compare.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody>
@@ -150,13 +150,13 @@ export default async function AmazonListingChecker() {
         </section>
 
         <section className="h5-content">
-          <div className="h5-sh"><div><div className="eyebrow">Sample report</div><h2>What the full report looks like</h2></div><p>Two sections from a real full report. These are in the paid report, not the free score.</p></div>
+          <div className="h5-sh"><div><div className="eyebrow">Sample report</div><h2>What does the full report look like?</h2></div><p>Two sections from a real full report. These are in the paid report, not the free score.</p></div>
           <ReportShots tool="amazon" />
           <div className="h5-actions"><Link className="btn2" href="/sample">Open the full sample report</Link></div>
         </section>
 
         <section id="pricing">
-          <div className="h5-sh"><div><div className="eyebrow">Pricing</div><h2>Full report prices</h2></div><p>The score is free. Prices include 18% GST. No subscription, and credits don&apos;t expire.</p></div>
+          <div className="h5-sh"><div><div className="eyebrow">Pricing</div><h2>How much does the full report cost?</h2></div><p>A full report is {price} per ASIN, and the score is free. Prices include 18% GST. No subscription, and credits don&apos;t expire.</p></div>
           <ToolPrices tool="amazon" />
         </section>
 
