@@ -67,7 +67,7 @@ export default function FssaiLabelChecker() {
           <BlockWindow tool="fssai" still={still} alt="White and light blue blocks named after parts of a food label, such as ingredients, allergens and net quantity" live />
         </section>
         <section className="hs-gets">
-          <h2>What every check covers</h2>
+          <h2>What does an FSSAI label check cover?</h2>
           <ul className="seo-ticks">
             <li>All mandatory declarations, Reg 5(1) to 5(14)</li>
             <li>Label format: font heights and logo sizes</li>
@@ -80,13 +80,13 @@ export default function FssaiLabelChecker() {
         </section>
 
         <section className="h5-content">
-          <div className="h5-sh"><div><div className="eyebrow">Sample report</div><h2>What the label report looks like</h2></div><p>Two sections from our example report for a fictional product. Your report follows the same layout.</p></div>
+          <div className="h5-sh"><div><div className="eyebrow">Sample report</div><h2>What does the label report look like?</h2></div><p>Two sections from our example report for a fictional product. Your report follows the same layout.</p></div>
           <ReportShots tool="fssai" />
           <div className="h5-actions"><Link className="btn2" href="/sample/label">Open the full sample report</Link></div>
         </section>
 
         <section className="h5-content" id="checks">
-          <div className="h5-sh"><div><div className="eyebrow">FSSAI labelling regulations</div><h2>What the FSSAI Labelling and Display Regulations 2020 require</h2></div><p>The mandatory declarations on retail pre-packaged food, with the regulation for each.</p></div>
+          <div className="h5-sh"><div><div className="eyebrow">FSSAI labelling regulations</div><h2>What do the FSSAI Labelling and Display Regulations 2020 require?</h2></div><p>The mandatory declarations on retail pre-packaged food, with the regulation for each.</p></div>
           <h3>FSSAI label requirements</h3>
           <div className="card tw"><table className="simple">
             <thead><tr><th>Label element</th><th>Regulation</th><th>What the label needs</th></tr></thead>
@@ -96,7 +96,7 @@ export default function FssaiLabelChecker() {
         </section>
 
         <section className="h5-content">
-          <div className="h5-sh"><div><div className="eyebrow">Nutrition panel</div><h2>FSSAI guidelines for nutritional labelling</h2></div><p>The nutrition table is set out in Reg 5(3).</p></div>
+          <div className="h5-sh"><div><div className="eyebrow">Nutrition panel</div><h2>What are the FSSAI guidelines for nutritional labelling?</h2></div><p>The nutrition table is set out in Reg 5(3).</p></div>
           <div className="h5-copy">
             <h3>Nutritional information as per FSSAI</h3>
             <p>The table needs two sets of numbers, plus the serving size and the number of servings in the pack.</p>
@@ -115,7 +115,7 @@ export default function FssaiLabelChecker() {
         </section>
 
         <section className="h5-content">
-          <div className="h5-sh"><div><div className="eyebrow">FSSAI label format</div><h2>FSSAI label format: minimum font and logo sizes</h2></div><p>Sizes depend on the area of the principal display panel (PDP).</p></div>
+          <div className="h5-sh"><div><div className="eyebrow">FSSAI label format</div><h2>What is the FSSAI label format for minimum font and logo sizes?</h2></div><p>Sizes depend on the area of the principal display panel (PDP).</p></div>
           <div className="seo-two">
             <div className="card tw"><h3>Minimum font size</h3><table className="simple">
               <thead><tr><th>PDP area</th><th>Minimum letter height</th></tr></thead>
@@ -130,7 +130,7 @@ export default function FssaiLabelChecker() {
         </section>
 
         <section className="h5-content">
-          <div className="h5-sh"><div><div className="eyebrow">Old and new rules</div><h2>FSSAI Packaging and Labelling Regulations 2011 vs the 2020 rules</h2></div></div>
+          <div className="h5-sh"><div><div className="eyebrow">Old and new rules</div><h2>How do the FSSAI Packaging and Labelling Regulations 2011 compare with the 2020 rules?</h2></div></div>
           <div className="h5-copy">
             <p>Many labels and search results still refer to the <strong>FSS (Packaging and Labelling) Regulations, 2011</strong>. Those rules were split: labelling moved to the <strong>FSS (Labelling and Display) Regulations, 2020</strong> and packaging materials to the <strong>FSS (Packaging) Regulations, 2018</strong>.</p>
             <p>The 2020 regulations added requirements the old format often misses: per-serve %RDA in the nutrition table, added sugars and trans fat, the allergen &quot;Contains&quot; statement, sized veg and non-veg logos, and rules for showing label information on e-commerce listings and restaurant menus.</p>
@@ -138,7 +138,7 @@ export default function FssaiLabelChecker() {
         </section>
 
         <section className="h5-content">
-          <div className="h5-sh"><div><div className="eyebrow">FSSAI sticker</div><h2>FSSAI sticker format for imported food</h2></div></div>
+          <div className="h5-sh"><div><div className="eyebrow">FSSAI sticker</div><h2>What is the FSSAI sticker format for imported food?</h2></div></div>
           <div className="h5-copy">
             <h3>What the FSSAI sticker may show</h3>
             <p>Imported food may correct a few label gaps in the customs-bonded warehouse with <strong>one non-detachable sticker placed next to the principal display panel</strong>. Under the Food Import Regulations it may carry only:</p>
@@ -149,7 +149,7 @@ export default function FssaiLabelChecker() {
         </section>
 
         <section>
-          <div className="h5-sh"><div><div className="eyebrow">How it works</div><h2>Check your FSSAI label in three steps</h2></div></div>
+          <div className="h5-sh"><div><div className="eyebrow">How it works</div><h2>How do I check my FSSAI label?</h2></div><p>Upload up to 5 photos of the label, get a rule-wise check in a few minutes, then fix and re-print.</p></div>
           <div className="h5-steps">
             <div><div className="num">01</div><h3>Upload label photos</h3><p>Up to 5 clear photos: front, back and side panels.</p></div>
             <div><div className="num">02</div><h3>Rule-wise check</h3><p>Every panel is checked against the FSSAI labelling rules, usually in 1 to 3 minutes.</p></div>
@@ -158,7 +158,7 @@ export default function FssaiLabelChecker() {
         </section>
 
         <section id="pricing">
-          <div className="h5-sh"><div><div className="eyebrow">Pricing</div><h2>Label check price</h2></div><p>Price includes 18% GST. No subscription, and credits don&apos;t expire.</p></div>
+          <div className="h5-sh"><div><div className="eyebrow">Pricing</div><h2>How much does a label check cost?</h2></div><p>{price} per label, including 18% GST. No subscription, and credits don&apos;t expire.</p></div>
           <ToolPrices tool="fssai" />
         </section>
 

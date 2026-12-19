@@ -42,7 +42,7 @@ export default function BlockWindow({ tool, still, alt, live = false }: { tool: 
     <div className="hs-win" ref={win} style={{ backgroundImage: `url("${still.blurDataURL}")` }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed */}
       <img src={still.src} width={still.width} height={still.height} alt={alt} fetchPriority="high" />
-      {live && <><canvas aria-hidden="true" /><span className="hint" aria-hidden="true">Click to scatter</span></>}
+      {live && <><canvas aria-hidden="true" /><span className="hint" aria-hidden="true" data-hint="Click to scatter" /></>}
     </div>
   );
 }
