@@ -3,6 +3,7 @@
 // never values.
 import { optsFromEnv, assertSecureCoreUrl } from "@/core/http";
 import { appBase } from "@/lib/auth-cookies";
+import { announceChangedPages } from "@/lib/indexnow";
 
 /** Problems with the dashboard's environment; empty = OK. */
 export function dashboardConfigProblems(): string[] {
@@ -32,4 +33,5 @@ export function runDashboardStartup(): void {
     process.exit(1);
   }
   console.log("dashboard: startup check passed");
+  void announceChangedPages(appBase().origin); // in the background: startup never waits for it
 }
